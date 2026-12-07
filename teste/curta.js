@@ -37,7 +37,7 @@ cena.background = new THREE.Color('#070b0b');
 cena.fog = new THREE.FogExp2('#0a1413', 0.020);
 
 // Câmera em 3/4 de cima: inclinada, vendo o chão e a frente do personagem.
-const cam = new THREE.PerspectiveCamera(48, L / A, 0.1, 140);
+const cam = new THREE.PerspectiveCamera(58, L / A, 0.1, 140);
 cam.position.set(0, 5.6, 8.2);
 cam.lookAt(0.05, 1.25, 0.1);
 
@@ -304,16 +304,24 @@ function soChama(t) {
   const im = t.image, cv = document.createElement('canvas');
   cv.width = im.width; cv.height = im.height;
   const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data;
+  const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data, W = cv.width;
+  const laranja = (i) => px[i + 3] > 0 && Math.floor(i / 4 / W) > cv.height * 0.35 &&
+    px[i] > 150 && px[i + 1] > 60 && px[i + 2] < 120 && px[i] > px[i + 1] * 1.25;
+  // o núcleo da chama é o pixel laranja mais claro; só fica o que está colado nele
+  let melhor = -1, nucleo = 0;
   for (let i = 0; i < px.length; i += 4) {
-    const y = Math.floor(i / 4 / cv.width);
-    const r = px[i], gg = px[i + 1], b = px[i + 2];
-    const chama = px[i + 3] > 0 && y > cv.height * 0.35 && r > 150 && gg > 60 && b < 120 && r > gg * 1.25;
-    if (!chama) px[i + 3] = 0;
+    if (laranja(i) && px[i] + px[i + 1] > melhor) { melhor = px[i] + px[i + 1]; nucleo = i / 4; }
+  }
+  const nx = nucleo % W, ny = Math.floor(nucleo / W);
+  for (let i = 0; i < px.length; i += 4) {
+    const x = (i / 4) % W, y = Math.floor(i / 4 / W);
+    if (!laranja(i) || Math.hypot(x - nx, y - ny) > 4.5) px[i + 3] = 0;
   }
   g.putImageData(d, 0, 0);
   const c = new THREE.CanvasTexture(cv);
   c.magFilter = c.minFilter = THREE.NearestFilter; c.colorSpace = THREE.SRGBColorSpace;
+  // onde a luz nasce: centro do pixel, em fração (x da esquerda, y a partir dos pés)
+  c.userData.lamp = [(nx + 0.5) / W, 1 - (ny + 0.5) / cv.height];
   return c;
 }
 async function anim(pasta, nome, n, comChama = false) {
@@ -371,13 +379,7 @@ const corpo = boneco(0x8f8676);
 const sombraCorpo = sombraDe(2.2);
 const CORPO_X = 0.7, CORPO_Z = 0.22;
 
-// onde está o lampião desenhado em cada animação (fração da largura; altura
-// a partir dos pés) — medido nos PNGs
-const LAMP = {
-  parado:    [[0.774, 0.286], [0.774, 0.285], [0.758, 0.289]],
-  andando:   [[0.81, 0.226], [0.759, 0.214], [0.84, 0.203], [0.851, 0.226], [0.814, 0.248]],
-  assustado: [[0.674, 0.26], [0.743, 0.333], [0.553, 0.306]],
-};
+
 
 // ---------------------------------------------------------------- pós
 const comp = new EffectComposer(renderer);
@@ -445,7 +447,7 @@ function atualiza(t) {
   sombraCov.position.set(cx, 0.012, CAMINHO_Z);
 
   // ===== O LAMPIÃO (sai da mão dele) =====
-  const [fx, fy] = LAMP[nomeAnim][qi];
+  const [fx, fy] = a.brilho[qi].userData.lamp;   // medido no próprio PNG
   let lx = cx + (fx - 0.5) * a.w, ly = fy * a.h, lz = CAMINHO_Z + 0.06;
   let vivo = 1;
   if (t > 65.6) {                                  // o lampião cai
@@ -518,16 +520,16 @@ function atualiza(t) {
   let px, py, pz, ax, ay, az;
   if (t < 10) {                       // abertura: a cova sozinha
     const k = suave((t - 2) / 8);
-    px = lerp(1.6, 0.45, k); py = lerp(2.6, 6.4, k); pz = lerp(3.9, 9.6, k);
-    ax = lerp(1.6, 0.45, k); ay = lerp(0.45, 0.55, k); az = lerp(-0.1, 0.7, k);
+    px = lerp(1.6, 0.3, k); py = lerp(2.6, 6.4, k); pz = lerp(3.9, 9.6, k);
+    ax = lerp(1.6, 0.3, k); ay = lerp(0.45, 0.55, k); az = lerp(-0.1, 0.7, k);
   } else if (t < 44) {                // a vigília: plano aberto, quase parado
     const k = (t - 10) / 34;
-    px = 0.45 + Math.sin(k * 2.0) * 0.2; py = 6.4 - k * 0.5; pz = 9.6 - k * 0.8;
-    ax = 0.45; ay = 0.55; az = 0.7;
+    px = 0.3 + Math.sin(k * 2.0) * 0.12; py = 6.4 - k * 0.5; pz = 9.6 - k * 0.8;
+    ax = 0.3; ay = 0.55; az = 0.7;
   } else if (t < 58) {                // a terra: aproximação lenta, sem parar
     const k = suave((t - 44) / 14);
-    px = lerp(0.45, 0.45, k); py = lerp(5.9, 4.3, k); pz = lerp(8.8, 6.6, k);
-    ax = lerp(0.45, 0.4, k); ay = lerp(0.55, 0.45, k); az = lerp(0.6, 0.4, k);
+    px = lerp(0.3, 0.3, k); py = lerp(5.9, 4.6, k); pz = lerp(8.8, 7.2, k);
+    ax = lerp(0.3, 0.35, k); ay = lerp(0.55, 0.45, k); az = lerp(0.6, 0.4, k);
     const sacode = 0.03 * f;
     px += Math.sin(t * 37) * sacode; py += Math.cos(t * 29) * sacode;
   } else if (t < 63.6) {              // CORTE: perto, baixo, ele levantando
@@ -535,8 +537,8 @@ function atualiza(t) {
     ax = 0.75; ay = 0.85; az = 0.1;
   } else {                            // CORTE: os dois. Ele olha.
     const k = (t - 63.6) / 4;
-    px = -0.1; py = 3.4 - k * 0.15; pz = 6.8 - k * 0.3;
-    ax = 0.1; ay = 0.65; az = 0.6;
+    px = -0.15; py = 3.4 - k * 0.15; pz = 7.2 - k * 0.3;
+    ax = 0.0; ay = 0.65; az = 0.6;
   }
   cam.position.set(px, py, pz);
   cam.lookAt(ax, ay, az);

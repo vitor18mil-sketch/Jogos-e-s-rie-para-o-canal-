@@ -67,6 +67,6 @@ ffmpeg -v error -y -i "$ENT" \
   [a1][a2][a3][a4][a5][a6][a7][a8][a9][a10][a11][a12][a13][a14][a15][a16][a17]
     amix=inputs=17:duration=first:normalize=0,atrim=0:$DUR,
     loudnorm=I=-17:TP=-1.5:LRA=14,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a]
-  " -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+  " -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 22 -maxrate 16M -bufsize 32M -pix_fmt yuv420p \
     -c:a aac -b:a 192k -movflags +faststart -t $DUR "$SAI"
 echo "$SAI"
