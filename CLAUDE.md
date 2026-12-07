@@ -19,6 +19,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Cenários com vida:** elementos em movimento (vento, folhas, água, fumaça, insetos, partículas, chuva/neve).
 - **Iluminação dramática**, inspirada em Enigma do Medo (Dumativa / Ordem Paranormal): escuro com luzes localizadas e muito contraste.
 - **Animação dos personagens fluida e bonita**, inspirada no jeito de andar de Enigma do Medo (muitos quadros, movimento suave).
+- **Câmera: visão 3/4 de cima** (three-quarter top-down), como em Enigma do Medo / Omori — NÃO isométrica de verdade (45°, chão em losango). Vê-se o chão e o rosto do personagem; paredes retas; personagem anda em 4-8 direções virado para a câmera.
+- **Técnica:** cenário em 3D com a câmera nesse ângulo + personagens como sprites 2D em pixel art virados para a câmera (abordagem tipo Octopath Traveler). Assim a luz incide nas paredes de verdade, a neblina ganha profundidade e a câmera pode se mover suavemente.
 - Enigma do Medo é **só referência de qualidade e estilo**: nada de copiar personagens, símbolos, cenários ou sprites. O canal precisa ter identidade própria.
 
 ## Formato (proposta, ainda a confirmar)
