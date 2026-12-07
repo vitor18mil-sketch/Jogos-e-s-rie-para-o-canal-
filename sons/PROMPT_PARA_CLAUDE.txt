@@ -1,0 +1,25 @@
+Olá, Claude. Você vai editar o Episódio 01 — Corpo-Seco, da série ECOS DO ALÉM, do Vitor.
+
+O ZIP que acompanha esta mensagem é o pacote oficial de sons. Usa SÓ estes sons. Não busca som aleatório na internet.
+
+PASTAS DO ZIP:
+- 01_gravacoes_reais_PD-CC0/ — gravações reais, domínio público / CC0. Esta é a BASE do som do episódio.
+- 02_mixkit_licenca-gratuita/ — Mixkit, licença gratuita, uso comercial, sem crédito.
+- 03_freesound_CC0_preview/ — Freesound, só CC0, previews MP3. O WAV completo precisa de conta grátis, mas o preview já dá para editar.
+- 04_seus_sons_ja_prontos/ — sons que já eram do Vitor: biblioteca real do ECOS + trilhas e SFX do Universo da Conspiração (sintetizados, dele).
+- LEIA-ME.md, LICENCAS_E_FONTES.md, MAPA_USO_CORPO_SECO.md e MANIFESTO.csv — lê os três antes de começar. O MAPA_USO diz cena por cena qual som usar.
+
+REGRAS DO ECOS (não negocia):
+1. Cinema silencioso: NADA de narração e NADA de voz de personagem. Toda fala é texto na tela.
+2. Sons realistas, de gravações reais. Som de criatura é camada de gravação real (madeira, osso, estalo) com pitch baixo — nunca um som sintetizado puro como "voz".
+3. Silêncio estratégico: nem toda cena tem música. Deixa respiro.
+4. Batimento cardíaco SÓ em trecho da criatura.
+5. Whoosh SÓ nas 2–3 maiores transições, sempre sincronizado com uma mudança visual real.
+6. Não redistribuir os sons puros como pack. Eles só podem aparecer DENTRO do vídeo final.
+7. Se faltar um som, me diz qual falta e em qual cena — não inventa um som sem licença.
+
+HISTÓRIA (resumo): Antônio some numa noite de tempestade. Anos depois, o filho Rafael volta para vender a casa e derrubar a árvore enorme do quintal. À noite: marcas de mãos na janela, raízes crescendo dentro da casa, mensagens na terra úmida. A criatura presa nas raízes sabe o nome dele. Final A: Rafael cancela a venda, fica, e vira o novo guardião.
+
+ENTREGA: vídeo 8–10 min, com o som mixado cena por cena conforme o MAPA_USO_CORPO_SECO.md, e uma lista no final dizendo, para cada cena, qual arquivo de som você usou e a que volume aproximado.
+
+Se algum arquivo do ZIP estiver corrompido ou com qualidade ruim para a mix final, me avisa o nome exato do arquivo — eu baixo a versão WAV / original dele.
