@@ -1,0 +1,80 @@
+{
+ "proporcao": "9:16",
+ "estilo": "ESTILO (obrigatório):\n- Pixel art pintada e detalhada, estilo jogo HD-2D (Octopath Traveler), câmera 3/4 de cima\n- Formato VERTICAL 9:16 (1080x1920)\n- Interior pobre do Brasil (cerrado), anos 1950: terra vermelha, capim seco, cruzes de madeira\n- Paleta escura e terrosa: verde morto, marrom terra, cinza névoa, amarelo envelhecido\n- Noite: muito escuro, contraste forte, luz só de onde existe fonte (lampião, vela, luar fraco)\n- SEM texto, SEM letras em lápides ou placas, SEM moldura, SEM marca d'água\n- Composição de cinema: o assunto principal claro, espaço vazio ao redor",
+ "quadros": [
+  {
+   "id": "02",
+   "pedido": "Cemitério pobre de terra no interior do Brasil, DE DIA, céu nublado e cinza, cor lavada.\nUma cova aberta com um caixão simples de madeira dentro. Ao lado, uma mulher idosa\n(a da imagem anexada) em pé, sozinha, sem chorar, mãos juntas. O coveiro (anexado)\num pouco atrás, segurando a pá. Ao fundo, longe, no portão de madeira do cemitério,\no padre (anexado) parado, sem entrar. Quase ninguém mais. Clima de abandono.",
+   "anexos": [
+    "personagens/originais/coveiro-folha.jpg",
+    "personagens/originais/mae-folha.jpg",
+    "personagens/originais/padre-folha.jpg"
+   ]
+  },
+  {
+   "id": "03",
+   "pedido": "Close de cima: a mão enrugada e magra de uma mulher idosa encostada na terra\nvermelha fofa de uma cova recém-fechada. Manga de vestido simples escuro.\nDia nublado, luz fria e apagada.",
+   "anexos": [
+    "personagens/originais/mae-folha.jpg"
+   ]
+  },
+  {
+   "id": "04",
+   "pedido": "Amanhecer frio com neblina num cemitério pobre de terra. Sobre a cova fechada\n(monte de terra com cruz de madeira sem nome), um homem morto deitado de barriga\npara cima, limpo, roupa simples de defunto, braços ao lado do corpo, a cabeça virada\npara o portão. Em primeiro plano, de costas para nós, o coveiro (anexado) parado,\nolhando. Luz azulada de madrugada.",
+   "anexos": [
+    "personagens/originais/coveiro-folha.jpg"
+   ]
+  },
+  {
+   "id": "05",
+   "pedido": "O coveiro (anexado) dentro de uma cova muito funda, cavando com a pá, suado e\nsujo de terra, visto de cima. As paredes de terra vermelha altas ao redor dele.\nFim de tarde, luz alaranjada fraca entrando por cima.",
+   "anexos": [
+    "personagens/originais/coveiro-folha.jpg"
+   ]
+  },
+  {
+   "id": "06",
+   "pedido": "Manhã com neblina num cemitério pobre de terra. O mesmo homem morto deitado\nde barriga para cima no chão, agora perto do portão de madeira do cemitério.\nAtrás dele, um rastro de terra revirada ligando o corpo até uma cova distante.\nLuz cinza e fria. Ninguém por perto.",
+   "anexos": []
+  },
+  {
+   "id": "07",
+   "pedido": "Noite escura num cemitério pobre de terra. O coveiro (anexado) sentado num toco\nao lado de uma cova fechada com cruz de madeira, um lampião a óleo aceso no chão\nao lado dele, um terço na mão. A luz do lampião é a única forte: ilumina ele e a\ncova, o resto se perde no escuro e na neblina. Alguns vaga-lumes no mato.",
+   "anexos": [
+    "personagens/originais/coveiro-folha.jpg"
+   ]
+  },
+  {
+   "id": "09",
+   "pedido": "Close de cima no monte de terra de uma cova, à noite. A terra está rachando e\nestufando por dentro, torrões caindo, como se algo empurrasse de baixo. Luz quente\nde um lampião vindo de um lado, sombras longas e duras.",
+   "anexos": []
+  },
+  {
+   "id": "10",
+   "pedido": "Close: uma mão humana seca, escura, mumificada, de dedos compridos e unhas\nquebradas, saindo da terra de uma cova à noite. Terra caindo dos dedos. Luz de\nlampião de lado, fundo escuro.",
+   "anexos": [
+    "personagens/originais/corpo-seco-folha.jpg"
+   ]
+  },
+  {
+   "id": "11",
+   "pedido": "Noite com neblina num cemitério pobre de terra. A criatura (anexada), magra e\nseca, em pé sobre uma cova aberta, quase só silhueta contra a neblina iluminada\npor trás. A cabeça virada na direção da câmera, rosto escondido na sombra, sem\ndetalhes. Postura torta. Um lampião aceso no chão em primeiro plano.",
+   "anexos": [
+    "personagens/originais/corpo-seco-folha.jpg"
+   ]
+  },
+  {
+   "id": "12",
+   "pedido": "Close: um lampião a óleo caído de lado no chão de terra, vidro rachado, a chama\nquase apagando. À noite, tudo em volta preto. Uma pegada seca e funda na terra\nao lado.",
+   "anexos": []
+  },
+  {
+   "id": "13",
+   "pedido": "Noite. Uma casinha pobre de taipa (pau a pique) isolada no cerrado. A porta de\nmadeira aberta, luz de vela amarela vindo de dentro. Na porta, a mulher idosa\n(anexada) em pé, olhando para fora, rosto sereno e triste. Em primeiro plano,\nde costas para nós, a criatura seca (anexada) em silhueta, parada no terreiro\nolhando para ela.",
+   "anexos": [
+    "personagens/originais/corpo-seco-folha.jpg",
+    "personagens/originais/mae-folha.jpg"
+   ]
+  }
+ ]
+}
