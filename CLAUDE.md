@@ -3,7 +3,9 @@
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
-- Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY` (vale em sessões novas).
+- Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY`, mas em 07/12/2026 a API respondeu
+  **API_KEY_INVALID** (a chave salva tem 63 caracteres; a do AI Studio tem 39 e começa com `AIza`).
+  Precisa salvar de novo a chave certa antes de gerar. O script já ignora espaços e aspas em volta.
 - Próximo: `python3 ferramentas/gerar_imagens.py --listar` (confere chave e modelos), depois
   `python3 ferramentas/gerar_imagens.py episodios/01-corpo-seco-pedidos.json episodios/01-corpo-seco-imagens --versoes 3`.
   Testar primeiro com `--so 12 --versoes 1`. O script ainda não foi testado com a API real.

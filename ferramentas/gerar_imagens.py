@@ -14,7 +14,9 @@ API = 'https://generativelanguage.googleapis.com/v1beta'
 
 
 def chamar(url, corpo=None):
-    chave = os.environ.get('GEMINI_API_KEY')
+    chave = (os.environ.get('GEMINI_API_KEY') or '').strip().strip('"\'').strip()
+    if chave.startswith('GEMINI_API_KEY='):
+        chave = chave.split('=', 1)[1].strip().strip('"\'')
     if not chave:
         sys.exit('GEMINI_API_KEY não está definida nesta sessão (abra uma sessão nova depois de salvar a chave).')
     dados = json.dumps(corpo).encode() if corpo is not None else None
