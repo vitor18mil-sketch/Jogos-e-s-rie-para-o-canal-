@@ -1,0 +1,27 @@
+# Ecos do Além — contexto do projeto
+
+Leia isto no início de toda sessão. Responda sempre em português (Brasil).
+
+## O canal
+- **Nome:** Ecos do Além
+- **Plataformas:** YouTube e TikTok (canal ainda em criação)
+- **Conteúdo:** histórias de terror
+
+## A série (ideia central)
+- **Antologia de terror baseada em folclores e mitologias do mundo inteiro**, não só do Brasil.
+- **Cada episódio é independente**, como um "filme": história completa, com começo, meio e fim, emocionante de assistir.
+- **Respeito à cultura de origem:** transformar em terror sem distorcer nem desrespeitar a história e a cultura de cada povo.
+- **Visual:** pixel art 2D misturada com 3D (sprites em pixel art dentro de cenários 3D com profundidade, luz, neblina e sombras).
+
+## Formato (proposta, ainda a confirmar)
+- YouTube: episódios de 8 a 15 min, um por lenda.
+- TikTok: cortes de 60 a 90 s com o momento mais forte, chamando para o episódio completo.
+
+## Ideia técnica
+- Montar as cenas com ferramentas de desenvolvimento de jogos (ex.: um "palco" 3D no navegador com sprites em pixel art, câmera, luz e neblina) e gravar as cenas para editar os episódios.
+- Referência de skills: `gamedev-skills/awesome-gamedev-agent-skills` (ainda não instalado; ler antes de usar, pois é conteúdo de terceiros).
+
+## Em aberto
+- Narração: voz do criador ou voz de IA?
+- O criador já trabalha com pixel art ou animação?
+- Qual lenda vai ser o episódio piloto?
