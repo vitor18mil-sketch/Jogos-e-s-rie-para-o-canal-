@@ -1,0 +1,3 @@
+Fonte: https://github.com/omer-metin/skills-for-antigravity (commit e8dcf4e). Licenca Apache-2.0.
+Skills copiadas sem alteracao: pixel-art-sprites, pixel-art, animation-systems, lighting-design, video-directing, narrative-design.
+Conteudo revisado em 07/12/2026: somente markdown, sem scripts, sem chamadas de rede.
