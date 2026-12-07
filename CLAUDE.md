@@ -4,6 +4,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
 - Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY` (vale em sessões novas).
+- **07/12/2026: a chave salva foi RECUSADA pelo Google ("API key not valid").** Ela tem 63 caracteres e um ponto;
+  chave do AI Studio tem 39 (AIza + 35 letras/números/-/_), sem ponto. Provável erro ao copiar/colar.
+  Corrigir: criar chave em aistudio.google.com/apikey e trocar o valor de `GEMINI_API_KEY` no ambiente
+  "Default" (navegador do computador: menu do ambiente > Editar), depois abrir sessão nova.
 - Próximo: `python3 ferramentas/gerar_imagens.py --listar` (confere chave e modelos), depois
   `python3 ferramentas/gerar_imagens.py episodios/01-corpo-seco-pedidos.json episodios/01-corpo-seco-imagens --versoes 3`.
   Testar primeiro com `--so 12 --versoes 1`. O script ainda não foi testado com a API real.
