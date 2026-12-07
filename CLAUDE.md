@@ -13,6 +13,14 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Respeito à cultura de origem:** transformar em terror sem distorcer nem desrespeitar a história e a cultura de cada povo.
 - **Visual:** pixel art 2D misturada com 3D (sprites em pixel art dentro de cenários 3D com profundidade, luz, neblina e sombras).
 
+## Direção de arte (prioridade máxima)
+- **Cada episódio precisa ser uma obra de arte**, incrível de assistir. Qualidade acima de quantidade.
+- **Cores e ambiente fiéis ao lugar de origem da lenda:** cada episódio tem a paleta, a paisagem, a arquitetura e as roupas da sua cultura.
+- **Cenários com vida:** elementos em movimento (vento, folhas, água, fumaça, insetos, partículas, chuva/neve).
+- **Iluminação dramática**, inspirada em Enigma do Medo (Dumativa / Ordem Paranormal): escuro com luzes localizadas e muito contraste.
+- **Animação dos personagens fluida e bonita**, inspirada no jeito de andar de Enigma do Medo (muitos quadros, movimento suave).
+- Enigma do Medo é **só referência de qualidade e estilo**: nada de copiar personagens, símbolos, cenários ou sprites. O canal precisa ter identidade própria.
+
 ## Formato (proposta, ainda a confirmar)
 - YouTube: episódios de 8 a 15 min, um por lenda.
 - TikTok: cortes de 60 a 90 s com o momento mais forte, chamando para o episódio completo.
