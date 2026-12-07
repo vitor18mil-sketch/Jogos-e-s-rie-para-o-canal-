@@ -115,3 +115,39 @@ ruído colorido** (glitch esverdeado). Ótimo recurso para o canal.
 E o que **muda por episódio**: a cor dessa luz e da base, conforme a cultura.
 Exemplo — Yuki-onna: base `#0a1420` (azul gelo), luz `#dce8f5` (lua na neve).
 La Llorona: base `#140a14` (roxo noturno), luz `#e8a040` (vela).
+
+---
+
+## 9. Correção importante (descoberta ao construir o teste)
+
+A medição da seção 1 — "menos de 5 % da tela iluminada" — levou a um erro na
+primeira tentativa: fazer a cena **preta**. Preto não é escuridão.
+
+Medindo a referência de novo, agora pela faixa intermediária:
+
+| | Pixels visíveis mas escuros (brilho 10–70) |
+|---|---|
+| Referência (jogo) | **99,1 %** |
+| 1ª tentativa nossa | **3,0 %** (o resto era preto puro) |
+
+**A regra correta tem duas partes:**
+1. Menos de ~0,5 % da tela acima de brilho 70 (os pontos de luz).
+2. **Quase 100 % da tela entre 10 e 70** — tudo visível, num verde-azulado
+   escuríssimo. **Nada em preto puro.**
+
+Na prática: existe um "piso de luz" (`#0a1413`) abaixo do qual nada desce. O
+cenário inteiro é legível; o que falta é *intensidade*, não *informação*.
+
+## 10. Lições técnicas do primeiro teste
+
+- Com câmera em 3/4 inclinada, **o horizonte fica acima do quadro**: o topo da
+  tela é chão distante. Se o chão estiver pelado, parece vazio. A vegetação
+  precisa alcançar toda a profundidade visível (~45 unidades).
+- Névoa exponencial densa demais vira um véu uniforme e mata a profundidade.
+  `FogExp2` em torno de 0.020 funcionou; 0.055 lavou a cena.
+- Luz pontual forte perto de uma superfície clara **estoura** mesmo com ACES.
+  Lampião: intensidade ~9, alcance 9, decaimento 1.7.
+- O sprite não pode ser mais claro que o cenário, ou vira mancha. Tingir o
+  material com `color: 0x8a8478` o integra.
+- `DataTexture` lê de baixo para cima: inverter as linhas, ou o sprite sai de
+  cabeça para baixo.
