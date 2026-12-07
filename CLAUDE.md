@@ -15,6 +15,15 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   curta em quadros vivos (movimento procedural: respiração, lampião, neblina, câmera) seguindo
   `episodios/01-corpo-seco-quadros.md`. Base de efeitos: `teste/curta2d.py`.
 
+## Formato 2: "Como sobreviver a [criatura]" (proposto em 07/12/2026, piloto em teste)
+- Formato separado e mais barato para o TikTok: ~61–75 s, gancho com uma regra nos 2 primeiros
+  segundos, a criatura em uma frase, 3 regras (uma por cena), o susto final, "Você sobreviveria? Comenta."
+- **Tem narração** (exceção à regra "sem narração"): o criador gera a voz no CapCut Pro, sempre a mesma voz.
+- Regras tiradas da lenda; o que for adaptação nossa é dito na legenda. Nunca apresentar como "história real".
+- Piloto: `episodios/sobreviver-01-corpo-seco.md`, feito com a arte que já existe. Próximos monstros:
+  Curupira, Cuca, Boitatá, Saci, Mula-sem-cabeça.
+- Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
+
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
