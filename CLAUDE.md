@@ -32,6 +32,14 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - Montar as cenas com ferramentas de desenvolvimento de jogos (ex.: um "palco" 3D no navegador com sprites em pixel art, câmera, luz e neblina) e gravar as cenas para editar os episódios.
 - Skills de gamedev **instaladas** em `.claude/skills/` (80 skills de `gamedev-skills/awesome-gamedev-agent-skills`, commit 523eb36, Apache-2.0; licença em `.claude/skills/_licencas/`). Conteúdo revisado em 07/12/2026: sem chamadas de rede nem instruções suspeitas. Cobrem three.js, Phaser, PixiJS, Godot, Unity, Unreal, Bevy, Defold, LÖVE, pygame, Ebitengine e Roblox, além de disciplinas (câmera, shaders, áudio, assets, diálogo), gêneros e publicação (itch.io, Steam).
 - Para começar qualquer projeto de jogo, use a skill `router`: ela escolhe as skills certas para o motor e a tarefa.
+- **Para o Ecos do Além, só ~10 das 78 servem** (o resto é de motores/gêneros que não usamos):
+  `threejs-materials-lighting` (a mais importante — luz, sombra, tone mapping),
+  `create-game-assets` (pipeline de arte e licenças — ataca o gargalo de arte),
+  `threejs-scene-setup`, `shader-programming` (neblina, pixelização, glitch),
+  `camera-systems`, `game-feel`, `dialogue-systems`, `visual-novel`,
+  `audio-design`, `level-design`.
+- Ressalva: as skills ensinam a fazer **jogos**; aqui usamos tecnologia de jogo para fazer
+  **vídeo**. Decisões de narrativa, ritmo e direção continuam sendo do projeto.
 - O repositório não é só para o canal: o criador quer usar as skills em outros projetos de jogos também.
 
 ## Narrativa
