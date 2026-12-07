@@ -2,6 +2,12 @@
 
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
+## Como o criador trabalha (SEMPRE lembrar)
+- **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
+  (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
+  ofereça caminhos que não exijam confirmação, ou passos pelo navegador do computador.
+- Sempre explicar antes de executar ("Me fale antes de executar sempre").
+
 ## O canal
 - **Nome:** Ecos do Além
 - **Plataformas:** YouTube e TikTok (canal ainda em criação)
