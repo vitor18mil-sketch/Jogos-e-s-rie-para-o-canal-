@@ -24,7 +24,17 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Linguagem mista:** câmera estilo jogo (seguindo o personagem explorando, criando tensão) + cortes estilo filme (closes, ângulos, aproximações) nos momentos de impacto.
 - Enigma do Medo é **só referência de qualidade e estilo**: nada de copiar personagens, símbolos, cenários ou sprites. O canal precisa ter identidade própria.
 
-## Formato
+## Formato (DECIDIDO em 07/12/2026)
+- **Cada episódio é um curta vertical completo** (9:16, 1080×1920, 60–90 s) para TikTok/Shorts/Reels,
+  com começo, meio e fim. Uma lenda (ou uma história) por episódio.
+- **Técnica: "quadros vivos".** ~12–16 imagens prontas em pixel art pintada (HD-2D), geradas
+  pelo criador com pedidos que o Claude escreve; o movimento (câmera, luz, neblina, partículas,
+  cortes), o texto e o som são aplicados na montagem. Sem animação de andar como regra:
+  ela era trabalhosa demais. Modelo: `episodios/01-corpo-seco-quadros.md`.
+- Divisão: Claude pesquisa, escreve roteiro e pedidos de imagem e monta; o criador gera e aprova.
+- Som: só gravações reais (CC0/PD). Brilho médio do quadro entre 25 e 45/255.
+
+### Formato antigo (referência)
 - YouTube: episódios de 8 a 15 min, um por lenda (proposta).
 - **Curtos (TikTok / Shorts / Reels): VERTICAL 9:16, 1080×1920**, 60 a 90 s com o momento mais
   forte, chamando para o episódio completo. Decidido pelo criador.
