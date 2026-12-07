@@ -3,15 +3,22 @@
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
-- Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY`, mas em 07/12/2026 a API respondeu
-  **API_KEY_INVALID** (a chave salva tem 63 caracteres; a do AI Studio tem 39 e começa com `AIza`).
-  Precisa salvar de novo a chave certa antes de gerar. O script já ignora espaços e aspas em volta.
-- Próximo: `python3 ferramentas/gerar_imagens.py --listar` (confere chave e modelos), depois
-  `python3 ferramentas/gerar_imagens.py episodios/01-corpo-seco-pedidos.json episodios/01-corpo-seco-imagens --versoes 3`.
-  Testar primeiro com `--so 12 --versoes 1`. O script ainda não foi testado com a API real.
-- Escolher a melhor versão de cada quadro (brilho 25–45, sem texto, personagem consistente) e montar o
-  curta em quadros vivos (movimento procedural: respiração, lampião, neblina, câmera) seguindo
-  `episodios/01-corpo-seco-quadros.md`. Base de efeitos: `teste/curta2d.py`.
+- **Chave do Gemini ainda inválida (07/12/2026, 2ª tentativa):** a `GEMINI_API_KEY` salva começa com
+  `AIza` mas tem 57 caracteres e um ponto (`.`) na 7ª posição; a do AI Studio tem 39, só letras,
+  números, `-` e `_`. A API responde API_KEY_INVALID. Provável: chave colada com algo a mais ou
+  autocorretor do celular. Salvar de novo (de preferência pelo navegador do computador) e abrir sessão nova.
+- Com a chave certa: `python3 ferramentas/gerar_imagens.py --listar`, depois teste
+  `... episodios/01-corpo-seco-pedidos.json episodios/01-corpo-seco-imagens --so 12 --versoes 1`,
+  depois todas com `--versoes 3`.
+- **Montagem pronta e testada** (com cartões "FALTA quadro XX" no lugar das imagens):
+  `python3 ferramentas/montar_quadros.py episodios/01-corpo-seco-montagem.json saida.mp4`
+  (`--rapido` = 540×960 para conferir; `--previa PASTA` = 1 imagem por cena; `--de/--ate` = trecho).
+  O roteiro de montagem (tempos, câmera, tremor, lampião, neblina, vaga-lumes, textos, balão, título
+  e os 21 sons) fica em `episodios/01-corpo-seco-montagem.json`. Usa `quadro_XX.png` (a escolhida)
+  ou, se não houver, `quadro_XX_a.png`. Som normalizado para −17 LUFS. Brilho por cena é impresso.
+- Depois das imagens: escolher a melhor versão de cada quadro (brilho 25–45, sem texto, personagem
+  consistente), salvar como `quadro_XX.png`, ajustar `cam`/`balao.pos` no JSON se preciso, e montar.
+- Sons que ainda faltam (CC0): corvo, vidro de lampião quebrando.
 
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular

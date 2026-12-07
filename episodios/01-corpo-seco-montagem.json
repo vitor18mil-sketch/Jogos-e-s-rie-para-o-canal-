@@ -1,0 +1,83 @@
+{
+ "_leia": "Montagem do curta. Tempos em segundos. cam = [centro_x, centro_y, zoom] em fração da imagem (zoom 1 = imagem cobre a tela); 'de' -> 'para' com suavização. luz = [x, y] da chama na imagem (fração) ou 'auto' (acha o ponto quente mais claro). Imagem: imagens/quadro_XX.png (a escolhida) ou, se não houver, quadro_XX_a.png.",
+ "imagens": "episodios/01-corpo-seco-imagens",
+ "fps": 30,
+ "duracao": 80,
+ "cenas": [
+  {"ini": 0, "fim": 3, "img": null,
+   "texto": {"t": "Ele foi enterrado três vezes.", "ini": 0.5, "fim": 2.8}},
+
+  {"ini": 3, "fim": 9, "img": "02", "dia": true, "fade_in": 0.8,
+   "cam": {"de": [0.5, 0.22, 1.55], "para": [0.5, 0.58, 1.08]}, "neblina": 0.10},
+
+  {"ini": 9, "fim": 13, "img": "03", "dia": true,
+   "cam": {"de": [0.5, 0.5, 1.0], "para": [0.5, 0.52, 1.22]}, "neblina": 0.05},
+
+  {"ini": 13, "fim": 18, "img": "04", "dia": true,
+   "cam": {"de": [0.5, 0.42, 1.5], "para": [0.5, 0.5, 1.0]}, "neblina": 0.28,
+   "texto": {"t": "A primeira vez.", "ini": 14.0, "fim": 17.6}},
+
+  {"ini": 18, "fim": 23, "img": "05", "dia": true,
+   "cam": {"de": [0.5, 0.5, 1.04], "para": [0.5, 0.5, 1.12]},
+   "tremor": {"tipo": "pazada", "amp": 7, "periodo": 1.25}},
+
+  {"ini": 23, "fim": 28, "img": "06", "dia": true,
+   "cam": {"de": [0.5, 0.25, 1.45], "para": [0.5, 0.72, 1.2]}, "neblina": 0.3,
+   "texto": {"t": "A segunda.", "ini": 24.5, "fim": 27.6}},
+
+  {"ini": 28, "fim": 40, "img": "07", "fade_in": 0.6,
+   "cam": {"de": [0.5, 0.5, 1.0], "para": [0.5, 0.52, 1.08]},
+   "luz": "auto", "vagalumes": 11, "neblina": 0.32,
+   "texto": {"t": "Na terceira, ele ficou acordado.", "ini": 30.0, "fim": 36.0}},
+
+  {"ini": 40, "fim": 44, "img": "07",
+   "cam": {"de": [0.5, 0.52, 1.08], "para": [0.5, 0.52, 1.09]},
+   "luz": "auto", "vagalumes": 0, "neblina": 0.32},
+
+  {"ini": 44, "fim": 50, "img": "09",
+   "cam": {"de": [0.5, 0.5, 1.0], "para": [0.5, 0.52, 1.3]}, "luz": "auto", "neblina": 0.15,
+   "tremor": {"tipo": "cresce", "amp": 9}},
+
+  {"ini": 50, "fim": 54, "img": "10",
+   "cam": {"de": [0.5, 0.5, 1.12], "para": [0.5, 0.48, 1.18]}, "luz": "auto",
+   "tremor": {"tipo": "impacto", "amp": 16}},
+
+  {"ini": 54, "fim": 59, "img": "11",
+   "cam": {"de": [0.5, 0.5, 1.0], "para": [0.5, 0.42, 1.28]}, "luz": "auto", "neblina": 0.38},
+
+  {"ini": 59, "fim": 63, "img": "12",
+   "cam": {"de": [0.5, 0.5, 1.05], "para": [0.5, 0.5, 1.12]}, "luz": "auto",
+   "apaga": {"ini": 60.3, "fim": 62.2}},
+
+  {"ini": 63, "fim": 70, "img": "13", "fade_in": 0.7,
+   "cam": {"de": [0.5, 0.62, 1.0], "para": [0.5, 0.42, 1.35]}, "luz": "auto", "neblina": 0.22,
+   "balao": {"t": "Filho.", "ini": 65.5, "fim": 69.6, "pos": [0.5, 0.3]}},
+
+  {"ini": 70, "fim": 72, "img": null},
+
+  {"ini": 72, "fim": 80, "titulo": ["ECOS DO ALÉM", "CORPO-SECO", "nem a terra quis"]}
+ ],
+ "sons": [
+  {"arq": "05_corpo_seco_freesound_CC0/268962_Cicada_Insects_8_26_13_8_06_PM_wav.mp3", "ini": 0.2, "dur": 3.4, "vol": 0.30, "fade_in": 1.5, "fade_out": 0.7},
+  {"arq": "01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3", "de": 10, "ini": 3, "dur": 6, "vol": 0.16, "fade_in": 0.8, "fade_out": 1.0},
+  {"arq": "05_corpo_seco_freesound_CC0/707536_Shovel_in_dirt__calm__wav.mp3", "de": 2, "ini": 3.6, "dur": 5.4, "vol": 0.45, "fade_in": 0.3, "fade_out": 0.8},
+  {"arq": "01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3", "de": 20, "ini": 9, "dur": 4, "vol": 0.05, "fade_in": 0.4, "fade_out": 0.5},
+  {"arq": "01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3", "de": 30, "ini": 13, "dur": 15, "vol": 0.14, "fade_in": 1.0, "fade_out": 1.0},
+  {"arq": "05_corpo_seco_freesound_CC0/558413_Digging_with_shovel_m4a.mp3", "de": 1, "ini": 18, "dur": 5, "vol": 0.6, "fade_in": 0.1, "fade_out": 0.4},
+  {"arq": "05_corpo_seco_freesound_CC0/268962_Cicada_Insects_8_26_13_8_06_PM_wav.mp3", "de": 6, "ini": 28, "dur": 12, "vol": 0.36, "fade_in": 1.2, "fade_out": 0.02},
+  {"arq": "01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3", "de": 50, "ini": 28, "dur": 16, "vol": 0.13, "fade_in": 1.0, "fade_out": 1.5},
+  {"arq": "01_gravacoes_reais_PD-CC0/estalos_ossos_madeira_fogo_PD.mp3", "de": 3, "ini": 44, "dur": 6, "vol": 0.55, "fade_in": 3.0, "fade_out": 0.05},
+  {"arq": "03_freesound_CC0_preview/drone_pulsante_terror_CC0_freesound.mp3", "ini": 44, "dur": 10, "vol": 0.45, "fade_in": 3.0, "fade_out": 1.0, "laco": true},
+  {"arq": "03_freesound_CC0_preview/rachadura_madeira_1_CC0_freesound.mp3", "ini": 50, "dur": 1.5, "vol": 0.8, "fade_out": 0.4},
+  {"arq": "04_seus_sons_ja_prontos/sfx_universo_impacto_2_hit_cinematografico.mp3", "ini": 50, "vol": 0.6},
+  {"arq": "03_freesound_CC0_preview/drone_tensao_terror_CC0_freesound.mp3", "de": 5, "ini": 54, "dur": 5, "vol": 0.28, "fade_in": 1.0, "fade_out": 0.8},
+  {"arq": "04_seus_sons_ja_prontos/sfx_universo_impacto_3_queda_sub_drop.mp3", "ini": 59.1, "vol": 0.55},
+  {"arq": "05_corpo_seco_freesound_CC0/578493_Dragging_a_body_across_a_concrete_floor_2.mp3", "de": 2, "ini": 61.0, "dur": 2.2, "vol": 0.5, "fade_in": 0.3, "fade_out": 0.8},
+  {"arq": "01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3", "de": 70, "ini": 63, "dur": 7, "vol": 0.22, "fade_in": 0.8, "fade_out": 0.05},
+  {"arq": "01_gravacoes_reais_PD-CC0/macaneta_rangendo_PD.mp3", "ini": 63.8, "vol": 0.6, "fade_out": 0.5},
+  {"arq": "05_corpo_seco_freesound_CC0/725660_3_knocks_on_a_wood_door.mp3", "ini": 70.0, "dur": 0.3, "vol": 1.0, "fade_out": 0.05},
+  {"arq": "04_seus_sons_ja_prontos/sfx_universo_impacto_1_boom_profundo.mp3", "ini": 70.0, "vol": 0.5},
+  {"arq": "04_seus_sons_ja_prontos/sfx_universo_stinger_3_sino_grave.mp3", "ini": 72.6, "vol": 0.6},
+  {"arq": "01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3", "de": 90, "ini": 73, "dur": 7, "vol": 0.08, "fade_in": 1.5, "fade_out": 2.0}
+ ]
+}
