@@ -29,7 +29,12 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - Montar as cenas com ferramentas de desenvolvimento de jogos (ex.: um "palco" 3D no navegador com sprites em pixel art, câmera, luz e neblina) e gravar as cenas para editar os episódios.
 - Referência de skills: `gamedev-skills/awesome-gamedev-agent-skills` (ainda não instalado; ler antes de usar, pois é conteúdo de terceiros).
 
+## Narrativa
+- **Sem narração em voz.** A história é contada pela imagem: só assistida.
+- Texto aparece de forma criativa (balões de fala, letreiros, texto no cenário) — forma ainda a definir.
+- Trilha e som ambiente continuam existindo; o silêncio é recurso de tensão.
+- Vantagem: episódios alcançam qualquer país só trocando o texto.
+
 ## Em aberto
-- Narração: voz do criador ou voz de IA?
 - O criador já trabalha com pixel art ou animação?
 - Qual lenda vai ser o episódio piloto?
