@@ -69,7 +69,42 @@ o frio do ambiente e o quente da chama é o que dá o clima.
 - Texturas sujas e irregulares: nada de superfície limpa.
 - Elementos vivos espalhados: vaga-lumes, vultos, bichos, pequenos brilhos.
 
-## 7. O que levar para o Ecos do Além
+## 7. Sistema de diálogo (referência confirmada pelo criador)
+
+Analisado em 13 s de gameplay. **É assim que o Ecos do Além vai mostrar as falas.**
+
+**A ideia central: dois níveis de desenho.**
+
+| Onde | Estilo |
+|---|---|
+| No mundo, andando e explorando | **Pixel art** (sprite pequeno, 1/8 da tela) |
+| Na hora do diálogo | **Retrato ilustrado**, desenhado à mão, grande e detalhado |
+
+Os retratos **não são pixel art**: são ilustrações com traço limpo e sombreado
+suave, bem mais bonitas e expressivas que o sprite. É o momento em que o
+público vê o personagem de perto.
+
+**Montagem da tela durante a fala:**
+- A cena continua rodando ao fundo, **escurecida e um pouco dessaturada**.
+- O sprite em pixel art **permanece visível** no cenário, no meio da tela.
+- **Dois retratos**, um em cada canto inferior, cortados pela borda do quadro.
+  Ocupam cerca de metade da altura da tela — bem grandes.
+- **Caixa de fala** no centro-baixo: cinza escuro `#212121`, cantos
+  arredondados, **levemente inclinada** (uns 3°, não é retângulo reto) — isso
+  tira o ar de "menu de jogo" e dá um toque artesanal.
+- **Placa com o nome** encaixada acima e à direita da caixa, como uma etiqueta
+  separada. Fonte serifada em **versalete** (SAMUEL), clara (`#dfdfda`).
+- **Texto** em fonte serifada clara, surgindo letra por letra (efeito máquina de
+  escrever).
+
+**O detalhe que mais importa:** o personagem **que está falando aparece
+iluminado e colorido**; o que está ouvindo fica **escurecido e sem cor**. É
+assim que se sabe quem fala, sem precisar de seta nem de voz.
+
+**Extra observado:** quando algo sobrenatural acontece, o retrato **se desfaz em
+ruído colorido** (glitch esverdeado). Ótimo recurso para o canal.
+
+## 8. O que levar para o Ecos do Além
 
 1. **Escuridão quase total** com pouquíssima luz — a regra dos 5 %.
 2. **Base fria e dessaturada + luz quente pontual.**
