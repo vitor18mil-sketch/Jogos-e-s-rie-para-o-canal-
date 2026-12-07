@@ -15,7 +15,6 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { quadrosRespiracao, paraRGBA, LARGURA, ALTURA } from './sprite.js';
 
 const L = 960, A = 540;              // 16:9
 const DUR = 20;                      // segundos
@@ -54,42 +53,42 @@ luar.shadow.camera.top = 14; luar.shadow.camera.bottom = -14;
 luar.shadow.bias = -0.0015;
 cena.add(luar);
 
-// Lampião: a única luz de verdade. Alcance curto (distance=7) — regra do guia.
+// Lampião: a única luz de verdade. Alcance curto — regra do guia.
+// O lampião é o que está DESENHADO no sprite (mão direita do coveiro); a luz
+// sai exatamente de lá: 91 % da largura e 63 % da altura do PNG.
 const lampiao = new THREE.PointLight('#e8a855', 9.0, 9.0, 1.7);
-lampiao.position.set(-0.32, 1.02, 1.15);
+lampiao.position.set(-0.65, 0.70, 1.56);
 lampiao.castShadow = true;
 lampiao.shadow.mapSize.set(512, 512);
 lampiao.shadow.bias = -0.004;
 cena.add(lampiao);
 
-// Corpo visível da chama
+// Brilho da chama por cima do vidro pintado: é o que o bloom faz sangrar.
 const chama = new THREE.Mesh(
-  new THREE.SphereGeometry(0.055, 8, 8),
+  new THREE.SphereGeometry(0.03, 8, 8),
   new THREE.MeshBasicMaterial({ color: '#ffd08a' }),
 );
-chama.position.copy(lampiao.position);
+chama.position.set(-0.65, 0.70, 1.53);
 cena.add(chama);
 
-// corpo do lampião (o que a luz sai de dentro)
-const lanterna = new THREE.Group();
+// Halo quente e fraco em volta do vidro (aditivo, não ilumina nada).
+const haloCv = document.createElement('canvas');
+haloCv.width = haloCv.height = 64;
+{
+  const g = haloCv.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,190,110,0.55)');
+  grad.addColorStop(0.35, 'rgba(232,140,60,0.18)');
+  grad.addColorStop(1, 'rgba(232,140,60,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+}
 const vidro = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.075, 0.075, 0.16, 8),
-  new THREE.MeshBasicMaterial({ color: '#c8893c', transparent: true, opacity: 0.85 }),
+  new THREE.PlaneGeometry(0.42, 0.42),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(haloCv), transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false }),
 );
-const tampa = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.055, 0.085, 0.06, 8),
-  new THREE.MeshStandardMaterial({ color: '#2a2318', roughness: 0.8 }),
-);
-tampa.position.y = 0.11;
-const base = tampa.clone(); base.position.y = -0.11; base.rotation.x = Math.PI;
-const alca = new THREE.Mesh(
-  new THREE.TorusGeometry(0.055, 0.011, 4, 10, Math.PI),
-  new THREE.MeshStandardMaterial({ color: '#2a2318', roughness: 0.8 }),
-);
-alca.position.y = 0.16;
-lanterna.add(vidro, tampa, base, alca);
-lanterna.position.copy(lampiao.position);
-cena.add(lanterna);
+vidro.position.set(-0.65, 0.70, 1.54);
+cena.add(vidro);
 
 // ---------------------------------------------------------------- chão
 const chao = new THREE.Mesh(
@@ -239,7 +238,8 @@ arbusto.castShadow = true; arbusto.receiveShadow = true;
 for (let i = 0; i < 900; i++) {
   let x, z;
   do { x = (rnd() - 0.5) * 56; z = 8 - rnd() * 52; }
-  while (Math.abs(x) < 1.3 && z > -2.0 && z < 3.2);
+  while ((Math.abs(x) < 1.3 && z > -2.0 && z < 3.2) ||
+         Math.hypot(x + 1.05, z - 1.5) < 2.1);   // nada cobre o coveiro
   d.position.set(x, 0.12 + rnd() * 0.2, z);
   d.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
   const longe = Math.max(0, (-z - 6) / 34);
@@ -270,19 +270,29 @@ const vagalumes = new THREE.Points(vGeo, vMat);
 cena.add(vagalumes);
 
 // ---------------------------------------------------------------- o coveiro
-const quadros = quadrosRespiracao().map((q) => {
-  const t = new THREE.DataTexture(paraRGBA(q), LARGURA, ALTURA, THREE.RGBAFormat);
-  t.magFilter = THREE.NearestFilter;   // pixel art: nunca interpolar
-  t.minFilter = THREE.NearestFilter;
-  t.needsUpdate = true;
-  return t;
-});
+// Sprite desenhado fora daqui e tratado por ferramentas/preparar_sprite.py.
+// Os 3 quadros sao o mesmo desenho com o tronco 0, 1 e 2 px mais baixo
+// (ferramentas/respiracao.py): e assim que se faz respiracao em pixel art.
+const carregador = new THREE.TextureLoader();
+const quadros = await Promise.all(
+  ['parado_01', 'parado_02', 'parado_03'].map((n) => new Promise((ok, erro) => {
+    carregador.load(`../personagens/coveiro/${n}.png`, (t) => {
+      t.magFilter = THREE.NearestFilter;   // pixel art: nunca interpolar
+      t.minFilter = THREE.NearestFilter;
+      t.colorSpace = THREE.SRGBColorSpace;
+      ok(t);
+    }, undefined, erro);
+  })),
+);
+// proporcao real do PNG, para o personagem nao achatar nem esticar
+const PROP = quadros[0].image.width / quadros[0].image.height;
 // Altura 1,35 em um quadro que mostra ~11 de altura => ~1/8 da tela. Confere
 // com a medição do guia.
+const ALT_SPRITE = 1.88;
 const coveiro = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.25, 1.88),
+  new THREE.PlaneGeometry(ALT_SPRITE * PROP, ALT_SPRITE),
   new THREE.MeshBasicMaterial({ map: quadros[0], transparent: true, alphaTest: 0.5,
-    color: 0x8a8478 }),
+    color: 0xa89f90 }),
 );
 coveiro.position.set(-1.05, 0.94, 1.5);
 cena.add(coveiro);

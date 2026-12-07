@@ -5,14 +5,15 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
-const RAIZ = __dirname;
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript' };
+// Serve a partir da raiz do projeto: a cena carrega sprites de ../personagens.
+const RAIZ = path.join(__dirname, '..');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
 const SEG = Number(process.argv[2] ?? 8);
-const SAIDA = process.argv[3] || path.join(RAIZ, 'quadro.png');
+const SAIDA = process.argv[3] || path.join(__dirname, 'quadro.png');
 
 (async () => {
   const srv = http.createServer((req, res) => {
-    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
+    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'teste/index.html';
     const arq = path.join(RAIZ, rel);
     if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) {
       res.writeHead(404).end(''); return;
@@ -29,7 +30,7 @@ const SAIDA = process.argv[3] || path.join(RAIZ, 'quadro.png');
   pag.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
 
   await pag.addInitScript(() => { window.__CAPTURA = true; });
-  await pag.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
+  await pag.goto(`http://127.0.0.1:${srv.address().port}/teste/index.html`);
   await pag.waitForFunction(() => window.CENA, null, { timeout: 30000 });
 
   const fps = await pag.evaluate(() => window.CENA.FPS);

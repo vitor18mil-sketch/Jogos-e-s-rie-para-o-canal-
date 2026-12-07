@@ -6,12 +6,13 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
-const RAIZ = __dirname;
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+// Serve a partir da raiz do projeto: a cena carrega sprites de ../personagens.
+const RAIZ = path.join(__dirname, '..');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
 
 function servidor() {
   const s = http.createServer((req, res) => {
-    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
+    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'teste/index.html';
     const arq = path.join(RAIZ, rel);
     if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) {
       res.writeHead(404).end('nao encontrado');
@@ -22,8 +23,8 @@ function servidor() {
   });
   return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok(s)));
 }
-const QUADROS = path.join(RAIZ, 'quadros');
-const SAIDA = process.argv[2] || path.join(RAIZ, 'vigilia.mp4');
+const QUADROS = path.join(__dirname, 'quadros');
+const SAIDA = process.argv[2] || path.join(__dirname, 'vigilia.mp4');
 
 (async () => {
   fs.rmSync(QUADROS, { recursive: true, force: true });
@@ -38,7 +39,7 @@ const SAIDA = process.argv[2] || path.join(RAIZ, 'vigilia.mp4');
 
   await pagina.addInitScript(() => { window.__CAPTURA = true; });
   const srv = await servidor();
-  await pagina.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
+  await pagina.goto(`http://127.0.0.1:${srv.address().port}/teste/index.html`);
   await pagina.waitForFunction(() => window.CENA, null, { timeout: 30000 });
 
   const { DUR, FPS } = await pagina.evaluate(() => ({ DUR: window.CENA.DUR, FPS: window.CENA.FPS }));
