@@ -30,7 +30,9 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## Ideia técnica
 - Montar as cenas com ferramentas de desenvolvimento de jogos (ex.: um "palco" 3D no navegador com sprites em pixel art, câmera, luz e neblina) e gravar as cenas para editar os episódios.
-- Referência de skills: `gamedev-skills/awesome-gamedev-agent-skills` (ainda não instalado; ler antes de usar, pois é conteúdo de terceiros).
+- Skills de gamedev **instaladas** em `.claude/skills/` (80 skills de `gamedev-skills/awesome-gamedev-agent-skills`, commit 523eb36, Apache-2.0; licença em `.claude/skills/_licencas/`). Conteúdo revisado em 07/12/2026: sem chamadas de rede nem instruções suspeitas. Cobrem three.js, Phaser, PixiJS, Godot, Unity, Unreal, Bevy, Defold, LÖVE, pygame, Ebitengine e Roblox, além de disciplinas (câmera, shaders, áudio, assets, diálogo), gêneros e publicação (itch.io, Steam).
+- Para começar qualquer projeto de jogo, use a skill `router`: ela escolhe as skills certas para o motor e a tarefa.
+- O repositório não é só para o canal: o criador quer usar as skills em outros projetos de jogos também.
 
 ## Narrativa
 - **Sem narração em voz.** A história é contada pela imagem: só assistida.
