@@ -8,6 +8,8 @@ const fs = require('fs');
 
 // Serve a partir da raiz do projeto: a cena carrega sprites de ../personagens.
 const RAIZ = path.join(__dirname, '..');
+// Qual cena gravar: PAGINA=teste/curta.html node ... (padrão: a vigília 16:9)
+const PAGINA = process.env.PAGINA || 'teste/index.html';
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
 
 function servidor() {
@@ -39,8 +41,11 @@ const SAIDA = process.argv[2] || path.join(__dirname, 'vigilia.mp4');
 
   await pagina.addInitScript(() => { window.__CAPTURA = true; });
   const srv = await servidor();
-  await pagina.goto(`http://127.0.0.1:${srv.address().port}/teste/index.html`);
+  await pagina.goto(`http://127.0.0.1:${srv.address().port}/${PAGINA}`);
   await pagina.waitForFunction(() => window.CENA, null, { timeout: 30000 });
+  // a tela do navegador do tamanho exato do quadro (16:9 ou 9:16)
+  const dims = await pagina.evaluate(() => [window.CENA.L, window.CENA.A]);
+  await pagina.setViewportSize({ width: dims[0], height: dims[1] });
 
   const { DUR, FPS } = await pagina.evaluate(() => ({ DUR: window.CENA.DUR, FPS: window.CENA.FPS }));
   const total = Math.round(DUR * FPS);

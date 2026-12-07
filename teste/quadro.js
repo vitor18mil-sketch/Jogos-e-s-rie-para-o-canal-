@@ -7,6 +7,8 @@ const fs = require('fs');
 
 // Serve a partir da raiz do projeto: a cena carrega sprites de ../personagens.
 const RAIZ = path.join(__dirname, '..');
+// Qual cena gravar: PAGINA=teste/curta.html node ... (padrão: a vigília 16:9)
+const PAGINA = process.env.PAGINA || 'teste/index.html';
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
 const SEG = Number(process.argv[2] ?? 8);
 const SAIDA = process.argv[3] || path.join(__dirname, 'quadro.png');
@@ -30,8 +32,11 @@ const SAIDA = process.argv[3] || path.join(__dirname, 'quadro.png');
   pag.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
 
   await pag.addInitScript(() => { window.__CAPTURA = true; });
-  await pag.goto(`http://127.0.0.1:${srv.address().port}/teste/index.html`);
+  await pag.goto(`http://127.0.0.1:${srv.address().port}/${PAGINA}`);
   await pag.waitForFunction(() => window.CENA, null, { timeout: 30000 });
+  // a tela do navegador do tamanho exato do quadro (16:9 ou 9:16)
+  const dims = await pag.evaluate(() => [window.CENA.L, window.CENA.A]);
+  await pag.setViewportSize({ width: dims[0], height: dims[1] });
 
   const fps = await pag.evaluate(() => window.CENA.FPS);
   await pag.evaluate((n) => window.CENA.quadroEm(n), Math.round(SEG * fps));

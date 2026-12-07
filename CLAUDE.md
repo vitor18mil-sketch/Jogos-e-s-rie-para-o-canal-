@@ -24,9 +24,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Linguagem mista:** câmera estilo jogo (seguindo o personagem explorando, criando tensão) + cortes estilo filme (closes, ângulos, aproximações) nos momentos de impacto.
 - Enigma do Medo é **só referência de qualidade e estilo**: nada de copiar personagens, símbolos, cenários ou sprites. O canal precisa ter identidade própria.
 
-## Formato (proposta, ainda a confirmar)
-- YouTube: episódios de 8 a 15 min, um por lenda.
-- TikTok: cortes de 60 a 90 s com o momento mais forte, chamando para o episódio completo.
+## Formato
+- YouTube: episódios de 8 a 15 min, um por lenda (proposta).
+- **Curtos (TikTok / Shorts / Reels): VERTICAL 9:16, 1080×1920**, 60 a 90 s com o momento mais
+  forte, chamando para o episódio completo. Decidido pelo criador.
+- Primeiro curta: `episodios/01-corpo-seco-curta.md` (a vigília, 76 s).
 
 ## Ideia técnica
 - Montar as cenas com ferramentas de desenvolvimento de jogos (ex.: um "palco" 3D no navegador com sprites em pixel art, câmera, luz e neblina) e gravar as cenas para editar os episódios.
@@ -50,4 +52,12 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## Em aberto
 - O criador já trabalha com pixel art ou animação?
-- Qual lenda vai ser o episódio piloto?
+- ~~Qual lenda vai ser o episódio piloto?~~ Corpo-Seco (Brasil).
+
+## Personagens (como são feitos)
+- Arte gerada pelo criador no **Gemini**, **uma folha por personagem** (todas as ações juntas,
+  fundo magenta `#FF00FF`). Pedidos prontos em `personagens/PEDIDOS-PARA-IA.md`.
+- Folhas originais guardadas em `personagens/originais/`.
+- `ferramentas/recortar_folha.py` recorta a folha em quadros (mesma escala, pés alinhados);
+  `ferramentas/respiracao.py` gera a respiração baixando o tronco 1–2 px.
+- Escala: coveiro ≈ 49 px de altura. Ajuste o fator de escala de cada folha para manter isso.
