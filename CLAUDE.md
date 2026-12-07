@@ -21,6 +21,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Animação dos personagens fluida e bonita**, inspirada no jeito de andar de Enigma do Medo (muitos quadros, movimento suave).
 - **Câmera: visão 3/4 de cima** (three-quarter top-down), como em Enigma do Medo / Omori — NÃO isométrica de verdade (45°, chão em losango). Vê-se o chão e o rosto do personagem; paredes retas; personagem anda em 4-8 direções virado para a câmera.
 - **Técnica:** cenário em 3D com a câmera nesse ângulo + personagens como sprites 2D em pixel art virados para a câmera (abordagem tipo Octopath Traveler). Assim a luz incide nas paredes de verdade, a neblina ganha profundidade e a câmera pode se mover suavemente.
+- **Linguagem mista:** câmera estilo jogo (seguindo o personagem explorando, criando tensão) + cortes estilo filme (closes, ângulos, aproximações) nos momentos de impacto.
 - Enigma do Medo é **só referência de qualidade e estilo**: nada de copiar personagens, símbolos, cenários ou sprites. O canal precisa ter identidade própria.
 
 ## Formato (proposta, ainda a confirmar)
