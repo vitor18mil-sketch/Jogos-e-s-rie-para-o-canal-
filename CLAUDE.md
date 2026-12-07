@@ -3,9 +3,11 @@
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
-- Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY`, mas em 07/12/2026 a API respondeu
-  **API_KEY_INVALID** (a chave salva tem 63 caracteres; a do AI Studio tem 39 e começa com `AIza`).
-  Precisa salvar de novo a chave certa antes de gerar. O script já ignora espaços e aspas em volta.
+- Chave do Gemini (`GEMINI_API_KEY`, 53 caracteres) **funciona** (testada em 07/12/2026: `--listar` mostra
+  os modelos de imagem). MAS gerar imagem deu **HTTP 429 com limite 0 no Free Tier**: a conta gratuita
+  da API não gera imagens. Precisa **ativar o faturamento (billing)** no projeto da chave, no
+  navegador do computador: aistudio.google.com → Get API key → projeto → "Set up billing".
+  Alternativa sem custo: gerar as imagens no app do Gemini e enviar para `episodios/01-corpo-seco-imagens/`.
 - Próximo: `python3 ferramentas/gerar_imagens.py --listar` (confere chave e modelos), depois
   `python3 ferramentas/gerar_imagens.py episodios/01-corpo-seco-pedidos.json episodios/01-corpo-seco-imagens --versoes 3`.
   Testar primeiro com `--so 12 --versoes 1`. O script ainda não foi testado com a API real.
