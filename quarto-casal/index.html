@@ -109,7 +109,8 @@ function cub(x0,x1,y0,y1,z0,z1,m,f){const fr=f.front||f.all,tp=f.top||f.all,sd=f
   if(x0>0&&sd)face('x',x0,z0,z1,y0,y1,m,sd,1);if(x1<0&&sd)face('x',x1,z0,z1,y0,y1,m,sd,0);
   if(fr)face('z',z0,x0,x1,y0,y1,m,fr,4)}
 const decal=(z,x0,x1,y0,y1,m,fn)=>face('z',z,x0,x1,y0,y1,m,fn,4);
-const HITS=[],BULBS=[],FOOT=[];
+const HITS=[],BULBS=[],FOOT=[],TREEL=[];
+const NATAL=Q.get('natal')?Q.get('natal')==='1':(()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)})();
 function hit(id,x0,x1,y0,y1,z0,z1){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const x of [x0,x1])for(const y of [y0,y1])for(const z of [z0,z1]){const s=proj(x,y,z);a=Math.min(a,s[0]);c=Math.max(c,s[0]);b=Math.min(b,s[1]);d=Math.max(d,s[1])}HITS.push({id,x:a,y:b,w:c-a,h:d-b})}
 const SCR=[{z0:66,z1:90,y0:33,y1:49,w:36,h:24},{z0:88.5,z1:99.5,y0:32,y1:53,w:12,h:24}];
 
@@ -235,17 +236,45 @@ function build(){
   // livros no chão
   for(let k=0;k<4;k++)cub(-10+(k%2)*.6,-4-(k%2)*.6,k*1.4,k*1.4+1.4,40+(k%2),45-(k%2),[OLIVE,WINE,CREAM,TEAL][k],{front:tex(.5),top:(u,v,e)=>e?.2:.62,side:(u,v)=>[PAPER,.72]});
   // costela-de-adão
+  if(!NATAL){
   FOOT.push([25,35,33,41,.5]);cub(26,34,0,9,34,40,POT,{front:(u,v,e)=>e?.14:.55-(v>9.8?-.15:0)+(hash(u*8,v*8)-.5)*.05,side:tex(.45),top:(u,v)=>[INK,.6]});
   const LEAF=[[24,22,5,3.5,33.5,-.3],[33,25,5.5,4,33.8,.3],[27,15,4,3,33.2,-.1],[35,16,4,3,33.4,.2],[30,28,4,3,35,0]];
   for(const [cx,cy,rx,ry,z,rot] of LEAF){decal(z,cx-rx-1,cx+rx+1,cy-ry-1,cy+ry+1,PLANT,(u,v,e,ps)=>{const dx=(u-cx)/rx,dy=(v-cy)/ry;if(dx*dx+dy*dy>1)return null;const a=Math.atan2(dy,dx);if(dx*dx+dy*dy>.45&&Math.abs(Math.sin(a*4.5))<.16)return null;if(Math.abs(dy-dx*rot)<ps/ry*1.2)return .72;if(dx*dx+dy*dy>.86)return .2;return .48+dy*.1+(hash(u*6,v*6)-.5)*.04})}
   for(const [cx,cy] of [[24,22],[33,25],[27,15],[35,16],[30,28]])decal(36,Math.min(cx,30)-.4,Math.max(cx,30)+.4,9,cy,PLANT,(u,v,e,ps)=>{const t=(v-9)/(cy-9),x=30+(cx-30)*t;return Math.abs(u-x)<ps*.9?.36:null});
   hit('planta',19,40,0,32,32,41);
+  }
   // planta pendurada na viga
   decal(47.8,-18.3,-17.7,94,102,BRASS,()=>.5);cub(-21,-15,88,94,47,51,POT,{front:tex(.6),bottom:tex(.35),side:tex(.45)});
   for(let k=0;k<6;k++){const vx=-20.6+k*1.1,len=10+((k*7)%5)*3;decal(46.6+(k%2)*.4,vx-1.5,vx+1.5,88-len,89,PLANT,(u,v)=>{const ox=vx+Math.sin(v*.5+k)*.8;if(Math.abs(u-ox)<.35)return .38;if(Math.abs(u-ox-(Math.sin(v*2.1+k)>0?.8:-.8))<.5&&((v*1.3|0)%2))return .55;return null})}
   // luzinhas no teto (com profundidade)
   const strand=(x0,x1,y,z,dip,n)=>{for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,yy=y-Math.sin(Math.PI*t)*dip;BULBS.push({x,y:yy,z})}for(let i=0;i<=n*6;i++){const t=i/(n*6),x=x0+(x1-x0)*t,yy=y-Math.sin(Math.PI*t)*dip;decal(z+.05,x-.25,x+.25,yy-.25,yy+.25,INK,()=>.5)}};
   strand(-50,50,107,118.8,5,14);strand(-50,50,100,79,7,12);strand(-50,30,98,44,6,8);
+  // ---- Natal ----
+  if(NATAL){const TX=30,TZ=41;
+    FOOT.push([24,36,36,45,.45]);
+    cub(25.5,34.5,0,1.5,37.5,44.5,WINE,{all:tex(.5),top:(u,v,e)=>e?.2:.52+((((u*2)|0)+((v*2)|0))%2?.06:-.05)});cub(29.4,30.6,1.5,4,40.4,41.6,WOOD,{all:woodT(.35)});
+    for(let k=0;k<4;k++){const y0=3.5+k*5.4,y1=y0+9.5-k*1.1,hw=7.4-k*1.7,z=TZ-1.6+k*.3;
+      decal(z,TX-hw,TX+hw,y0,y1,PLANT,(u,v,e,ps)=>{const tt=(v-y0)/(y1-y0),w=hw*(1-tt)+.3,du=Math.abs(u-TX);if(du>w)return null;if(v<y0+1.1&&hash(Math.floor(u*2.2),k*7)<.45)return null;
+        const gx=Math.floor(u*1.5),gy=Math.floor(v*1.5);if(du<w-.7&&hash(gx,gy*3+k)<.09)return [hash(gx,gy)<.5?WINE:AMBER,.72+(hash(u*4,v*4)<.3?.2:0)];
+        if(Math.abs((v-y0)-(u-TX+hw)*.42-1.8)<.26&&du<w-.3)return [BRASS,.8];
+        return .4+(u<TX?.08:-.04)+(1-du/w)*.08+(hash(u*5,v*5)-.5)*.14+(du>w-.7?-.12:0)});
+      for(let q=0;q<7;q++){const tt=.15+.7*hash(q,k),w=hw*(1-tt)*.85,uu=TX+(hash(q,k+9)*2-1)*w;TREEL.push({x:uu,y:y0+tt*(y1-y0),z:z-.2,c:(q+k)%4})}}
+    decal(TZ-1.8,TX-1.6,TX+1.6,27.6,30.8,BRASS,(u,v)=>{const dx=u-TX,dy=v-29.2,a=Math.atan2(dy,dx),r=Math.hypot(dx,dy);return r<.8+.7*Math.abs(Math.cos(a*2.5))?.95:null});
+    const gift=(x0,x1,h,z0,z1,m,rib)=>cub(x0,x1,0,h,z0,z1,m,{front:(u,v,e)=>e?.18:(Math.abs(u-(x0+x1)/2)<.45?[rib,.75]:.55),top:(u,v,e)=>e?.2:(Math.abs(u-(x0+x1)/2)<.45||Math.abs(v-(z0+z1)/2)<.45?[rib,.82]:.66),side:(u,v,e)=>e?.15:(Math.abs(u-(z0+z1)/2)<.45?[rib,.7]:.44)});
+    gift(21,24.5,3,37,40,WINE,AMBER);gift(24,27,2.2,34.5,37,CREAM,WINE);gift(27.5,30.5,2,34,36.5,OLIVE,WINE);gift(31,34,2.6,35,37.5,AMBER,OLIVE);
+    hit('arvore',20,38,0,31,33,45);
+    // festão com luzes sobre a janela
+    const fes=u=>108.2-Math.sin(Math.PI*(((u+40)%15.5+15.5)%15.5)/15.5)*2.6;
+    decal(116.6,-40,22,104,110,PLANT,(u,v,e,ps)=>{const c=fes(u),dv=v-c;if(Math.abs(dv)>1.3+hash(u*3,v*3)*.5)return null;if(hash(Math.floor(u*1.6),Math.floor(v*1.6))<.07)return [WINE,.75];return .42+(dv>0?.1:-.05)+(hash(u*6,v*6)-.5)*.16});
+    for(let u=-38;u<=20;u+=3.9)BULBS.push({x:u,y:fes(u)-.6,z:116.3,xm:1});
+    for(const bx of [-40,20])decal(116.4,bx-1.6,bx+1.6,105.5,109,WINE,(u,v)=>{const dx=u-bx,dy=v-108;return (Math.abs(dy)<.9&&Math.abs(dx)<1.6)||(dy<0&&Math.abs(dx)<.6-dy*.2)?.6+(Math.abs(dx)<.5?.15:0):null});
+    // meias no parapeito
+    for(const [sx0,m] of [[-25,WINE],[-16,OLIVE]])decal(109.6,sx0-.2,sx0+4.6,36.5,47.2,m,(u,v,e,ps)=>{const leg=u>sx0&&u<sx0+2.8&&v>39.5,foot=v>36.5&&v<=40&&u>sx0&&u<sx0+4.4-(v<37.5?.6:0);if(!leg&&!foot)return null;if(v>45.2&&leg)return [CREAM,.78+(((u*3)|0)%2?-.05:0)];if(Math.abs(v-42.5)<.4)return [CREAM,.7];return .5+(hash(u*6,v*6)-.5)*.08+(u<sx0+.4?-.12:0)});
+    // guirlanda no guarda-roupa
+    decal(105.8,36.3,44.7,57.5,66.5,PLANT,(u,v)=>{const r=Math.hypot(u-40.5,v-62);if(v<59.4&&Math.abs(u-40.5)<1.6&&v>58)return [WINE,.62];if(r>3.9||r<2)return null;if(hash(Math.floor(u*2),Math.floor(v*2))<.12)return [WINE,.75];return .42+(v>62?.1:-.03)+(hash(u*5,v*5)-.5)*.14});
+    // biscoitos na mesinha
+    cub(-7,-1.8,6,6.4,38.2,40.8,PAPER,{all:tex(.78)});for(const [cx,cz] of [[-5.8,39.3],[-4.2,39.8],[-2.8,39.2]])cub(cx-.6,cx+.6,6.4,6.9,cz-.5,cz+.5,AMBER,{all:tex(.58)});
+  }
   // oclusão ambiente: cantos e sombras de contato
   for(let i=0;i<N;i++){if(!MAT[i])continue;const x=PX[i],y=PY[i],z=PZ[i];let k=1;
     if(NR[i]===2){k*=1-.35*Math.max(0,1-(BZ-z)/5)-.3*Math.max(0,1-(50-Math.abs(x))/5);for(const f of FOOT){const dx=Math.max(f[0]-x,0,x-f[1]),dz=Math.max(f[2]-z,0,z-f[3]),d=Math.hypot(dx,dz);k*=1-f[4]*Math.max(0,1-d/3)}}
@@ -320,6 +349,7 @@ function render(t,beat){
   if(lampA)L.push({x:-27,y:54,z:68,r:70,i:1.3,c:[255,184,105]});
   if(lampB)L.push({x:17.5,y:19,z:112,r:40,i:1,c:[255,165,85]});
   if(pcOn){L.push({x:42,y:41,z:78,r:44,i:.8+beat*.2,c:[150,205,190]});L.push({x:37,y:42,z:94,r:24,i:.7,c:hsl((t*40)%360)})}
+  if(NATAL)L.push({x:28,y:14,z:37,r:26,i:.6+.15*Math.sin(t*2),c:[255,170,120]});
   for(let i=0;i<BULBS.length;i+=3){const b=BULBS[i];L.push({x:b.x,y:b.y-1,z:b.z-1,r:22,i:(.25+night*.35)*(1+beat*.8)*(.85+.15*Math.sin(t*1.3+i)),c:[255,196,110]})}
   for(const l of L)l.r2=l.r*l.r;
   const amb=.16+day*(.3-cl*.08)+fl*.3,ac=mixc(hx('#8aa0b8'),hx('#efe6d0'),day);
@@ -345,7 +375,10 @@ function emissive(t,beat){const night=1-SK.day;g.globalCompositeOperation='light
   // bokeh em primeiro plano (luzes desfocadas perto da câmera)
   for(let i=0;i<5;i++){const x=[8,30,140,152,120][i],y=[14,6,10,30,4][i],s=[26,18,30,22,16][i];g.globalAlpha=(.12+night*.18)*(.8+.2*Math.sin(t*.9+i));g.drawImage(glowSpr,x-s/2,y-s/2,s,s)}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  for(let i=0;i<BULBS.length;i++){const b=BULBS[i],[sx,sy]=proj(b.x,b.y,b.z),on=.7+.3*Math.sin(t*1.3+i)+beat*.3,sz=b.z<60?2:1;px(sx,sy,sz,sz+ (b.z<60?1:0),on>.85?'#fff0c0':'#f0b860')}
+  for(let i=0;i<BULBS.length;i++){const b=BULBS[i],[sx,sy]=proj(b.x,b.y,b.z),on=.7+.3*Math.sin(t*1.3+i)+beat*.3,sz=b.z<60?2:1;px(sx,sy,sz,sz+ (b.z<60?1:0),NATAL&&(b.xm||i%2)?['#ff6a5a','#8ee08a','#ffd36a','#fff0c0'][(i+Math.floor(t*.7))%4]:(on>.85?'#fff0c0':'#f0b860'))}
+  const XC=['#ff5a4a','#86e07a','#ffd36a','#fff0c0'];
+  if(NATAL){for(let i=0;i<TREEL.length;i++){const l=TREEL[i],[sx,sy]=proj(l.x,l.y,l.z),on=Math.sin(t*2.2+i*1.7)>-.3;if(!on)continue;g.globalCompositeOperation='lighter';g.globalAlpha=.4;g.drawImage(glowSpr,sx-6,sy-6,12,12);g.globalAlpha=1;g.globalCompositeOperation='source-over';px(sx,sy,2,2,XC[(l.c+Math.floor(t/2))%4])}
+    const [ss,sy2]=proj(30,29.2,39);g.globalCompositeOperation='lighter';g.globalAlpha=.55+.25*Math.sin(t*1.5);g.drawImage(glowSpr,ss-14,sy2-14,28,28);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   if(lampA){g.fillStyle='rgba(255,214,150,.4)';for(let v=50;v<62;v+=.5){const w=4.2+(62-v)*.17,[a,yy]=proj(-27-w,v,69),[bb]=proj(-27+w,v,69);g.fillRect(Math.round(a),Math.round(yy),Math.round(bb-a),1)}}
   if(lampB){const [sx,sy]=proj(17.5,19,113.8);g.fillStyle='rgba(255,190,110,.55)';g.beginPath();g.ellipse(sx,sy,3,2,0,Math.PI,0);g.fill()}
   if(night>.4){const [sx,sy]=proj(-2.5,53.5,113),f=Math.sin(t*11)>0?1:0;px(sx,sy-2-f,1,2,'#ffd27a')}
@@ -391,6 +424,7 @@ const VIEWS={
     card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;w=4;card.querySelectorAll('[data-c]').forEach(q=>q.setAttribute('aria-pressed',q===b))});$('#er').onclick=()=>{col='#f6f5ec';w=22};$('#cl').onclick=()=>{x.clearRect(0,0,640,400);store.set('quadro',null)}},
   pc(){card.innerHTML=head('Computador','O centro da música e dos jogos de vocês.')+`<div class="menu"><div><b>Música<span class="tag">próxima etapa</span></b><span>Os dois entram com o Spotify, montam uma fila juntos e ouvem a mesma música ao mesmo tempo. Aparece o que o outro está ouvindo, e as luzinhas piscam no ritmo.</span></div><div><b>Jogos<span class="tag">em seguida</span></b><span>Jogo da velha, jogo da memória com filmes, séries e jogos, Quem Sou Eu e adivinha o desenho.</span></div></div><div class="row"><button class="b alt" id="pw">${pcOn?'Desligar o PC':'Ligar o PC'}</button></div>`;$('#pw').onclick=()=>{pcOn=!pcOn;close()}},
   mural(){card.innerHTML=head('Mural de fotos','As fotos de vocês dois vão ficar penduradas aqui.')+`<p>Na próxima etapa, quando o quarto ficar compartilhado, cada um poderá pendurar fotos do celular no varal, e elas aparecem para os dois.</p>`},
+  arvore(){const n=new Date(),y=n.getMonth()===0?n.getFullYear()-1:n.getFullYear(),x=new Date(y,11,25),d=Math.ceil((x-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);card.innerHTML=head('Árvore de Natal','Montada no quarto de vocês.')+`<div class="big">${d>0?d+(d===1?' dia':' dias'):d===0?'É hoje!':'Feliz Natal!'}</div><p>${d>0?'faltam para o Natal.':d===0?'Feliz Natal para vocês dois.':'As luzes ficam acesas até o Dia de Reis.'}</p>`},
   cama(){card.innerHTML=head('Cama','Lugar de ficar juntinho.')+`<p>Quando vocês dois estiverem no quarto ao mesmo tempo, é aqui que os dois aparecem.</p>`},
   estante(){card.innerHTML=head('Biblioteca','O canto de leitura da Veronica.')+`<p>Em breve: uma estante com os livros que ela está lendo e os que quer ler.</p>`},
   poltrona(){VIEWS.estante()},guarda(){card.innerHTML=head('Guarda-roupa','Por enquanto só guarda roupas.')+`<p>Toque na luminária de chão ou no abajur para acender e apagar.</p>`},planta(){card.innerHTML=head('Costela-de-adão','Regada ontem.')+`<p>Ela cresce um pouquinho a cada semana que vocês visitam o quarto.</p>`}
