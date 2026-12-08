@@ -342,11 +342,11 @@ const gato = montaGato();
 
 // ------------------------------------------------------------------ o sol e a lua
 const solG = grupo(scene);
-const solMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.62, 0.22).multiplyScalar(2.2), fog: false }));
+const solMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.62, 0.22).multiplyScalar(1.35), fog: false }));
 solG.add(solMesh);
-const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 1), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.18, depthWrite: false, fog: false }));
+const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 1), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.1, depthWrite: false, fog: false }));
 solG.add(halo);
-const luzSol = new THREE.PointLight(0xffa850, 0, 0, 1.6); luzSol.castShadow = true; luzSol.shadow.mapSize.set(512, 512); luzSol.shadow.bias = -0.004;
+const luzSol = new THREE.PointLight(0xffa850, 0, 9, 1.8); luzSol.castShadow = true; luzSol.shadow.mapSize.set(512, 512); luzSol.shadow.bias = -0.004;
 solG.add(luzSol);
 const lua = grupo(scene, 2, 1.85, -3.6); lua.visible = false;
 box(1.1, 1.1, 0.3, new THREE.MeshBasicMaterial({ color: 0xd8dcf0 }), 0, 0, 0, lua);
@@ -357,6 +357,14 @@ box(0.34, 0.06, 0.05, new THREE.MeshBasicMaterial({ color: 0x202030 }), 0, -0.22
 const luzLua = new THREE.PointLight(0x9fb4ff, 0, 6, 2); luzLua.position.set(0, 0, 1); lua.add(luzLua);
 
 const D0 = THREE.MathUtils.degToRad;
+// nuvem de fumaça/explosão (estado: fumaca = {pos:[x,y,z], k:0..1})
+const nuvem = grupo(scene); const nuvemDir = [];
+for (let i = 0; i < 26; i++) {
+  const c = box(0.12, 0.12, 0.12, new THREE.MeshBasicMaterial({ color: i % 3 ? 0x8a8288 : 0xffb040, transparent: true, opacity: 1 }), 0, 0, 0, nuvem);
+  c.castShadow = false; const a = rnd() * 6.28, b = rnd() * 3.14;
+  nuvemDir.push([Math.sin(b) * Math.cos(a), Math.abs(Math.cos(b)) * 0.8 + 0.2, Math.sin(b) * Math.sin(a), 0.6 + rnd() * 0.8]);
+}
+nuvem.visible = false;
 // ------------------------------------------------------------------ luzes da cena
 const hemi = new THREE.HemisphereLight(0x9a7ab8, 0x4a3020, 0.9); scene.add(hemi);
 const sol = new THREE.DirectionalLight(0xff9a40, 2.6);
@@ -412,7 +420,7 @@ function aplicaRapaz(e, t) {
   const ol = e.olhar || [0, 0];
   for (const o of r.olhos) { o.g.scale.y = pisca ? 0.15 : (e.olhoArregalado ? 1.4 : 1); o.p.position.x = 0.015 + ol[0] * 0.025; o.p.position.y = -0.005 + ol[1] * 0.02; }
   r.boca.scale.set(e.bocaAberta ? 0.8 : 1, e.bocaAberta ? 3 : 1, 1);
-  r.fios.visible = !!e.arrepiado; r.oculos.visible = !!e.oculos; r.fuligem.visible = !!e.fuligem; r.fumaca.visible = !!e.fuligem;
+  r.fios.visible = !!e.arrepiado; r.oculos.visible = !!e.oculos; r.oculos.position.y = 0.02 + (e.oculosY || 0); r.fuligem.visible = !!e.fuligem; r.fumaca.visible = !!e.fuligem;
   if (e.fuligem) { r.olhosFuligem.scale.y = (t % 1.4) < 0.1 ? 0.1 : 1; r.fumaca.children.forEach((c, i) => { c.position.set(Math.sin(t * 3 + i) * 0.06, ((t * 0.4 + i * 0.1) % 0.5), 0); c.material.opacity = 0.7 * (1 - c.position.y / 0.5); }); }
   r.garfo.visible = !!e.garfo; r.marsh.material.color.set(e.marshQueimado ? 0x2a1a12 : 0xfff4ea);
 }
@@ -422,7 +430,7 @@ function aplicaGato(e, t) {
   const pom = !!e.pompom;
   g.corpoG.visible = !pom; g.pompom.visible = pom;
   if (pom) {
-    const s = e.pomEscala ?? 1; g.pompom.scale.setScalar(s * (1 + 0.03 * Math.sin(t * 9)));
+    const s = e.pomEscala ?? 1; g.pompom.scale.setScalar(s * (1 + 0.03 * Math.sin(t * 9))); g.pompom.position.y = 0.4 * s + (e.pomPulo || 0);
     g.pomOlhos.scale.y = (t % 2.3) < 0.1 ? 0.1 : 1; return;
   }
   const pose = e.pose || 'deitado';
@@ -453,16 +461,18 @@ window.render = async function (spec) {
   // céu / noite
   const noite = e.noite || 0; desenhaCeu(noite);
   janelasVizinhos.forEach((j, i) => j.material.color.set(noite > 0.3 + (i % 5) * 0.12 ? 0xffd27a : 0x2c1a36));
-  sol.intensity = 2.6 * (1 - noite); hemi.intensity = 0.9 * (1 - noite * 0.5); chave.intensity = 14 * (1 - noite * 0.6); hemi.color.set(noite > 0.5 ? 0x4a4a8a : 0x8a6aa8);
+  sol.intensity = 2.6 * (1 - noite); hemi.intensity = 0.9 * (1 - noite * 0.5); chave.intensity = 14 * (1 - noite * 0.75); preench.intensity = 5 * (1 - noite * 0.6); hemi.color.set(noite > 0.5 ? 0x4a4a8a : 0x8a6aa8);
   // sol
   const s = e.sol || { pos: [2.0, 1.6, -7], raio: 0.55 };
   solG.position.set(...s.pos); solG.scale.setScalar(s.raio); solG.rotation.set(t * 0.3, t * 0.5, 0);
-  halo.scale.setScalar(1 + 0.06 * Math.sin(t * 5)); halo.material.opacity = 0.16 + 0.04 * Math.sin(t * 7);
-  luzSol.intensity = s.luz ?? (s.pos[2] > -3 ? 6 : 0);
+  halo.scale.setScalar(1 + 0.06 * Math.sin(t * 5)); halo.material.opacity = 0.09 + 0.03 * Math.sin(t * 7);
+  const dentro = s.pos[2] > -3.2;
+  luzSol.intensity = (s.luz ?? (dentro ? 2.6 : 0)) + (e.clarao || 0) * 8;
   // vidro e cacos
   vidro.visible = !e.vidroQuebrado; cruzV.visible = cruzH.visible = !e.vidroQuebrado; cacos.visible = !!e.vidroQuebrado;
   // lua
   lua.visible = !!e.lua; if (e.lua) { lua.position.set(...e.lua.pos); luzLua.intensity = e.lua.luz ?? 1.5; }
+  if (e.mesa) mesa.position.set(e.mesa[0], 0, e.mesa[1]); else mesa.position.set(0.4, 0, 0.3);
   // TV, café
   desenhaTV(t); luzTV.intensity = 1.0 + 0.3 * Math.sin(t * 13) * Math.sin(t * 5.3);
   vapor.visible = !!e.cafeFervendo;
@@ -470,10 +480,16 @@ window.render = async function (spec) {
   cafe.position.y = 0.18 + (e.cafeFervendo ? Math.abs(Math.sin(t * 25)) * 0.015 : 0);
   // personagens
   aplicaRapaz(e.rapaz || {}, t); aplicaGato(e.gato || {}, t);
+  if (e.fumaca && e.fumaca.k > 0 && e.fumaca.k < 1) {
+    nuvem.visible = true; nuvem.position.set(...e.fumaca.pos); const k = e.fumaca.k;
+    nuvem.children.forEach((c, i) => { const d = nuvemDir[i]; const r = 0.55 * d[3] * Math.sqrt(k);
+      c.position.set(d[0] * r, d[1] * r, d[2] * r); c.scale.setScalar(1 + 1.5 * k); c.material.opacity = 1 - k;
+      if (i % 3 === 0) c.material.color.set(k < 0.3 ? 0xffd060 : 0x504848); });
+  } else nuvem.visible = false;
   // poeira
   for (let i = 0; i < NP; i++) { const b = pbase[i]; pp[i * 3] = b[0] + 0.15 * Math.sin(t * 0.3 + b[3]); pp[i * 3 + 1] = b[1] + 0.1 * Math.sin(t * 0.4 + b[3] * 2); pp[i * 3 + 2] = b[2] + 0.1 * Math.cos(t * 0.35 + b[3]); }
   pg.attributes.position.needsUpdate = true; poeira.material.opacity = 0.55 * (1 - noite);
-  bloom.strength = spec.bloom ?? 0.55;
+  bloom.strength = (spec.bloom ?? (dentro ? 0.32 : 0.55)) + (e.clarao || 0) * 0.6;
   composer.render();
   return renderer.domElement.toDataURL('image/png');
 };

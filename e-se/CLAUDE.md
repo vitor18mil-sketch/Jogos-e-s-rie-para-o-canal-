@@ -20,8 +20,12 @@ O criador trabalha pelo celular e quer que tudo seja explicado antes de executar
     rapaz com fuligem e gato ainda bola.
 - Feito: palco 3D (`palco3d/palco.js` + `capturar.mjs`) com sala, rapaz e gato voxel, sol, lua, cacos,
   óculos, fuligem, garfo/marshmallow, gato-pompom, noite lá fora. Primeira prova visual enviada ao criador.
-- Próximo: aprovação do visual → roteiro JSON do sol (estados por tempo) → montador novo (página ↔ tela
-  cheia, onomatopeias, áudio) → render do #01.
+- 08/12: #01 do sol renderizado (27,3 s, -17 LUFS): `episodios/01-sol.json` + `molde/montar3d.py`
+  (página → zoom até tela cheia → volta → … → página final acesa). Render completo leva ~2 min.
+  Aguardando opinião do criador sobre o vídeo.
+- Roteiro 3D: "cameras" nomeadas, "quadros" com "cortes" (cam → fim, câmera anda), "trilhas" com
+  quadros-chave por caminho (ex.: "rapaz.cabecaY", "sol.pos"; ease: suave/linear/quique/back/corte),
+  "eventos" (onomatopeias/sons, tempo de cena), "narracao", "trilha". Imagens 3D em cache (cache/r3d).
 - O molde antigo em Python (`molde/`, sprites 2D) e `episodios/01-gravidade.json` ficam como referência.
 
 ## Como rodar

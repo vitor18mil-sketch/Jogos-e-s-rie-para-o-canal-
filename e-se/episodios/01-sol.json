@@ -1,0 +1,122 @@
+{
+  "numero": 1,
+  "titulo": "O SOL ENTRA PELA JANELA",
+  "premissa": "E se o sol entrasse pela sua janela?",
+
+  "cameras": {
+    "larga":     {"pos": [0.5, 5.4, 6.8], "alvo": [0.7, 0.8, -1.0], "fov": 62},
+    "larga_fim": {"pos": [0.6, 4.6, 5.6], "alvo": [0.8, 0.9, -1.2], "fov": 60},
+    "janela":    {"pos": [1.0, 1.5, 0.6], "alvo": [2.0, 1.85, -3.5], "fov": 50},
+    "janela_fim":{"pos": [1.3, 1.6, -0.6], "alvo": [2.0, 1.85, -3.5], "fov": 46},
+    "rosto":     {"pos": [0.75, 1.75, 1.2], "alvo": [2.0, 1.3, -0.6], "fov": 40},
+    "rosto_fim": {"pos": [0.95, 1.7, 0.95], "alvo": [2.0, 1.3, -0.6], "fov": 38},
+    "sol_entra": {"pos": [0.0, 2.3, 2.7], "alvo": [1.4, 1.1, -1.6], "fov": 56},
+    "gato":      {"pos": [-0.9, 1.1, 1.8], "alvo": [-0.3, 0.35, -0.6], "fov": 52},
+    "dois_sois": {"pos": [0.45, 0.95, 1.9], "alvo": [0.45, 0.5, -0.7], "fov": 50},
+    "dois_fim":  {"pos": [0.45, 0.9, 1.5], "alvo": [0.45, 0.5, -0.7], "fov": 48},
+    "cafe":      {"pos": [0.35, 1.15, 2.15], "alvo": [0.15, 0.6, 1.1], "fov": 40},
+    "assando":   {"pos": [0.0, 1.7, 1.9], "alvo": [1.5, 0.9, -0.6], "fov": 52},
+    "lua":       {"pos": [1.3, 1.5, 0.0], "alvo": [2.0, 1.85, -3.4], "fov": 42},
+    "lua_fim":   {"pos": [1.55, 1.6, -1.0], "alvo": [2.0, 1.85, -3.4], "fov": 40},
+    "gol":       {"pos": [0.6, 1.6, 2.6], "alvo": [0.9, 0.9, -1.4], "fov": 58},
+    "final":     {"pos": [0.7, 2.0, 2.8], "alvo": [1.45, 1.0, -0.5], "fov": 56},
+    "final_fim": {"pos": [0.8, 1.95, 2.45], "alvo": [1.5, 1.05, -0.5], "fov": 54}
+  },
+
+  "quadros": [
+    {"nome": "pôr do sol perfeito (o sol vai crescendo)", "de": 0.0, "ate": 3.0, "cortes": [
+      {"t": 0.0, "cam": "larga", "fim": "larga_fim"},
+      {"t": 1.3, "cam": "janela", "fim": "janela_fim"},
+      {"t": 2.3, "cam": "rosto", "fim": "rosto_fim"}]},
+    {"nome": "o sol entra; os óculos caem do teto", "de": 3.0, "ate": 6.0, "cortes": [
+      {"t": 3.0, "cam": "sol_entra"},
+      {"t": 4.55, "cam": "rosto", "fim": "rosto_fim"}]},
+    {"nome": "o gato vira bola: dois sóis", "de": 6.0, "ate": 9.0, "cortes": [
+      {"t": 6.0, "cam": "gato"},
+      {"t": 7.4, "cam": "dois_sois", "fim": "dois_fim"}]},
+    {"nome": "o lanche: café fervendo, marshmallow, CABUM", "de": 9.0, "ate": 12.0, "cortes": [
+      {"t": 9.0, "cam": "cafe"},
+      {"t": 9.75, "cam": "assando"},
+      {"t": 11.05, "cam": "rosto", "fim": "rosto_fim"}]},
+    {"nome": "lá fora vira noite; a lua vem buscar", "de": 12.0, "ate": 15.0, "cortes": [
+      {"t": 12.0, "cam": "larga", "fim": "larga_fim"},
+      {"t": 13.0, "cam": "lua", "fim": "lua_fim"}]},
+    {"nome": "o gol do gato; tudo volta (quase)", "de": 15.0, "ate": 20.0, "cortes": [
+      {"t": 15.0, "cam": "gol"},
+      {"t": 16.0, "cam": "janela", "fim": "janela_fim"},
+      {"t": 17.0, "cam": "final", "fim": "final_fim"}]}
+  ],
+
+  "trilhas": {
+    "mesa": [[0, [-0.2, 1.0]]],
+    "sol.pos": [[0, [2.0, 1.6, -7.0]], [3.0, [2.0, 1.8, -4.0]], [3.35, [2.0, 1.8, -3.45], "linear"],
+                [3.8, [1.7, 1.35, -2.2], "linear"], [4.45, [1.0, 0.55, -0.55], "quique"],
+                [15.55, [1.0, 0.55, -0.55]], [15.95, [2.0, 1.85, -3.0], "linear"], [16.35, [2.0, 1.9, -7.0], "linear"],
+                [17.0, [2.0, 1.6, -7.0]]],
+    "sol.raio": [[0, 0.55], [3.0, 0.8], [3.35, 0.8], [3.6, 0.55], [15.9, 0.55]],
+    "vidroQuebrado": [[0, false], [3.45, true]],
+    "noite": [[0, 0], [12.0, 0], [12.8, 1, "linear"], [16.2, 1], [16.9, 0, "linear"]],
+    "lua": [[0, null], [12.4, {"pos": [2.0, 3.6, -3.6]}]],
+    "lua.pos": [[12.4, [2.0, 3.6, -3.6]], [13.0, [2.0, 1.85, -3.6]],
+                [13.8, [2.0, 1.85, -3.6]], [13.9, [2.0, 1.85, -3.3], "linear"], [14.05, [2.0, 1.85, -3.6]],
+                [14.3, [2.0, 1.85, -3.6]], [14.4, [2.0, 1.85, -3.3], "linear"], [14.55, [2.0, 1.85, -3.6]],
+                [15.8, [2.0, 1.85, -3.6]], [16.2, [2.0, 3.8, -3.6]]],
+    "cafeFervendo": [[0, false], [9.0, true], [16.5, false]],
+    "clarao": [[0, 0], [11.0, 0], [11.03, 1, "linear"], [11.45, 0]],
+    "fumaca": [[0, null], [11.0, {"pos": [1.35, 0.95, -0.55], "k": 0}]],
+    "fumaca.k": [[11.0, 0], [11.45, 1, "linear"]],
+
+    "rapaz.pos": [[0, [2.1, 0, -0.7]]],
+    "rapaz.rotY": [[0, -45], [9.6, -45], [9.95, -80], [11.0, -80], [11.2, -45, "back"]],
+    "rapaz.pose": [[0, "sentado"], [9.75, "assando"], [12.0, "sentado"]],
+    "rapaz.cabecaY": [[0, 0], [2.2, 0], [2.45, -35], [3.0, -35], [3.9, -35], [4.15, -20], [5.2, -20], [5.45, 0],
+                      [12.0, 0], [13.0, 0], [13.3, -60], [15.4, -60], [15.7, -25], [17.0, -25], [17.3, 0]],
+    "rapaz.cabecaX": [[0, 0], [2.45, -8], [4.15, 6], [5.45, 0]],
+    "rapaz.olhar": [[0, [0, 0]], [2.45, [-1, 0.4]], [4.15, [-1, -0.5]], [5.45, [0, 0]], [13.3, [-1, 0.3]], [15.4, [0, 0]]],
+    "rapaz.olhoArregalado": [[0, false], [2.45, true], [5.45, false], [13.3, true], [15.4, false]],
+    "rapaz.bocaAberta": [[0, false], [2.45, true], [3.0, false], [3.45, true], [5.45, false], [13.9, true], [15.4, false]],
+    "rapaz.arrepiado": [[0, false], [2.45, true], [3.0, false]],
+    "rapaz.oculos": [[0, false], [4.7, true], [9.75, false]],
+    "rapaz.oculosY": [[4.7, 1.3], [5.05, 0, "quique"]],
+    "rapaz.garfo": [[0, false], [9.75, true], [12.0, false]],
+    "rapaz.marshQueimado": [[0, false], [11.0, true]],
+    "rapaz.fuligem": [[0, false], [11.02, true]],
+
+    "gato.pos": [[0, [-1.6, 0.012, 1.4]], [6.0, [-0.9, 0.012, 0.2], "corte"], [6.9, [-0.1, 0.012, -0.8], "linear"],
+                 [15.3, [-0.1, 0.012, -0.8]], [15.55, [0.3, 0.012, -0.75], "linear"], [17.0, [0.3, 0.012, -0.75]],
+                 [17.01, [0.95, 0.012, -0.45], "corte"]],
+    "gato.rotY": [[0, 30], [6.0, 141, "corte"], [7.0, 141], [7.2, 20], [17.0, 20], [17.01, 10, "corte"]],
+    "gato.pose": [[0, "deitado"], [6.0, "andando"], [6.9, "em_pe"]],
+    "gato.cabecaY": [[0, 0], [1.0, 20], [2.4, -10]],
+    "gato.pompom": [[0, false], [7.02, true]],
+    "gato.pomEscala": [[7.02, 0.4], [7.2, 1.35, "back"], [17.0, 1.35], [17.01, 1.0, "corte"]],
+    "gato.pomPulo": [[0, 0], [15.25, 0], [15.42, 0.45], [15.55, 0.1], [15.7, 0, "quique"]]
+  },
+
+  "eventos": [
+    {"t": 3.45, "texto": "CRÉC!", "cor": "amarelo", "som": "crec", "pos": [0.64, 0.28], "rot": -8, "soco": 0.06, "tremida": 8},
+    {"t": 4.02, "texto": "TUM!", "cor": "vermelho", "som": "tum", "pos": [0.36, 0.6], "rot": 7, "soco": 0.05, "tremida": 12},
+    {"t": 5.05, "som": "pop", "volume": 0.8},
+    {"t": 7.02, "texto": "MIAU?!", "cor": "vermelho", "som": "miau", "pos": [0.3, 0.3], "rot": -6, "soco": 0.08},
+    {"t": 7.08, "som": "boing", "volume": 0.55},
+    {"t": 9.15, "texto": "BLUB...", "cor": "amarelo", "som": "blub", "pos": [0.5, 0.27], "rot": 5, "dur": 0.75},
+    {"t": 11.0, "texto": "CABUM!", "cor": "amarelo", "som": "cabum", "pos": [0.5, 0.33], "rot": -5, "soco": 0.1, "tremida": 16, "tam": 118},
+    {"t": 13.9, "texto": "TUM!", "cor": "vermelho", "som": "tum", "pos": [0.34, 0.3], "rot": -8, "tremida": 7, "dur": 0.45},
+    {"t": 14.4, "texto": "TUM!", "cor": "vermelho", "som": "tum", "pos": [0.66, 0.4], "rot": 9, "tremida": 7, "dur": 0.55},
+    {"t": 15.55, "texto": "POW!", "cor": "amarelo", "som": "pow", "pos": [0.42, 0.45], "rot": -7, "soco": 0.08, "tremida": 9},
+    {"t": 15.72, "texto": "VUUUSH!", "cor": "vermelho", "som": "vuuush", "pos": [0.6, 0.24], "rot": 6, "dur": 1.0}
+  ],
+
+  "narracao_velocidade": 0.95,
+  "narracao": [
+    {"t": 0.3,   "texto": "Fim de tarde. Pôr do sol perfeito."},
+    {"t": 5.15,  "texto": "Ele estava preparado."},
+    {"t": 7.5,   "texto": "Agora são dois sóis."},
+    {"t": 9.3,   "texto": "Ele quis fazer um lanche."},
+    {"t": 12.85, "texto": "Alguém veio buscar."},
+    {"t": 17.25, "texto": "Tudo voltou ao normal."},
+    {"t": 18.75, "texto": "Quase tudo."}
+  ],
+
+  "trilha": {"arquivo": "trilha", "volume": 0.3, "silencio": [[13.4, 15.5]]}
+}
