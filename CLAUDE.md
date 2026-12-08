@@ -43,6 +43,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
     crianças devolvem; passe recebido = +1 amizade), Pipa (3ª cartela 2×2; botão, só na praça de dia).
 - **08/12 tarde, versão 1796739149-07e1:** botão "Tela cheia" (Fullscreen API) no HUD; deitado com altura < 560 px
   o HUD e as abas ficam por cima do jogo (bairro ocupa a altura toda).
+- **Etapas combinadas (08/12):** 0) ajustes do que o criador sentir jogando; 2) salgadinho com cartinhas + bafo +
+  ovo surpresa com bonequinhos na estante (álbum 2); 3) cartelas Patinete e Videogame + rua de cima (só de bike:
+  escola, padaria); 4) sons reais, chuva, sábado de lote novo, festa junina, sorveteiro; 5) arte no Gemini (opcional).
+  Cada etapa ~1–3% do limite semanal. Fazer cada uma em sessão nova.
 - **Próximo:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
   ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
