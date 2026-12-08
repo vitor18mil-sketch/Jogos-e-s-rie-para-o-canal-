@@ -52,6 +52,17 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **NOVA DIREÇÃO (08/12 noite): ler `jogos/album-de-figurinhas/PLANO.md`.** Jogo vira "estilo Stardew" no bairro:
   lojinha da família que cresce, serviços espalhados, coleção como extra (vários álbuns, gibis limitados, ovos com
   brinquedo), quarto-museu. Substitui as "etapas combinadas" acima. Próximo: etapa 1 do PLANO (economia).
+- **ARTE (08/12 noite):** decidido **jeito grátis**: o criador gera nos apps (ChatGPT, Gemini, Muse) e envia;
+  Claude limpa magenta, pixeliza, completa quadros, anima e monta. NÃO usar a API do Gemini para imagem
+  (a chave funciona, mas imagem pela API é paga à parte). Originais em `jogos/album-de-figurinhas/arte/originais/`.
+  - Móveis: `mercearia-objetos-2.png` é a folha oficial (escala 1/7, `ferramentas/pixelizar_folha.py`).
+  - Protagonista: menino do ChatGPT (camiseta amarela, bermuda azul, chinelo), 33 px de altura,
+    `ferramentas/pixelizar_menino.py` (preserva olhos/traços finos) + `animar_menino.py` (passos de frente feitos à mão,
+    esquerda = espelho). Tem andar 4 direções, caixa 4 direções, varrer. Falta: 2º quadro de passada de lado.
+  - Menino do Muse (`menino-muse-andar.png`, cabelo cacheado) proposto como criança do bairro (ex.: Tavinho);
+    criador ainda vai decidir. Teste visual: `arte/teste/` (lojinha-teste.png, menino_lojinha.gif).
+  - Lições do Stardew para o visual: sombra embaixo de tudo, chão com detalhe, contorno escuro colorido, árvores
+    grandes passando na frente, interiores cheios com moldura. Imagens do Stardew são SÓ estudo: não copiar/guardar.
 - **Antes:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
   ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
