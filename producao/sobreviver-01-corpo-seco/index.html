@@ -83,8 +83,12 @@ function coveiro(o) {
 // passo: 0/1 · alcanca: braço esquerdo esticado para a esquerda · cobre: braço direito na frente dos olhos
 // vira: 0 = de perfil (olhos juntos), 1 = de frente · olhos: brilho · abre: altura do olho (1 aberto, 0 fechado)
 function criatura(o) {
-  const { x, y, k, passo = -1, alcanca = 0, cobre = 0, vira = 1, olhos = 1, abre = 1, borrao = 0 } = o;
+  const { x, y, k, passo = -1, alcanca = 0, cobre = 0, vira = 1, olhos = 1, abre = 1, borrao = 0, olhoEsc = 1, giro = 0 } = o;
   const S = esqueleto({ t: 0, levanta: 1, emerge: 1, tremor: 0 }), P = S.P;
+  if (giro) {   // cabeça virada para o lado: desloca e inclina em volta do pescoço (giro 1 = virada para a direita dela/tela)
+    const n = P.pesc, a = 0.45 * giro, dx = P.cab[0] - n[0], dy = P.cab[1] - n[1];
+    P.cab = [n[0] + dx * Math.cos(a) - dy * Math.sin(a) + 16 * giro, n[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+  }
   if (passo >= 0) { const sw = passo ? 1 : -1; P.pe1[0] += 14 * sw; P.joe1[0] += 8 * sw; P.pe2[0] -= 14 * sw; P.joe2[0] -= 8 * sw; P.pe1[1] -= passo ? 10 : 0; P.pe2[1] -= passo ? 0 : 10; }
   const m = (a, b, u) => [mix(a[0], b[0], u), mix(a[1], b[1], u)];
   if (alcanca > 0) { const o1 = P.omb1; P.cot1 = m(P.cot1, [o1[0] - 120, o1[1] + 110], alcanca); P.mao1 = m(P.mao1, [o1[0] - 205, o1[1] + 255], alcanca); }
@@ -100,7 +104,8 @@ function criatura(o) {
   const vis = olhos * (1 - clamp((cobre - 0.55) / 0.2));
   if (vis > 0.01 && abre > 0.02) {
     g.fillStyle = AMBAR; g.shadowColor = AMBAR; g.shadowBlur = 30 / k * (0.6 + 0.4 * vis); g.globalAlpha = clamp(vis);
-    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(P.cab[0] + s * 13 * vira + 6 * (1 - vira), P.cab[1] - 2, 7, 5 * abre, 0, 0, 6.28); g.fill(); }
+    const e = olhoEsc, cx0 = P.cab[0] + 12 * (1 - vira), sep = 9 * e + 1 + 4 * vira;
+    for (const s of [-1, 1]) { const larg = 6 * e * (s < 0 ? 0.75 + 0.25 * vira : 1); g.beginPath(); g.ellipse(cx0 + s * sep, P.cab[1] - 2, larg, 4.5 * e * abre, 0, 0, 6.28); g.fill(); }
     g.shadowBlur = 0; g.globalAlpha = 1;
   }
   g.restore();
@@ -302,14 +307,17 @@ function cenaBela(cam, T, atores) {
 // ---------- BEAT 1 · GANCHO (0 – 3.76) ----------
 function gancho(T) {
   const t = T - B.gancho;
-  const pisca = t > 1.0 && t < 1.2 ? Math.abs(Math.cos((t - 1.0) / 0.2 * Math.PI)) : 1;   // pisca em 1.0 s
-  const vira = 0.2 + 0.8 * ease(lin(t, 2.0, 2.5));                                        // vira a cabeça em 2.0–2.5 s
+  // pisca em 1.0 s: fecha (1.00–1.08), apagado (até 1.17), reacende (até 1.27)
+  const pisca = t < 1.0 ? 1 : t < 1.08 ? 1 - (t - 1.0) / 0.08 : t < 1.17 ? 0 : Math.min(1, (t - 1.17) / 0.1);
+  // vira a cabeça em 2.0–2.6 s: de lado (olhando a árvore) para a câmera
+  const v = ease(lin(t, 2.0, 2.6)), vira = 0.15 + 0.85 * v, giro = 1 - v;
+  const bal = 3 * Math.sin(t * 1.6);
   cenaBela({ x: 540 + 14 * t / 3.7, y: 960, z: 1 + 0.012 * t }, T, f => {
     const C = [566, 1478], k = 0.78;
     sombraChao(C[0], C[1], 420 * k, LUA[0] + 600, LUA[1] - 1400, 0.35, 0.5);
     sombraChao(C[0], C[1], 420 * k, VELA[0], VELA[1] + 20, 0.32 * f, 1.2);
     g.save(); g.globalAlpha = .55; g.fillStyle = '#04060a'; g.beginPath(); g.ellipse(C[0], C[1] + 2, 46, 9, 0, 0, 6.28); g.fill(); g.restore();   // contato no chão
-    criatura({ x: C[0], y: C[1], k, vira, abre: pisca, olhos: 1, rim: [['#3f4a63', 2.5, -1.5, 1], [AMBAR, -2.5, -1, 0.3 * f]] });
+    criatura({ x: C[0] + bal * 0.3, y: C[1], k, vira, giro, olhoEsc: 1.6, abre: pisca, olhos: 1, rim: [['#3f4a63', 2.5, -1.5, 1], [AMBAR, -2.5, -1, 0.3 * f]] });
   });
 }
 function textosGancho(T) { const o = [{ id: 'g3', text: '3 REGRAS', x0: 160, y0: 445, x1: 920, y1: 775 }]; if (T > 0.5 && T < B.criatura - 0.1) o.push({ id: 'gcs', text: 'CORPO-SECO', x0: 340, y0: 805, x1: 740, y1: 885 }); return o; }
