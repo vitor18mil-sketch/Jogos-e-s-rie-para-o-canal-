@@ -59,8 +59,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   - Protagonista: menino do ChatGPT (camiseta amarela, bermuda azul, chinelo), 33 px de altura,
     `ferramentas/pixelizar_menino.py` (preserva olhos/traços finos) + `animar_menino.py` (passos de frente feitos à mão,
     esquerda = espelho). Tem andar 4 direções, caixa 4 direções, varrer. Falta: 2º quadro de passada de lado.
-  - Menino do Muse (`menino-muse-andar.png`, cabelo cacheado) proposto como criança do bairro (ex.: Tavinho);
-    criador ainda vai decidir. Teste visual: `arte/teste/` (lojinha-teste.png, menino_lojinha.gif).
+  - **DECIDIDO:** protagonista é o menino do ChatGPT. Menino do Muse (`menino-muse-andar.png`, cabelo cacheado)
+    pode virar criança do bairro (ex.: Tavinho). Teste visual: `arte/teste/` (lojinha-teste.png, menino_lojinha.gif).
   - Lições do Stardew para o visual: sombra embaixo de tudo, chão com detalhe, contorno escuro colorido, árvores
     grandes passando na frente, interiores cheios com moldura. Imagens do Stardew são SÓ estudo: não copiar/guardar.
 - **Antes:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
