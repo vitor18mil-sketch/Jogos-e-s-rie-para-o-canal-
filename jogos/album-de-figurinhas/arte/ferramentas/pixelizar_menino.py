@@ -4,7 +4,7 @@ from scipy import ndimage
 O='/home/user/Jogos-e-s-rie-para-o-canal-/jogos/album-de-figurinhas/arte/originais/'
 H=33
 SEL={ # nome: (arquivo, índice)
- 'frente':('menino-caixa.jpg',6),'costas':('menino-vassoura.jpg',1),'lado':('menino-poses-1.jpg',2),
+ 'frente':('menino-poses-1.jpg',0),'costas':('menino-vassoura.jpg',1),'lado':('menino-poses-1.jpg',2),
  'costas_a':('menino-andar.jpg',2),'costas_b':('menino-andar.jpg',3),'lado_andar':('menino-andar.jpg',5),
  'caixa_frente':('menino-caixa.jpg',3),'caixa_costas':('menino-caixa.jpg',0),'caixa_lado':('menino-caixa.jpg',1),'caixa_lado_andar':('menino-caixa.jpg',7),
  'vassoura_frente':('menino-vassoura.jpg',7),'vassoura_lado':('menino-vassoura.jpg',9),
@@ -35,17 +35,25 @@ for n,(f,i) in SEL.items():
     den=np.array(Image.fromarray(m,'F').resize((W,Hh),Image.BOX))[...,None]
     rgb=np.clip(num/np.maximum(den,1e-3),0,255)
     a=(den[...,0]>.45)
-    raw[n]=(rgb,a)
+    lum=c.mean(-1);dk=((lum<60)&(m>0)).astype(np.float32)
+    fd=np.array(Image.fromarray(dk,'F').resize((W,Hh),Image.BOX))
+    raw[n]=(rgb,a,fd)
 # paleta comum
-allpx=np.concatenate([rgb[a] for rgb,a in raw.values()]).astype(np.uint8)
+allpx=np.concatenate([rgb[a] for rgb,a,_ in raw.values()]).astype(np.uint8)
 pal=Image.fromarray(allpx.reshape(1,-1,3)).quantize(colors=24,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
 info={}
-for n,(rgb,a) in raw.items():
+for n,(rgb,a,fd) in raw.items():
     q=np.array(Image.fromarray(rgb.astype(np.uint8)).quantize(palette=pal,dither=Image.Dither.NONE).convert('RGB')).astype(int)
     tint=(q[...,0]+q[...,2])/2-q[...,1];fr=(tint>45)&(q[...,2]>q[...,1]+30)
     q[fr&a]=(30,20,24)
     lum=q.mean(-1);q[(lum<48)&a]=(30,20,24)
+    q[(fd>0.3)&a]=(30,20,24)
     # contorno escuro de 1px onde falta (borda do alfa)
+    if n=='vassoura_frente':
+        sk=tuple(q[10,15])
+        q[9,16]=sk
+        for yy in (8,9):
+            for xx in (14,18): q[yy,xx]=(30,20,24)
     o=np.dstack([q,a*255]).astype(np.uint8)
     img=Image.fromarray(o,'RGBA');img.save(f'kid/{n}.png');info[n]=img.size
 json.dump(info,open('kid/tam.json','w'));print(info)
