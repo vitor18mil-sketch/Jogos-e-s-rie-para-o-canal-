@@ -22,6 +22,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   garantia de especial a cada 12 pacotes), álbum de 24 em 4 páginas, colar com animação, vender repetidas,
   dormir = mesada 10. Salva em localStorage. Publicado: https://claude.ai/artifact/RXNgzBbHipgrcjvN9k2SaV
   (slug c69901ec-7f73-4e42-82ce-2728ee4f9cb2; republicar com publish_files + base_version).
+- **Versão 0.5 (08/12/2026):** aba Quarto + cartelas de prêmio. Pacote tem 60% de chance de trazer 1 pedaço
+  (Bola 2×2 fácil; Bicicleta 3×3 difícil, peça 8 = pedal ★ com peso 0,2). Garantia: após 2 (bola) / 4 (bike)
+  pedaços repetidos, o próximo é um que falta. Pedaço repetido vende por 2. Prêmio aparece no quarto.
+  Versão publicada: 1796697713-0bf4. Em breve: Pipa, Patinete, Videogame; depois salgadinho com cartinhas
+  (+ bafo) e ovo surpresa com bonequinhos na estante (sem marcas reais: nada de Kinder/Elma Chips/Tazos).
 - **Próximo:** o criador testa no celular e manda a lista de ajustes. Depois a Versão 1 (Phaser): bairro para andar,
   relógio 7h–22h, missões, troca com crianças com personalidade, rotina do bairro. Ideias extras: bafo, festa junina.
 

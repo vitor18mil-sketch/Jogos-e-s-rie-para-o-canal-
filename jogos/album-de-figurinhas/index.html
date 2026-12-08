@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Álbum de Figurinhas</title>
-<meta name="claude:search" content="Jogo de colecionar figurinhas em pixel art: compre pacotinhos na banca, rasgue com o dedo, revele figurinhas comuns, raras e brilhantes e cole no álbum até completar. Visual de fim de tarde num bairro de infância, funciona com o celular em pé ou deitado. Parecido com álbuns de figurinhas e jogos de coleção.">
+<meta name="claude:search" content="Jogo de colecionar figurinhas em pixel art: compre pacotinhos na banca, rasgue com o dedo, revele figurinhas comuns, raras e brilhantes, cole no álbum e junte pedaços de cartelas para ganhar prêmios como bola e bicicleta. Visual de fim de tarde num bairro de infância, funciona com o celular em pé ou deitado. Parecido com álbuns de figurinhas e jogos de coleção.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ main{position:relative;overflow:hidden}
 .btn small{font-weight:600;opacity:.8}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* ABAS */
-.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}
+.abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px 10px}
 .aba{min-height:50px;border-radius:12px;background:rgba(0,0,0,.3);color:#fff;font-family:"Pixelify Sans",monospace;font-size:19px;border:2px solid rgba(255,255,255,.15);position:relative}
 .aba.on{background:var(--papel);color:var(--tinta);border-color:var(--borda)}
 .badge{position:absolute;top:-6px;right:10px;background:var(--rosa);color:#fff;border:2px solid var(--borda);border-radius:99px;min-width:26px;height:26px;font-size:14px;display:grid;place-items:center;padding:0 6px}
@@ -131,16 +131,32 @@ main{position:relative;overflow:hidden}
 .voando{position:fixed;z-index:40;pointer-events:none;transform-origin:0 0}
 .bolo .lista .fig .nome,.bolo .lista .fig .num{display:none}
 .bolo .lista .fig{grid-template-rows:1fr}
+/* QUARTO E CARTELAS */
+#quarto{grid-template-rows:minmax(170px,36vh) auto;gap:10px;padding:0 12px 10px;align-content:start}
+.cartelas{display:grid;gap:8px;align-content:start}
+.cartela{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--papel);border:3px solid var(--borda);border-radius:12px;padding:10px}
+.cartela.ok{background:#e4f7d8}
+.cartela h3{margin:0 0 4px;font-family:"Pixelify Sans",monospace;font-size:20px;line-height:1.05}
+.cartela p{margin:4px 0 2px;font-weight:800;font-size:14px}.cartela small{font-size:13px;opacity:.75;display:block;line-height:1.3}
+.quadro{display:grid;gap:2px;background:var(--borda);border:2px solid var(--borda);border-radius:6px;overflow:hidden;width:96px}
+.quadro i{aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated;display:grid;place-items:center;font-style:normal}
+.quadro i.falta{background:#d9cbb0}.quadro i.falta::after{content:"?";font-family:"Pixelify Sans",monospace;color:rgba(43,29,20,.4);font-size:16px}.quadro i.falta.dif::after{content:"★";color:#c98a12}
+.barra{height:10px;background:#e6d3ad;border-radius:99px;overflow:hidden;border:2px solid var(--borda)}.barra b{display:block;height:100%;background:#7ed36f}
+.embreve{color:#fff;opacity:.8;text-align:center;font-weight:800;font-size:14px;padding:4px}
+.fig.peca{background:repeating-linear-gradient(45deg,#ffe27a 0 8px,#ffd23f 8px 16px)}
+.fig .arte{width:72%;aspect-ratio:1;justify-self:center;align-self:center;image-rendering:pixelated;border:2px solid var(--borda);background-repeat:no-repeat}
+.carta .verso.premio{background:repeating-linear-gradient(45deg,#ffd23f 0 10px,#f2b31f 10px 20px)}
 /* DEITADO */
 @media (orientation:landscape) and (min-width:560px){
   #banca{grid-template-rows:1fr;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
   .pag{flex-basis:calc(50% - 5px)}
   #app{grid-template-rows:auto 1fr auto}
-  .abas{max-width:520px;width:100%;justify-self:center;padding-top:4px}
+  .abas{max-width:640px;width:100%;justify-self:center;padding-top:4px}
   .hud{padding:6px 12px}
   .palco{max-width:900px;grid-template-columns:auto minmax(0,380px);justify-content:center;column-gap:28px;align-items:center}
   .palco>.dica,.palco>.raro-txt,.palco>.contador,.palco>.fim{grid-column:2}
   .pacote,.monte{grid-row:1/span 4;width:min(30vw,240px,50vh)}
+  #quarto{grid-template-rows:1fr;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#quarto .cartelas{overflow:auto;max-height:100%}
   .baixo{display:flex;gap:8px;align-items:center}.baixo .bolo{flex:1}.baixo .navlivro{flex:none}
 }
 @media (orientation:landscape) and (max-height:500px){
@@ -179,10 +195,15 @@ main{position:relative;overflow:hidden}
         <div class="bolo"><div class="lista" id="bolo"></div><button class="btn" id="bColarTudo" style="min-height:44px;font-size:15px">Colar todas</button></div>
       </div>
     </section>
+    <section class="tela" id="quarto">
+      <div class="cena"><canvas id="cq" width="120" height="90"></canvas><div class="placa px" style="background:#3a5fc8;color:#fff">Meu quarto</div></div>
+      <div class="cartelas" id="cartelas"></div>
+    </section>
   </main>
   <nav class="abas">
     <button class="aba on" data-t="banca">Banca</button>
     <button class="aba" data-t="album">Álbum<span class="badge" id="badge"></span></button>
+    <button class="aba" data-t="quarto">Quarto<span class="badge" id="badgeQ"></span></button>
   </nav>
 </div>
 
@@ -230,16 +251,40 @@ function sprite(rows,esc=1){const c=document.createElement('canvas');c.width=c.h
 const IMG=FIGS.map(f=>sprite(f[3],2));
 const ESTRELA=sprite([".....kk.....","....kyyk....","....kyyk....","kkkkkyykkkkk","kyyyyyyyyyyk",".kyyyyyyyyk.","..kyyyyyyk..","..kyyyyyyk..",".kyyykkyyyk.",".kyykk.kyyk.","kyk......kyk","kk........kk"],2);
 
+/* ---------- CARTELAS DE PRÊMIO ---------- */
+function tela(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function P(x,c,X,Y,w=1,h=1){x.fillStyle=c;x.fillRect(X,Y,w,h)}
+function linha(x,c,x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)P(x,c,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n))}
+function roda(x,c,a,b,r){for(let q=0;q<64;q++){const t=q/64*Math.PI*2;P(x,c,Math.round(a+Math.cos(t)*r),Math.round(b+Math.sin(t)*r))}}
+function desenhaBike(x,ox,oy){
+  [[9,25],[27,25]].forEach(([a,b])=>{roda(x,'#2b1d14',ox+a,oy+b,7);roda(x,'#2b1d14',ox+a,oy+b,6);linha(x,'#a9b1ba',ox+a-5,oy+b,ox+a+5,oy+b);linha(x,'#a9b1ba',ox+a,oy+b-5,ox+a,oy+b+5);P(x,'#ffd23f',ox+a,oy+b)});
+  const L=(a,b,c,d)=>{linha(x,'#e23d3d',ox+a,oy+b,ox+c,oy+d);linha(x,'#e23d3d',ox+a,oy+b+1,ox+c,oy+d+1)};
+  L(9,25,16,14);L(16,14,25,15);L(25,15,27,25);L(16,14,18,24);L(9,25,18,24);L(18,24,25,15);
+  linha(x,'#2b1d14',ox+25,oy+15,ox+25,oy+10);P(x,'#2b1d14',ox+22,oy+9,7,2);P(x,'#3a7bd5',ox+21,oy+9,2,2);
+  P(x,'#2b1d14',ox+13,oy+11,7,3);P(x,'#8a5a3c',ox+14,oy+11,5,1);
+  P(x,'#4a4f57',ox+16,oy+22,5,5);P(x,'#ffd23f',ox+18,oy+24);P(x,'#2b1d14',ox+15,oy+27,5,2);
+}
+function desenhaBola(x,ox,oy,esc){FIGS[12][3].forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(PAL[ch])P(x,PAL[ch],ox+i*esc,oy+j*esc,esc,esc)}})}
+function fundoCartela(x,w,h){P(x,'#ffd38a',0,0,w,h*.6);P(x,'#ffb86b',0,0,w,h*.25);P(x,'#7ed36f',0,h*.6,w,h*.4);P(x,'#3fae52',0,h*.6,w,1)}
+const CART=[
+ {id:'bola',nome:'Bola de Couro',n:2,peso:.55,pena:2,dif:-1,desc:'Na Versão 1: jogar bola com as crianças da praça (elas ficam mais suas amigas e trocam melhor).',
+  img:(()=>{const c=tela(24,24),x=c.getContext('2d');fundoCartela(x,24,24);desenhaBola(x,0,0,2);return c.toDataURL()})()},
+ {id:'bike',nome:'Bicicleta',n:3,peso:.45,pena:4,dif:7,desc:'Na Versão 1: andar bem mais rápido e chegar na rua de cima do bairro.',
+  img:(()=>{const c=tela(36,36),x=c.getContext('2d');fundoCartela(x,36,36);desenhaBike(x,0,0);return c.toDataURL()})()}];
+const cartDe=id=>CART.find(c=>c.id===id);
+const pos=(C,k)=>[(k%C.n)/(C.n-1)*100,Math.floor(k/C.n)/(C.n-1)*100];
+const arteStyle=(C,k)=>{const[a,b]=pos(C,k);return `background-image:url(${C.img});background-size:${C.n*100}% ${C.n*100}%;background-position:${a}% ${b}%`};
+
 /* ---------- ESTADO ---------- */
 const CHAVE='album-figurinhas-v1',PRECO=4,MESADA=10,FIGS_POR_PACOTE=4;
 const RAR_NOME=['Comum','Rara','Especial'],VENDA=[1,2,5];
-let E={moedas:MESADA,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false};
+let E={moedas:MESADA,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false,pecas:{bola:[],bike:[]},azar:{bola:0,bike:0},repPecas:0,itens:{},anunciar:[]};
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&Array.isArray(s.coladas))E=Object.assign(E,s)}catch(_){}
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(_){}}
 const $=id=>document.getElementById(id);
 const tem=i=>E.coladas.includes(i)||E.bolo.includes(i);
-const nRep=()=>Object.values(E.rep).reduce((a,b)=>a+b,0);
-const valorRep=()=>Object.entries(E.rep).reduce((a,[i,n])=>a+n*VENDA[FIGS[i][2]],0);
+const nRep=()=>Object.values(E.rep).reduce((a,b)=>a+b,0)+E.repPecas;
+const valorRep=()=>Object.entries(E.rep).reduce((a,[i,n])=>a+n*VENDA[FIGS[i][2]],0)+E.repPecas*2;
 
 /* ---------- SOM (sintetizado) ---------- */
 let AC=null;
@@ -262,9 +307,12 @@ const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)}
 function pula(el){el.classList.remove('pulo');void el.offsetWidth;el.classList.add('pulo')}
 function figHTML(i){const f=FIGS[i];return `<div class="fig ${['','rara','especial'][f[2]]}" style="--cor:${CATS[f[1]].cor}"><span class="num">${String(i+1).padStart(2,'0')}</span><img src="${IMG[i]}" alt=""><div class="nome">${f[0]}</div></div>`}
+function pecaHTML(id,k){const C=cartDe(id);return `<div class="fig peca"><span class="num">★</span><div class="arte" style="${arteStyle(C,k)}"></div><div class="nome">${C.nome} · ${k+1}/${C.n*C.n}</div></div>`}
+const cartaHTML=c=>c.peca?pecaHTML(c.peca.c,c.peca.k):figHTML(c.i);
+const rarDe=c=>c.peca?(c.peca.k===cartDe(c.peca.c).dif?2:1):FIGS[c.i][2];
 function hud(){
   $('moedas').textContent=E.moedas;$('dia').textContent=E.dia;$('total').textContent=E.coladas.length;
-  $('badge').textContent=E.bolo.length||'';
+  $('badge').textContent=E.bolo.length||'';$('badgeQ').textContent=E.anunciar.length?'!':'';
   const gratis=!E.gratisUsado;
   $('bComprar').innerHTML=gratis?'Pegar pacotinho grátis <small>(1 por dia)</small>':`Comprar pacotinho <small>· ${PRECO}</small> <i class="moeda"></i>`;
   $('bComprar').disabled=!gratis&&E.moedas<PRECO;
@@ -274,13 +322,14 @@ function hud(){
 function fala(t){$('fala').innerHTML='Seu Zé: '+t}
 function falaPadrao(){
   if(E.completo)fala('<b>Parabéns, campeão!</b> O álbum novo chega na próxima remessa.');
+  else if(E.pecas.bike.length===8&&!E.itens.bike)fala('Só falta o <b>pedal</b> da bicicleta? Essa peça é danada de rara, mas uma hora sai!');
   else if(!E.gratisUsado)fala('<b>Bom dia!</b> O primeiro pacotinho do dia é por minha conta.');
   else if(E.moedas>=PRECO)fala(`Mais um? <b>${PRECO} moedas</b> o pacotinho. Saiu lote novo hoje!`);
   else if(nRep())fala('Sem moedas? <b>Compro suas repetidas</b>, aí dá pra levar mais um.');
   else fala('Acabou a mesada, né? <b>Amanhã tem mais.</b> Vai dormir cedo!');
 }
 let telaAtual='banca';
-function mostra(t){telaAtual=t;document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='album')desenhaAlbum()}
+function mostra(t){telaAtual=t;document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='album')desenhaAlbum();if(t==='quarto'){quarto();desenhaCartelas()}}
 document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{SOM.tique();mostra(b.dataset.t)});
 $('bAlbum').onclick=()=>{SOM.tique();mostra('album')};
 
@@ -332,7 +381,18 @@ function sorteiaPacote(){
   }
   E.semEspecial=teveEsp?0:E.semEspecial+1;
   // aplica já (se fechar no meio, nada se perde)
-  return out.map(i=>{const nova=!tem(i);if(nova)E.bolo.push(i);else E.rep[i]=(E.rep[i]||0)+1;return{i,nova}}).sort((a,b)=>FIGS[a.i][2]-FIGS[b.i][2]);
+  const lista=out.map(i=>{const nova=!tem(i);if(nova)E.bolo.push(i);else E.rep[i]=(E.rep[i]||0)+1;return{i,nova}}).sort((a,b)=>FIGS[a.i][2]-FIGS[b.i][2]);
+  const pc=rolaPeca();if(pc)lista.push(pc);return lista;
+}
+function rolaPeca(){
+  const ab=CART.filter(c=>!E.itens[c.id]);if(!ab.length||Math.random()>.6)return null;
+  let r=Math.random()*ab.reduce((a,c)=>a+c.peso,0),C=ab[0];for(const c of ab){r-=c.peso;if(r<=0){C=c;break}}
+  const tot=C.n*C.n,meu=E.pecas[C.id],faltam=[...Array(tot).keys()].filter(k=>!meu.includes(k));let k;
+  if(E.azar[C.id]>=C.pena)k=faltam[Math.floor(Math.random()*faltam.length)];
+  else{const pesos=[...Array(tot).keys()].map(q=>q===C.dif?.2:1);let s=Math.random()*pesos.reduce((a,b)=>a+b,0);k=0;while((s-=pesos[k])>0)k++}
+  const nova=!meu.includes(k);
+  if(nova){meu.push(k);E.azar[C.id]=0;if(meu.length===tot){E.itens[C.id]=true;E.anunciar.push(C.id)}}else{E.azar[C.id]++;E.repPecas++}
+  return{peca:{c:C.id,k},nova};
 }
 
 /* ---------- ABRIR PACOTINHO ---------- */
@@ -343,7 +403,7 @@ $('bComprar').onclick=()=>{
 };
 function abrePacote(cartas){
   const palco=$('palco');$('abrir').classList.add('on');
-  palco.innerHTML=`<div class="pacote" id="pac"><div class="corpo"><div><div class="titulo">MEMÓRIAS DA INFÂNCIA</div><img class="estrela" src="${ESTRELA}" alt=""><span class="sub">${FIGS_POR_PACOTE} figurinhas</span></div></div><div class="aba-topo" id="abaTopo"><div class="serrilha"></div></div><div class="corte" id="corte"></div></div>
+  palco.innerHTML=`<div class="pacote" id="pac"><div class="corpo"><div><div class="titulo">MEMÓRIAS DA INFÂNCIA</div><img class="estrela" src="${ESTRELA}" alt=""><span class="sub">${FIGS_POR_PACOTE} figurinhas + chance de prêmio</span></div></div><div class="aba-topo" id="abaTopo"><div class="serrilha"></div></div><div class="corte" id="corte"></div></div>
   <div class="dica">Arraste o dedo na faixa de cima para rasgar <span class="dedo px">→</span></div>`;
   const pac=$('pac'),corte=$('corte');let x0=null,max=0,feito=false;
   const larg=()=>pac.getBoundingClientRect().width;
@@ -361,19 +421,19 @@ function abrePacote(cartas){
 }
 function revela(cartas){
   const palco=$('palco');let idx=0,ocupado=false;
-  palco.innerHTML=`<div class="monte" id="monte">${cartas.map((c,k)=>`<div class="carta" style="z-index:${cartas.length-k};transform:translate(${k*3}px,${k*3}px) rotate(${(k%2?1:-1)*k*1.5}deg)"><div class="in"><div class="verso">?</div><div class="frente">${figHTML(c.i)}</div></div></div>`).join('')}</div>
+  palco.innerHTML=`<div class="monte" id="monte">${cartas.map((c,k)=>`<div class="carta" style="z-index:${cartas.length-k};transform:translate(${k*3}px,${k*3}px) rotate(${(k%2?1:-1)*k*1.5}deg)"><div class="in"><div class="verso ${c.peca?'premio':''}">${c.peca?'PRÊMIO':'?'}</div><div class="frente">${cartaHTML(c)}</div></div></div>`).join('')}</div>
   <div class="raro-txt" id="raroTxt"></div><div class="contador" id="cont">Toque para virar · 1 de ${cartas.length}</div><div class="fim" id="fim"></div>`;
   const els=[...palco.querySelectorAll('.carta')];
   function proxima(){
     if(ocupado||idx>cartas.length)return;
     if(idx===cartas.length){fim();return}
-    ocupado=true;const el=els[idx],c=cartas[idx],rar=FIGS[c.i][2];
+    ocupado=true;const el=els[idx],c=cartas[idx],rar=rarDe(c);
     // a anterior sai voando
     if(idx>0){const ant=els[idx-1];ant.style.transform='';ant.classList.add('sai')}
     const vira=()=>{el.style.transform='';el.classList.add('virada');SOM.vira();
       setTimeout(()=>{
         (rar===2?SOM.especial:rar===1?SOM.rara:c.nova?SOM.nova:SOM.rep)();if(rar)vibra(rar===2?[40,40,80]:40);
-        $('raroTxt').textContent=rar===2?'★ ESPECIAL BRILHANTE! ★':rar===1?'✦ Figurinha rara! ✦':'';
+        $('raroTxt').textContent=c.peca?(rar===2?'★ A PEÇA MAIS RARA! ★':'★ Pedaço de cartela! ★'):rar===2?'★ ESPECIAL BRILHANTE! ★':rar===1?'✦ Figurinha rara! ✦':'';
         el.insertAdjacentHTML('beforeend',`<div class="selo ${c.nova?'nova':'rep'}">${c.nova?'NOVA!':'Repetida'}</div>`);
         idx++;ocupado=false;$('cont').textContent=idx<cartas.length?`Toque para a próxima · ${idx+1} de ${cartas.length}`:'Toque para ver o resumo';
       },420)};
@@ -381,15 +441,18 @@ function revela(cartas){
   }
   function fim(){
     idx++;els[cartas.length-1].classList.add('sai');$('raroTxt').textContent='';
-    const novas=cartas.filter(c=>c.nova).length;
-    setTimeout(()=>{$('monte').style.display='none';$('cont').textContent=novas?`${novas} nova${novas>1?'s':''} para colar!`:'Só repetidas dessa vez...';
-      $('fim').innerHTML=`<div class="resumo">${cartas.map(c=>figHTML(c.i)).join('')}</div><button class="btn verde" id="fCol">${novas?'Colar no álbum':'Ver álbum'}</button><button class="btn claro" id="fVolta">Voltar pra banca</button>`;
+    const novas=cartas.filter(c=>c.nova&&!c.peca).length,pc=cartas.find(c=>c.peca);
+    setTimeout(()=>{$('monte').style.display='none';$('cont').textContent=(novas?`${novas} nova${novas>1?'s':''} para colar!`:'Só figurinhas repetidas dessa vez...')+(pc?(pc.nova?` E um pedaço novo da cartela ${cartDe(pc.peca.c).nome}!`:' O pedaço de cartela veio repetido.'):'');
+      $('fim').innerHTML=`<div class="resumo" style="grid-template-columns:repeat(${cartas.length},minmax(0,1fr))">${cartas.map(cartaHTML).join('')}</div><button class="btn verde" id="fCol">${novas?'Colar no álbum':'Ver álbum'}</button><button class="btn claro" id="fVolta">Voltar pra banca</button>`;
       $('fCol').onclick=()=>{fecha();mostra('album')};$('fVolta').onclick=()=>{fecha();mostra('banca')};
     },350);
   }
   $('monte').onclick=proxima;palco.onclick=e=>{if(e.target===palco||e.target.id==='cont'||e.target.id==='raroTxt')proxima()};
 }
-function fecha(){$('abrir').classList.remove('on');$('palco').innerHTML='';hud();falaPadrao()}
+function fecha(){$('abrir').classList.remove('on');$('palco').innerHTML='';hud();falaPadrao();if(E.anunciar.length)setTimeout(anuncia,350)}
+function anuncia(){const id=E.anunciar.shift();salvar();hud();if(!id)return;const C=cartDe(id);SOM.especial();setTimeout(SOM.especial,450);vibra([60,60,60,60,200]);
+  modal(`<h3>Cartela completa!</h3><img src="${C.img}" alt="" style="width:120px;image-rendering:pixelated;border:3px solid var(--borda);border-radius:8px;margin-bottom:8px"><p>O Seu Zé trocou sua cartela por uma <b>${C.nome}</b>! Ela já está no seu quarto.</p><button class="btn verde" id="mOk">Ver no quarto</button>`);
+  $('mOk').onclick=()=>{$('modal').classList.remove('on');mostra('quarto');if(E.anunciar.length)setTimeout(anuncia,400)}}
 
 /* ---------- ÁLBUM ---------- */
 let paginaAtual=0;
@@ -437,14 +500,32 @@ function checaCompleto(){
 function modal(h){$('caixa').innerHTML=h;$('modal').classList.add('on');const ok=$('mOk');if(ok)ok.onclick=()=>$('modal').classList.remove('on')}
 
 /* ---------- VENDER / DORMIR ---------- */
-$('bVender').onclick=()=>{const v=valorRep(),n=nRep();if(!n)return;E.moedas+=v;E.rep={};salvar();SOM.moeda();pula($('cMoedas'));hud();fala(`Fechado! ${n} repetida${n>1?'s':''} por <b>${v} moedas</b>.`);setTimeout(falaPadrao,2600)};
+$('bVender').onclick=()=>{const v=valorRep(),n=nRep();if(!n)return;E.moedas+=v;E.rep={};E.repPecas=0;salvar();SOM.moeda();pula($('cMoedas'));hud();fala(`Fechado! ${n} repetida${n>1?'s':''} por <b>${v} moedas</b>.`);setTimeout(falaPadrao,2600)};
 $('bDormir').onclick=()=>{
   ac();modal(`<h3>Boa noite!</h3><p>A mãe chamou pra dentro. Amanhã tem <b>mesada nova (${MESADA} moedas)</b> e mais um pacotinho grátis na banca.</p><div class="duas"><button class="btn claro" id="mNao">Ainda não</button><button class="btn rosa" id="mSim">Dormir</button></div>`);
   $('mNao').onclick=()=>$('modal').classList.remove('on');
   $('mSim').onclick=()=>{$('modal').classList.remove('on');E.dia++;E.moedas+=MESADA;E.gratisUsado=false;salvar();SOM.moeda();pula($('cMoedas'));hud();falaPadrao();toast(`Dia ${E.dia}: +${MESADA} moedas de mesada!`)};
 };
 
-hud();falaPadrao();loop();
+/* ---------- QUARTO ---------- */
+const qx=$('cq').getContext('2d');
+function quarto(){
+  const W=120,H=90,x=qx,c=H*.62;
+  P(x,'#f3cf9a',0,0,W,c);for(let i=0;i<W;i+=8)P(x,'#e9c28a',i,0,1,c);
+  P(x,'#8a5a3c',0,c,W,2);P(x,'#c98b5a',0,c+2,W,H);for(let y=c+8;y<H;y+=7)P(x,'#b07a4c',0,y,W,1);
+  P(x,'#2b1d14',8,10,30,26);['#7e4a86','#e8707a','#ffb86b','#ffd38a'].forEach((k,i)=>P(x,k,10,12+i*5.5,26,6));P(x,'#2b1d14',22,10,2,26);P(x,'#2b1d14',8,22,30,2);
+  P(x,'#2b1d14',48,8,20,26);P(x,'#3a7bd5',49,9,18,24);P(x,'#ffd23f',53,14,10,10);P(x,'#fff',51,27,14,2);
+  P(x,'#5a3a24',80,38,38,4);P(x,'#5a3a24',80,38,3,28);P(x,'#fff',84,44,10,6);P(x,'#3a7bd5',83,50,35,12);P(x,'#2f66b3',83,60,35,4);P(x,'#5a3a24',115,50,3,16);
+  x.globalAlpha=E.itens.bike?1:.15;desenhaBike(x,40,40);
+  x.globalAlpha=E.itens.bola?1:.15;desenhaBola(x,14,68,1);x.globalAlpha=1;
+}
+function desenhaCartelas(){
+  $('cartelas').innerHTML=CART.map(C=>{const tot=C.n*C.n,meu=E.pecas[C.id],ok=E.itens[C.id];
+    return `<div class="cartela ${ok?'ok':''}"><div class="quadro" style="grid-template-columns:repeat(${C.n},minmax(0,1fr))">${[...Array(tot).keys()].map(k=>meu.includes(k)?`<i style="${arteStyle(C,k)}"></i>`:`<i class="falta ${k===C.dif?'dif':''}"></i>`).join('')}</div>
+    <div><h3>${C.nome}</h3><div class="barra"><b style="width:${meu.length/tot*100}%"></b></div><p>${ok?'Ganhou! Está no seu quarto.':`${meu.length} de ${tot} pedaços`+(C.dif>=0&&!meu.includes(C.dif)?' · a peça ★ é a mais difícil':'')}</p><small>${C.desc}</small></div></div>`}).join('')+'<div class="embreve">Em breve: Pipa · Patinete · Videogame</div>';
+}
+
+hud();falaPadrao();loop();if(E.anunciar.length)setTimeout(anuncia,600);
 }
 </script>
 </body>
