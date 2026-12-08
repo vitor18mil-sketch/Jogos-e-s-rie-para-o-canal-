@@ -1,0 +1,82 @@
+<!DOCTYPE html><html><body style="margin:0;background:#120c14">
+<canvas id="c"></canvas>
+<script>
+function P(x,c,X,Y,w=1,h=1){x.fillStyle=c;x.fillRect(X,Y,w,h)}
+</script>
+<script src="pessoa.js"></script>
+<script>
+const D='sprites/',N=['geladeira','prateleira','balcao','fruteira','porta_enrolar','quadro','grade','prateleira_baixa','planta','saco_branco','saco_azul','saco_vermelho','caixa1','caixa2','caixa4','pote1','pote3','banquinho'];
+const I={};let falta=N.length;
+N.forEach(n=>{const im=new Image();im.onload=()=>{I[n]=im;if(!--falta)desenha()};im.src=D+n+'.png'});
+const RW=176,RH=160,M=10,S=4;
+const cv=document.getElementById('c');cv.width=(RW+2*M)*S;cv.height=(RH+2*M+6)*S;
+const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.scale(S,S);
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function desenha(){
+  const r=rnd(7),k='#2b1d14';
+  P(c,'#120c14',0,0,RW+2*M,RH+2*M+6);
+  c.save();c.translate(M,M);c.beginPath();c.rect(0,0,RW,RH);c.clip();
+  // ---------- chão: ladrilho hidráulico 16x16 ----------
+  const WALL=40;
+  for(let ty=WALL;ty<RH;ty+=16)for(let tx=0;tx<RW;tx+=16){
+    P(c,'#f8b972',tx,ty,16,16);
+    for(let i=0;i<10;i++)P(c,r()<.5?'#fac079':'#f3ab69',tx+1+Math.floor(r()*14),ty+1+Math.floor(r()*14),1,1);
+    P(c,'#e4a765',tx,ty,16,1);P(c,'#e4a765',tx,ty,1,16);
+    // losango verde nas quinas
+    for(const [dx,dy] of [[0,0],[16,0],[0,16],[16,16]]){const cx=tx+dx,cy=ty+dy;
+      for(let j=-3;j<=3;j++){const w=3-Math.abs(j);P(c,'#53644a',cx-w,cy+j,2*w+1,1)}
+      P(c,'#7a724e',cx,cy-2,1,1)}
+    // flor laranja no centro
+    P(c,'#905431',tx+7,ty+6,2,4);P(c,'#905431',tx+6,ty+7,4,2);P(c,'#e48a3c',tx+7,ty+7,2,2);
+  }
+  // ---------- parede do fundo ----------
+  P(c,'#f9b972',0,0,RW,WALL);
+  for(let i=0;i<60;i++)P(c,'#f3ab69',Math.floor(r()*RW),2+Math.floor(r()*16),1,1);
+  P(c,'#6b3a1e',0,0,RW,3);P(c,'#9a5a2c',0,3,RW,1);
+  // azulejo
+  for(let y=20;y<38;y+=6)for(let x=0;x<RW;x+=6){P(c,'#508da5',x,y,6,6);P(c,'#3a7897',x,y+5,6,1);P(c,'#3a7897',x+5,y,1,6);P(c,'#72a4ae',x+1,y+1,2,1)}
+  P(c,'#9a5a2c',0,19,RW,1);P(c,'#6b3a1e',0,20,RW,1);
+  P(c,'#9a5a2c',0,37,RW,2);P(c,k,0,39,RW,1);
+  // sombra da parede no chão
+  c.fillStyle='rgba(60,20,40,.22)';c.fillRect(0,WALL,RW,3);
+  // ---------- objetos ----------
+  const obj=[];
+  const put=(n,x,yb,sombra=true)=>obj.push({n,x,yb,sombra});
+  put('quadro',96,17,false);put('grade',124,14,false);
+  put('porta_enrolar',140,41,false);
+  put('geladeira',6,46);put('prateleira',36,47);put('planta',92,46);
+  put('prateleira_baixa',110,86);
+  put('fruteira',156,108);
+  put('saco_branco',6,132);put('saco_azul',20,134);put('saco_vermelho',13,140);
+  put('caixa2',140,60);put('caixa1',130,62);put('caixa4',152,64);
+  put('banquinho',70,74);
+  put('balcao',44,104);
+  // sujeira no chão
+  const sujas=[[100,120],[60,140],[130,100],[30,96]];
+  // personagem
+  obj.push({pessoa:true,x:96,yb:132});
+  obj.sort((a,b)=>a.yb-b.yb);
+  P(c,k,63,113,34,16);P(c,'#a63a2e',64,114,32,14);P(c,'#c9583f',66,116,28,10);for(let i=0;i<28;i+=4)P(c,'#f2c36b',67+i,120,2,2);
+  for(const [x,y] of sujas){c.fillStyle='rgba(110,70,40,.6)';c.fillRect(x,y,5,2);c.fillRect(x+1,y-1,3,4);c.fillStyle='rgba(80,50,30,.5)';c.fillRect(x+2,y,1,1)}
+  for(const o of obj){
+    if(o.pessoa){pessoa(c,o.x,o.yb,0,0,{pele:'#e8b48a',cabelo:'#3b2416',camisa:'#ffd23f',listra:'#e23d3d',short:'#3a7bd5',tenis:'#fff',alt:2});continue}
+    const im=I[o.n],x=o.x,y=o.yb-im.height;
+    if(o.sombra){c.fillStyle='rgba(60,20,40,.28)';c.fillRect(x+2,o.yb-2,im.width-1,3);c.fillRect(x+im.width-1,o.yb-im.height+6,2,im.height-4)}
+    c.drawImage(im,x,y);
+    if(o.n==='balcao'){c.drawImage(I.pote1,x+2,y-9)}
+  }
+  // luz quente entrando pela porta (em baixo) e das janelas
+  const g=c.createRadialGradient(RW/2,RH+10,4,RW/2,RH+10,90);g.addColorStop(0,'rgba(255,220,140,.22)');g.addColorStop(1,'rgba(255,220,140,0)');
+  c.fillStyle=g;c.fillRect(0,0,RW,RH);
+  c.restore();
+  // ---------- moldura do cômodo + porta de entrada ----------
+  const X=M,Y=M;
+  P(c,'#3b2214',X-4,Y-4,RW+8,4);P(c,'#3b2214',X-4,Y,4,RH);P(c,'#3b2214',X+RW,Y,4,RH);
+  P(c,'#c2702f',X-5,Y-5,RW+10,1);P(c,'#c2702f',X-5,Y-5,1,RH+12);P(c,'#c2702f',X+RW+4,Y-5,1,RH+12);
+  // parede da frente baixa com vão da porta
+  const pX=X+RW/2-14;
+  P(c,'#3b2214',X-4,Y+RH,pX-(X-4),6);P(c,'#3b2214',pX+28,Y+RH,X+RW+4-(pX+28),6);
+  P(c,'#c2702f',X-5,Y+RH+6,pX-(X-5),1);P(c,'#c2702f',pX+28,Y+RH+6,X+RW+5-(pX+28),1);
+  P(c,'#8a4a20',pX,Y+RH,28,6);for(let i=0;i<28;i+=3)P(c,'#6b3a1e',pX+i,Y+RH+1,1,4); // capacho
+}
+</script></body></html>
