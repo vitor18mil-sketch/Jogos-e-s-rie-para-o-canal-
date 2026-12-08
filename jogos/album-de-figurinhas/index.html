@@ -183,6 +183,23 @@ main{position:relative;overflow:hidden}
 @media (orientation:landscape) and (max-height:500px){
   .fala{font-size:13px;padding:5px 8px}.rodape{display:none}.pag{padding:6px;gap:6px}.pag h2{font-size:18px;padding:3px 8px}.bolo{min-height:56px;padding:5px}.btn{min-height:44px;font-size:15px}.abas{padding-bottom:4px}.aba{min-height:42px}
 }
+.cheia{cursor:pointer;color:#fff;padding:5px 9px}
+/* DEITADO BAIXO: barras por cima do jogo */
+@media (orientation:landscape) and (max-height:560px){
+  #app{grid-template-rows:1fr;position:relative}
+  .hud{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 16px);padding:0;gap:6px;justify-content:flex-start}
+  .hud .chip{font-size:14px;padding:3px 8px;background:rgba(20,10,30,.62)}
+  .abas{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 16px);width:210px;padding:0;gap:6px}
+  .aba{min-height:32px;font-size:15px;background:rgba(20,10,30,.62)}
+  .badge{top:-8px;right:4px;min-width:20px;height:20px;font-size:12px}
+  #rua{inset:4px 6px}
+  #banca,#album,#quarto{padding-top:44px}
+  .pilula{top:44px;padding:4px 10px;font-size:13px}
+  .balao{top:82px;left:120px;right:120px}
+  .joy{width:110px;height:110px;left:18px;bottom:12px}
+  .acao{bottom:16px;width:76px;height:76px}
+  .extras{bottom:20px;right:104px}
+}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -192,6 +209,7 @@ main{position:relative;overflow:hidden}
     <div class="chip" id="cMoedas"><i class="moeda"></i><span id="moedas">10</span></div>
     <div class="chip">Dia <span id="dia">1</span> · <span id="hora">07:00</span></div>
     <div class="chip" id="cTotal"><span id="total">0</span>/24</div>
+    <button class="chip cheia" id="bCheia" aria-label="Tela cheia"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
   </header>
   <main>
     <section class="tela on" id="rua">
@@ -366,6 +384,9 @@ function falaPadrao(){
 let telaAtual='rua';const horaTxt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60/10)*10).padStart(2,'0');function horaHUD(){$('hora').textContent=horaTxt(E.min)}
 function mostra(t){telaAtual=t;document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('on',b.dataset.t===(t==='album'?'album':'rua')));if(t==='album')desenhaAlbum();if(t==='banca')falaPadrao();if(t==='rua')ajusta();if(t==='quarto'){quarto();desenhaCartelas()}}
 document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{SOM.tique();mostra(b.dataset.t)});
+$('bCheia').onclick=()=>{const d=document,el=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  else{const f=el.requestFullscreen||el.webkitRequestFullscreen;try{const r=f&&f.call(el,{navigationUI:'hide'});if(!f)throw 0;if(r&&r.catch)r.catch(()=>toast('O navegador não deixou abrir em tela cheia aqui.'))}catch(_){toast('O navegador não deixou abrir em tela cheia aqui.')}}};
 $('bAlbum').onclick=()=>{SOM.tique();mostra('album')};
 
 /* ---------- CENA DA BANCA (pixel art no canvas) ---------- */

@@ -41,6 +41,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
     pacote, colar 3, troca). Itens escondidos brilham no mapa. Botão "Missões" no canto da rua.
   - Rotina: crianças na praça 9h–19h. Prêmios: Bike (botão, velocidade 112 vs 64), Bola na praça (chutar/conduzir;
     crianças devolvem; passe recebido = +1 amizade), Pipa (3ª cartela 2×2; botão, só na praça de dia).
+- **08/12 tarde, versão 1796739149-07e1:** botão "Tela cheia" (Fullscreen API) no HUD; deitado com altura < 560 px
+  o HUD e as abas ficam por cima do jogo (bairro ocupa a altura toda).
 - **Próximo:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
   ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
