@@ -63,6 +63,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
     pode virar criança do bairro (ex.: Tavinho). Teste visual: `arte/teste/` (lojinha-teste.png, menino_lojinha.gif).
   - Lições do Stardew para o visual: sombra embaixo de tudo, chão com detalhe, contorno escuro colorido, árvores
     grandes passando na frente, interiores cheios com moldura. Imagens do Stardew são SÓ estudo: não copiar/guardar.
+- **Demo jogável da lojinha (08/12 noite):** `jogos/album-de-figurinhas/demo-lojinha/` (index.html + img/), publicada
+  em https://claude.ai/artifact/3YeAyFHNbCSirMNEe3skL4 (slug 149d3dff-ae73-4bd0-bac8-b4d7add3672d, versão 1796770707-fc79;
+  republicar com publish_files + base_version). Rua com fachada "Mercadinho da Esquina" (nome provisório), entrar,
+  vassoura/varrer, caixa/repor, clientes sujam e esvaziam, relógio 7h–22h, loja fecha 20h. Imagens geradas por
+  `arte/ferramentas/exportar_demo.py`. Separada do jogo principal; esperando o criador testar.
 - **Antes:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
   ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
