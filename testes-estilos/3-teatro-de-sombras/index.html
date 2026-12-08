@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Corm;src:url(fontes/Cormorant.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Teatro de sombras (estilo "shadow-puppet" da Lemo-Opuscar):
+// imagem = luz da lamparina × transmissão do couro tingido × pano. Furos brilham, sobreposição escurece.
+import { W, H, CHAO, COVA, LAMP, cena, esqueleto, silhueta, olhosPos, camera, contrato, rng, noise, lin, ease, clamp } from './comum.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const T = document.createElement('canvas'); T.width = W; T.height = H; const q = T.getContext('2d');
+// tintas do couro (transmitidas: tudo puxa para o quente)
+const COURO = '#d8b27a', OCRE = '#c98a3a', SANGUE = '#8e2a1c', MATO = '#4f6b3a', TINTA = '#2a160c';
+// pano: trama procedural (uma vez)
+const pano = document.createElement('canvas'); pano.width = 540; pano.height = 960;
+{ const p = pano.getContext('2d'), im = p.createImageData(540, 960), r = rng(4);
+  for (let y = 0; y < 960; y++) for (let x = 0; x < 540; x++) { const i = (y * 540 + x) * 4;
+    const v = 232 + 10 * Math.sin(x * 2.1) * Math.sin(y * 2.3) + 10 * (r() - .5) - 14 * Math.max(0, Math.sin(x * .013 + y * .007) * Math.sin(y * .011));
+    im.data[i] = v; im.data[i + 1] = v * .97; im.data[i + 2] = v * .92; im.data[i + 3] = 255; }
+  p.putImageData(im, 0, 0); }
+// manchas do couro (multiplica nas peças)
+const manchas = document.createElement('canvas'); manchas.width = 270; manchas.height = 480;
+{ const p = manchas.getContext('2d'), r = rng(8); p.fillStyle = '#fff'; p.fillRect(0, 0, 270, 480);
+  for (let i = 0; i < 900; i++) { p.fillStyle = `rgba(120,70,30,${r() * .035})`; p.beginPath(); p.arc(r() * 270, r() * 480, 1 + r() * 5, 0, 6.28); p.fill(); } }
+
+const R0 = rng(21);
+const furosChao = Array.from({ length: 70 }, () => [R0() * 1600 - 260, CHAO + 30 + R0() * 120, 6 + R0() * 9]);
+function peca(cor, desenha) { q.globalCompositeOperation = 'multiply'; q.fillStyle = cor; q.strokeStyle = cor; desenha(); }
+function furo(desenha) { q.globalCompositeOperation = 'source-over'; q.fillStyle = '#fff'; q.strokeStyle = '#fff'; desenha(); }
+function treme(t, s, k = 1) { return [k * 3 * noise(t * 1.7 + s), k * 2.5 * noise(t * 1.3 + s + 5), k * 0.012 * noise(t * 1.1 + s + 9)]; }
+function vareta(x, y, t, s) { q.globalCompositeOperation = 'multiply'; q.strokeStyle = 'rgba(90,80,70,.55)'; q.lineWidth = 3; q.beginPath(); q.moveTo(x, y); q.lineTo(x + 40 + 20 * noise(t + s), y + 900); q.stroke(); }
+
+function render(t) {
+  const c = cena(t);
+  // ---- 1. transmissão (começa branca) ----
+  q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.fillStyle = '#fff'; q.fillRect(0, 0, W, H);
+  q.save(); camera(q, c);
+  // lua: peça de couro claro com furos em meia-lua
+  peca(COURO, () => { q.beginPath(); q.arc(780, 600, 90, 0, 6.28); q.fill(); });
+  furo(() => { q.beginPath(); q.arc(810, 585, 70, 0, 6.28); q.fill(); });
+  // árvore seca rendada (peça de cenário) com furos em losango
+  const [tx, ty, ta] = treme(t, 3, 0.5);
+  q.save(); q.translate(1000 + tx, CHAO + ty); q.rotate(ta);
+  peca(MATO, () => { q.lineCap = 'round'; const r = rng(31); const galho = (x, y, a, L, w, n) => { const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; q.lineWidth = w; q.beginPath(); q.moveTo(x, y); q.lineTo(x1, y1); q.stroke(); if (n) for (let i = 0; i < 2; i++) galho(x1, y1, a + (r() - .5) * 1.4, L * .62, w * .62, n - 1); }; galho(0, 0, -1.62, 300, 46, 5); });
+  furo(() => { for (let y = -40; y > -260; y -= 34) { q.beginPath(); q.moveTo(-3, y); q.lineTo(5, y - 12); q.lineTo(-3, y - 24); q.lineTo(-11, y - 12); q.fill(); } });
+  q.restore();
+  // cruz entalhada (couro ocre, miolo vazado)
+  const [cx, cy, ca] = treme(t, 7, 0.6 + c.tremor * 3);
+  q.save(); q.translate(COVA - 60 + cx, CHAO - 4 + cy); q.rotate(-0.06 + ca);
+  peca(OCRE, () => { q.fillRect(-16, -240, 32, 244); q.fillRect(-80, -192, 160, 32); });
+  furo(() => { q.fillRect(-5, -226, 10, 200); q.fillRect(-66, -180, 132, 8); for (let i = 0; i < 4; i++) { q.beginPath(); q.arc(0, -176, 4 + i * 0, 0, 6.28); q.fill(); } });
+  q.restore(); vareta(COVA - 60, CHAO - 100, t, 1);
+  // ---- o Corpo-Seco: marionete de couro escuro, rosto sólido (antagonista), costelas vazadas, olhos furados
+  if (c.emerge > 0.02) {
+    const S = esqueleto(c); const [mx, my, ma] = treme(t, 11, 1 + c.tremor * 2 + (c.t > 7 && c.t < 8.6 ? 1.5 : 0));
+    q.save(); q.translate(mx, my);
+    if (c.levanta === 0) { q.beginPath(); q.rect(-2000, -4000, 6000, 4000 + CHAO + 20); q.clip(); }
+    peca(SANGUE, () => silhueta(q, S, 0));
+    peca(TINTA, () => silhueta(q, S, -3.5));
+    // rebites nas juntas (anel escuro + nó claro)
+    for (const k of ['joe1', 'joe2', 'cot1', 'cot2', 'quad', 'omb1', 'omb2']) { const [x, y] = S.P[k]; peca('#120804', () => { q.beginPath(); q.arc(x, y, 7, 0, 6.28); q.fill(); }); furo(() => { q.beginPath(); q.arc(x, y, 2.5, 0, 6.28); q.fill(); }); }
+    // costelas vazadas
+    const { P } = S, [qx, qy] = P.quad, [px, py] = P.peito, L = Math.hypot(px - qx, py - qy), ux = (px - qx) / L, uy = (py - qy) / L;
+    furo(() => { q.lineCap = 'round'; for (let i = 3; i < 9; i++) { const x = qx + ux * L * i / 9, y = qy + uy * L * i / 9; q.lineWidth = 4; q.beginPath(); q.moveTo(x + uy * 18, y - ux * 18); q.quadraticCurveTo(x - ux * 6, y - uy * 6, x - uy * 18, y + ux * 18); q.stroke(); } });
+    if (c.olhos > 0) furo(() => { for (const [x, y] of olhosPos(S, c.vira)) { q.beginPath(); q.ellipse(x, y, 7 * c.olhos, 5 * c.olhos, 0, 0, 6.28); q.fill(); } });
+    q.restore();
+    vareta(P.pesc[0] + mx, P.pesc[1] + my, t, 2); vareta(P.mao2[0] + mx, P.mao2[1] + my, t, 3);
+  }
+  // faixa de chão entalhada (cobre a parte de baixo do corpo enquanto ele sai)
+  const [gx, gy] = treme(t, 13, 0.4 + c.tremor * 4);
+  q.save(); q.translate(gx, gy);
+  peca('#7a4a22', () => { q.beginPath(); q.moveTo(-400, H + 400); for (let x = -400; x < 1600; x += 30) q.lineTo(x, CHAO + 14 - 10 * Math.sin(x / 70) - (Math.abs(x - COVA) < 240 ? 40 * Math.cos((x - COVA) / 240 * 1.57) : 0)); q.lineTo(1600, H + 400); q.fill(); });
+  furo(() => { for (const [x, y, r] of furosChao) { q.beginPath(); q.arc(x, y, r, Math.PI, 0); q.fill(); } });
+  q.restore();
+  // lamparina em vareta (peça de couro com chama vazada)
+  q.save(); q.translate(LAMP.x + c.lampQueda * 30, LAMP.y - 40 + c.lampQueda * 90); q.rotate(c.lampQueda * 1.3);
+  peca(TINTA, () => { q.fillRect(-22, -70, 44, 70); q.fillRect(-28, -78, 56, 10); });
+  if (c.luz > 0.1) furo(() => { q.beginPath(); q.moveTo(0, -60); q.quadraticCurveTo(12, -30, 0, -10); q.quadraticCurveTo(-12, -30, 0, -60); q.fill(); });
+  q.restore();
+  q.restore();
+  // couro manchado por cima de tudo
+  q.globalCompositeOperation = 'multiply'; q.drawImage(manchas, 0, 0, W, H);
+
+  // ---- 2. luz da lamparina (lóbulo largo + ponto quente, tremendo) ----
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+  const L = clamp(c.luz, 0, 1.2) * 0.45;
+  g.fillStyle = '#120a05'; g.fillRect(0, 0, W, H);
+  const lob = g.createRadialGradient(540, 900, 50, 540, 950, 1250);
+  lob.addColorStop(0, `rgba(255,214,150,${0.95 * L})`); lob.addColorStop(0.5, `rgba(240,160,80,${0.75 * L})`); lob.addColorStop(1, `rgba(90,40,15,${0.5 * L})`);
+  g.fillStyle = lob; g.fillRect(0, 0, W, H);
+  const hot = g.createRadialGradient(560, 880, 0, 560, 880, 360); hot.addColorStop(0, `rgba(255,236,190,${0.55 * L})`); hot.addColorStop(1, 'rgba(255,236,190,0)');
+  g.fillStyle = hot; g.fillRect(0, 0, W, H);
+  // ---- 3. × transmissão × pano ----
+  g.globalCompositeOperation = 'multiply'; g.drawImage(T, 0, 0); g.drawImage(pano, 0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+  // vinheta quente (para o marrom, nunca cinza) + moldura laqueada do palco
+  const v = g.createRadialGradient(W / 2, H / 2, 380, W / 2, H / 2, 1150); v.addColorStop(0, 'rgba(40,15,5,0)'); v.addColorStop(1, 'rgba(30,10,3,.85)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1a0b06'; g.fillRect(0, 0, W, 150); g.fillRect(0, H - 250, W, 250); g.fillRect(0, 0, 34, H); g.fillRect(W - 34, 0, 34, H);
+  g.fillStyle = `rgba(200,110,40,${0.35 * L})`; g.fillRect(0, 146, W, 4); g.fillRect(0, H - 250, W, 4);
+  // plaqueta do contador de histórias
+  if (c.texto > 0) {
+    const sl = ease(lin(t, 8.9, 9.15));
+    g.save(); g.globalAlpha = c.texto; g.translate(0, (1 - sl) * 60);
+    g.fillStyle = '#140805'; g.fillRect(110, 1370, 860, 170); g.strokeStyle = '#b8893a'; g.lineWidth = 3; g.strokeRect(124, 1384, 832, 142);
+    g.fillStyle = '#efe2c4'; g.textAlign = 'center'; g.font = '600 64px Corm'; g.fillText('Nunca deixe ele te tocar.', W / 2, 1478);
+    g.fillStyle = '#a0281a'; g.fillRect(920, 1390, 26, 26);
+    g.restore();
+  }
+  if (c.preto > 0) { g.fillStyle = '#000'; g.globalAlpha = c.preto; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+contrato(render, t => { const c = cena(t); return c.texto > 0.5 ? [{ id: 'regra', text: 'Nunca deixe ele te tocar.', x0: 110, y0: 1370, x1: 970, y1: 1540 }] : []; });
+</script></body></html>

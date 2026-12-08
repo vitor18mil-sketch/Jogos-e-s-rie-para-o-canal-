@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:VT;src:url(fontes/VT323.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Found footage em fita (estilo "backrooms" da Lemo-Opuscar, levado para fora: um cemitério do cerrado).
+// Câmera de mão, lanterna, fita VHS. Única cor saturada: o ponto vermelho do REC.
+import { W, H, CHAO, COVA, LAMP, cena, esqueleto, silhueta, olhosPos, contrato, rng, noise, lin, ease, clamp } from './comum.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const LW = 270, LH = 480;                                   // gravação em baixa resolução
+const L = document.createElement('canvas'); L.width = LW; L.height = LH; const q = L.getContext('2d');
+const O = document.createElement('canvas'); O.width = LW; O.height = LH; const o = O.getContext('2d');
+
+function cameraMao(t, c) {
+  const medo = 0.3 + 0.7 * lin(t, 2.5, 3.2) + 0.8 * c.tremor;
+  const anda = t < 2.5 ? 1 : 0;
+  const bob = anda * 9 * Math.abs(Math.sin(t * 5.2)), sway = anda * 6 * Math.sin(t * 2.6);
+  const resp = 4 * Math.sin(t * 1.7);
+  const tre = medo * (5 * noise(t * 9) + 3 * noise(t * 17 + 3));
+  let cx = 600 + sway + tre, cy = 1180 + bob + resp + tre * 0.8, z = 1.4 + 0.15 * lin(t, 0, 2.5), rot = 0.02 * noise(t * 0.7) + medo * 0.01 * noise(t * 5);
+  if (t >= 8.5) { cx = COVA + 190 + tre * 1.3; cy = 1000 + tre; z = 1.55; }           // zoom no rosto
+  const queda = ease(lin(t, 9.4, 9.62));                                              // a câmera cai
+  rot += queda * 1.35; cy += queda * 260; cx -= queda * 120;
+  return { cx, cy, z, rot };
+}
+function cena3(t, c) {
+  const k = cameraMao(t, c);
+  q.setTransform(1, 0, 0, 1, 0, 0); q.fillStyle = '#05070a'; q.fillRect(0, 0, LW, LH);
+  q.save(); q.translate(LW / 2, LH * 0.5); q.rotate(k.rot); q.scale(k.z * LW / W, k.z * LW / W); q.translate(-k.cx, -k.cy);
+  // céu e mato longe
+  q.fillStyle = '#0b0f14'; q.fillRect(-1000, -1000, 4000, CHAO + 1000);
+  q.fillStyle = '#080a0d'; q.beginPath(); q.moveTo(-1000, CHAO); for (let x = -1000; x < 3000; x += 40) q.lineTo(x, CHAO - 60 - 40 * Math.abs(Math.sin(x * 0.013)) - 30 * Math.abs(Math.sin(x * 0.051))); q.lineTo(3000, CHAO); q.fill();
+  // chão de terra
+  const ch = q.createLinearGradient(0, CHAO, 0, CHAO + 600); ch.addColorStop(0, '#4a4030'); ch.addColorStop(1, '#5e5038');
+  q.fillStyle = ch; q.fillRect(-1000, CHAO, 4000, 1500);
+  const r = rng(5); q.fillStyle = '#1b1712'; for (let i = 0; i < 260; i++) { q.beginPath(); q.arc(r() * 1600 - 260, CHAO + r() * 500, 2 + r() * 7, 0, 6.28); q.fill(); }
+  // monte e cruz
+  q.fillStyle = '#6e5c40'; q.beginPath(); q.ellipse(COVA, CHAO + 10, 250, 48, 0, Math.PI, 0); q.fill();
+  q.save(); q.translate(COVA - 60, CHAO); q.rotate(-0.06); q.fillStyle = '#7d6a50'; q.fillRect(-12, -230, 24, 232); q.fillRect(-70, -182, 140, 22); q.restore();
+  // o Corpo-Seco
+  if (c.emerge > 0.02) {
+    const S = esqueleto(c);
+    q.save(); if (c.levanta === 0) { q.beginPath(); q.rect(-2000, -4000, 6000, 4000 + CHAO + 4); q.clip(); }
+    q.fillStyle = '#7a6a56'; silhueta(q, S, 0);
+    q.fillStyle = '#4a3f33'; silhueta(q, S, -5);
+    q.restore();
+    if (c.olhos > 0) { q.fillStyle = `rgba(235,245,225,${c.olhos})`; for (const [x, y] of olhosPos(S, c.vira)) { q.beginPath(); q.arc(x, y, 6, 0, 6.28); q.fill(); } }
+  }
+  q.restore();
+  // lanterna da câmera: luz no centro, escuro em volta (multiplica)
+  const lz = t > 9.6 ? 0 : 1;
+  const lan = q.createRadialGradient(LW * 0.52, LH * 0.56, 8, LW * 0.5, LH * 0.55, LH * 0.55);
+  lan.addColorStop(0, `rgba(255,250,235,${lz})`); lan.addColorStop(0.35, `rgba(190,185,170,${lz})`); lan.addColorStop(0.8, 'rgba(30,30,32,1)'); lan.addColorStop(1, 'rgba(4,4,6,1)');
+  q.globalCompositeOperation = 'multiply'; q.fillStyle = lan; q.fillRect(0, 0, LW, LH); q.globalCompositeOperation = 'source-over';
+  // olhos brilham por cima da escuridão (reflexo da lanterna)
+  if (c.olhos > 0 && lz) {
+    const S = esqueleto(c); q.save(); q.translate(LW / 2, LH * 0.5); q.rotate(k.rot); q.scale(k.z * LW / W, k.z * LW / W); q.translate(-k.cx, -k.cy);
+    q.fillStyle = `rgba(230,255,220,${c.olhos})`; for (const [x, y] of olhosPos(S, c.vira)) { q.beginPath(); q.arc(x, y, 7, 0, 6.28); q.fill(); } q.restore();
+  }
+  return k;
+}
+// passe VHS: borrão de luma, croma escorrendo para a direita, tremor de linha, ruído, pretos levantados
+function vhs(t) {
+  const a = q.getImageData(0, 0, LW, LH).data, b = o.createImageData(LW, LH), d = b.data, r = rng(Math.floor(t * 24) + 1);
+  const rasgo = (t > 9.55 && t < 9.85) ? 1 : 0;
+  for (let y = 0; y < LH; y++) {
+    const jit = Math.round(0.6 * noise(y * 0.07 + t * 3) + (rasgo && r() < 0.3 ? (r() - .5) * 60 : 0) + (y > LH - 14 ? (r() - .5) * 10 : 0));
+    for (let x = 0; x < LW; x++) {
+      const sx = Math.min(LW - 1, Math.max(0, x + jit)), i = (y * LW + sx) * 4, j = (y * LW + x) * 4;
+      const cx = Math.min(LW - 1, sx + 3), ic = (y * LW + cx) * 4;
+      const yl = (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11);
+      const ruido = (r() - .5) * (18 + 30 * (1 - yl / 255)) + (rasgo ? (r() - .5) * 140 : 0);
+      const cr = a[ic] - (a[ic] * 0.3 + a[ic + 1] * 0.59 + a[ic + 2] * 0.11), cb = a[ic + 2] - (a[ic] * 0.3 + a[ic + 1] * 0.59 + a[ic + 2] * 0.11);
+      const L2 = 14 + yl * 0.92 + ruido;                                  // pretos levantados
+      d[j] = L2 + cr * 0.8 + 6; d[j + 1] = L2 - cr * 0.2 - cb * 0.2 + 3; d[j + 2] = L2 + cb * 0.8 - 2; d[j + 3] = 255;
+    }
+  }
+  o.putImageData(b, 0, 0);
+}
+function render(t) {
+  const c = cena(t);
+  cena3(t, c); vhs(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  // foco automático procurando no zoom (8.5–8.9)
+  const blur = t >= 8.5 && t < 8.95 ? 6 * Math.abs(Math.sin((t - 8.5) * 9)) * (1 - lin(t, 8.5, 8.95)) : 0.8;
+  g.filter = `blur(${blur}px)`; g.drawImage(O, 0, 0, W, H); g.filter = 'none';
+  // linhas de varredura leves + vinheta
+  g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 2);
+  const v = g.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1200); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  // OSD da câmera (fonte de bitmap, contorno preto)
+  const osd = (s, x, y, size = 64, cor = '#f2f2f2', al = 'left') => { g.font = `${size}px VT`; g.textAlign = al; g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y); };
+  if (t < 9.7) {
+    if (Math.floor(t * 1.6) % 2 === 0) { g.fillStyle = '#e01b1b'; g.beginPath(); g.arc(110, 330, 20, 0, 6.28); g.fill(); }
+    osd('REC', 145, 352); osd('▮▮▮▯', 970, 352, 56, '#f2f2f2', 'right');
+    const seg = 41 * 60 + 7 + Math.floor(t), mm = String(Math.floor(seg / 60) % 60).padStart(2, '0'), ss = String(seg % 60).padStart(2, '0');
+    osd(`DEZ 07 2026`, 90, 1600); osd(`23:${mm}:${ss}`, 90, 1660);
+    if (t >= 8.5) osd('ZOOM ▮▮▮▮▮▯', 970, 1660, 48, '#f2f2f2', 'right');
+  }
+  // legenda fechada (decodificada pela TV: sem ruído de fita)
+  const cc = (s, y) => { g.font = '600 46px "JetBrains Mono"'; g.textAlign = 'center'; const w = g.measureText(s).width; g.fillStyle = '#000'; g.fillRect(W / 2 - w / 2 - 20, y - 44, w + 40, 62); g.fillStyle = '#fff'; g.fillText(s, W / 2, y); };
+  if (t > 2.6 && t < 4.4) cc('[GRILOS PARAM]', 1260);
+  if (c.texto > 0) { cc('NUNCA DEIXE', 1440); cc('ELE TE TOCAR', 1506); }
+  // perda de sinal e preto
+  if (t > 9.85) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
+}
+contrato(render, t => { const c = cena(t); const o = []; if (t > 2.6 && t < 4.4) o.push({ id: 'cc1', text: '[GRILOS PARAM]', x0: 300, y0: 1210, x1: 780, y1: 1280 }); if (c.texto > 0.5) o.push({ id: 'regra', text: 'NUNCA DEIXE ELE TE TOCAR', x0: 200, y0: 1390, x1: 880, y1: 1530 }); return o; });
+</script></body></html>
