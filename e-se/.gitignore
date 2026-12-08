@@ -1,0 +1,5 @@
+vozes/*.onnx
+vozes/*.onnx.json
+cache/
+saida/
+__pycache__/

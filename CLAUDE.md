@@ -2,6 +2,8 @@
 
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
+> Outro projeto neste repositório: o canal de Shorts **"E SE...?"** fica em `e-se/` — contexto e estado em `e-se/CLAUDE.md`.
+
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
 - Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY`, mas em 07/12/2026 a API respondeu
   **API_KEY_INVALID** (a chave salva tem 63 caracteres; a do AI Studio tem 39 e começa com `AIza`).

@@ -1,0 +1,116 @@
+{
+  "numero": 1,
+  "titulo": "A GRAVIDADE DESLIGA POR 10 SEGUNDOS",
+  "premissa": "E se a gravidade desligasse por 10 segundos numa sala de estar comum?",
+
+  "gancho": {
+    "dur": 1.8, "T": 6.6, "quadro": 3, "zoom": 1.2, "centro": [64, 46],
+    "texto": "E SE A GRAVIDADE DESLIGASSE?"
+  },
+
+  "quadros": [
+    {"nome": "tarde comum (e o cabelo dele arrepia)", "de": 0.0, "ate": 3.0, "cortes": [
+      {"t": 0.0, "zoom": 1.0, "centro": [62.5, 54], "deriva": 0.03},
+      {"t": 1.6, "zoom": 2.0, "centro": [92, 50]}]},
+    {"nome": "tudo flutua; ele pedala no ar", "de": 3.0, "ate": 6.0, "cortes": [
+      {"t": 3.0, "zoom": 1.0, "centro": [62.5, 54], "deriva": 0.04},
+      {"t": 4.5, "zoom": 1.8, "centro": [100, 46], "pan": [1.5, -3]}]},
+    {"nome": "o gato nada no ar", "de": 6.0, "ate": 9.0, "cortes": [
+      {"t": 6.0, "zoom": 2.0, "centro": [50, 54], "pan": [3, -5]},
+      {"t": 7.6, "zoom": 1.25, "centro": [72, 42], "deriva": 0.03}]},
+    {"nome": "o café vira bolha... e estoura na cara dele", "de": 9.0, "ate": 12.0, "cortes": [
+      {"t": 9.0, "zoom": 2.0, "centro": [47, 54]},
+      {"t": 10.4, "zoom": 1.7, "centro": [84, 42], "pan": [3, -1]}]},
+    {"nome": "a gravidade volta em 3... 2... 1...", "de": 12.0, "ate": 15.0, "cortes": [
+      {"t": 12.0, "zoom": 1.0, "centro": [62.5, 54], "deriva": 0.06},
+      {"t": 14.0, "zoom": 1.9, "centro": [103, 40], "deriva": 0.08}]},
+    {"nome": "tudo cai; o gato cai de pé, ele não", "de": 15.0, "ate": 18.0, "cortes": [
+      {"t": 15.0, "zoom": 1.0, "centro": [62.5, 54]},
+      {"t": 16.45, "zoom": 2.2, "centro": [82, 56]},
+      {"t": 17.25, "zoom": 1.9, "centro": [36, 78]}]}
+  ],
+
+  "atores": {
+    "tv": {"z": 0, "poses": [[0, "tv"]],
+      "keys": [{"t": 0, "x": 33, "y": 41}, {"t": 3.3, "x": 33, "y": 41},
+               {"t": 5.6, "x": 27, "y": 24, "rot": 14},
+               {"t": 15.3, "x": 27, "y": 24, "rot": 14}, {"t": 15.85, "x": 33, "y": 41, "rot": 0, "ease": "quique"}],
+      "oscila": [{"de": 3.3, "ate": 15.3, "ax": 1.6, "ay": 1.3, "rot": 3, "fase": 1.1}],
+      "treme": [{"de": 14.2, "ate": 15.3, "forca": 0.7}]},
+    "sofa": {"z": 1, "poses": [[0, "sofa"]],
+      "keys": [{"t": 0, "x": 88, "y": 65}, {"t": 3.25, "x": 88, "y": 65},
+               {"t": 5.65, "x": 91, "y": 50, "rot": -8},
+               {"t": 15.25, "x": 91, "y": 50, "rot": -8}, {"t": 15.85, "x": 88, "y": 65, "rot": 0, "ease": "quique"}],
+      "oscila": [{"de": 3.25, "ate": 15.25, "ax": 1.6, "ay": 1.3, "rot": 3, "fase": 0.3}],
+      "treme": [{"de": 14.2, "ate": 15.25, "forca": 0.7}]},
+    "rapaz": {"z": 2, "poses": [[0, "rapaz_sentado"], [2.2, "rapaz_susto"], [3.2, "rapaz_flutua"],
+                                [10.5, "rapaz_vesgo"], [11.6, "rapaz_flutua"], [15.95, "rapaz_tonto"]],
+      "keys": [{"t": 0, "x": 94, "y": 63}, {"t": 3.15, "x": 94, "y": 63},
+               {"t": 5.35, "x": 103, "y": 38, "rot": 25},
+               {"t": 15.45, "x": 103, "y": 38, "rot": 25}, {"t": 15.95, "x": 34, "y": 85, "rot": -340, "ease": "queda"},
+               {"t": 15.96, "x": 34, "y": 85, "rot": 0, "ease": "corte"}],
+      "oscila": [{"de": 3.15, "ate": 15.45, "ax": 1.8, "ay": 1.5, "rot": 5, "fase": 0.4}],
+      "treme": [{"de": 14.2, "ate": 15.45, "forca": 0.9}]},
+    "mesa": {"z": 3, "poses": [[0, "mesa"], [15.5, "mesa_rachada"]],
+      "keys": [{"t": 0, "x": 66, "y": 86}, {"t": 3.55, "x": 66, "y": 86},
+               {"t": 5.85, "x": 59, "y": 76, "rot": 8},
+               {"t": 15.3, "x": 59, "y": 76, "rot": 8}, {"t": 15.85, "x": 66, "y": 86, "rot": 0, "ease": "quique"}],
+      "oscila": [{"de": 3.55, "ate": 15.3, "ax": 1.6, "ay": 1.3, "rot": 3, "fase": 2.0}],
+      "treme": [{"de": 14.2, "ate": 15.3, "forca": 0.7}]},
+    "xicara": {"z": 4, "poses": [[0, "xicara_cheia"], [9.9, "xicara_vazia"]],
+      "keys": [{"t": 0, "x": 66, "y": 75}, {"t": 3.45, "x": 66, "y": 75},
+               {"t": 5.85, "x": 47, "y": 55},
+               {"t": 9.2, "x": 47, "y": 55, "rot": 0}, {"t": 10.3, "x": 47, "y": 55, "rot": -105},
+               {"t": 15.35, "x": 47, "y": 55, "rot": -105}, {"t": 15.9, "x": 66, "y": 75, "rot": 0, "ease": "quique"}],
+      "oscila": [{"de": 3.45, "ate": 15.35, "ax": 1.6, "ay": 1.3, "rot": 3, "fase": 2.9}],
+      "treme": [{"de": 14.2, "ate": 15.35, "forca": 0.7}]},
+    "gato": {"z": 5, "poses": [[0, "gato_deitado"], [3.2, "gato_assustado"], [5.6, "gato_nada"],
+                               [15.55, "gato_assustado"], [16.2, "gato_amassado"], [16.35, "gato_em_pe"],
+                               [16.7, "gato_frente"], [17.0, "gato_convencido"]],
+      "keys": [{"t": 0, "x": 38, "y": 92}, {"t": 3.2, "x": 38, "y": 92},
+               {"t": 5.6, "x": 46, "y": 62, "rot": 18},
+               {"t": 9.0, "x": 62, "y": 34, "rot": 0},
+               {"t": 15.55, "x": 62, "y": 34}, {"t": 16.2, "x": 82, "y": 59, "ease": "queda"}],
+      "oscila": [{"de": 3.2, "ate": 15.55, "ax": 2.5, "ay": 2.0, "rot": 10, "vel": 1.5, "fase": 0.7}],
+      "treme": [{"de": 14.2, "ate": 15.55, "forca": 0.8}]},
+    "bolha": {"z": 6, "poses": [[0, "nada"], [10.0, "bolha"], [11.25, "respingo"], [11.6, "nada"]],
+      "keys": [{"t": 0, "x": 42, "y": 54}, {"t": 10.0, "x": 42, "y": 54, "escala": 0.4},
+               {"t": 10.3, "x": 48, "y": 50, "escala": 1.0},
+               {"t": 11.25, "x": 102, "y": 33, "ease": "linear"}]}
+  },
+
+  "efeitos": [
+    {"tipo": "bolhas", "ator": "xicara", "de": 9.45, "ate": 12.4, "n": 32, "queda": 15.3, "chao": [94, 106]},
+    {"tipo": "estrelas", "ator": "rapaz", "de": 15.95, "dy": -8}
+  ],
+
+  "eventos": [
+    {"t": 3.2,  "texto": "VUUUSH!", "cor": "amarelo", "som": "vuuush", "pos": [0.5, 0.3], "rot": -6, "dur": 1.0},
+    {"t": 6.5,  "texto": "MIAU?!",  "cor": "vermelho", "som": "miau", "pos": [0.68, 0.25], "rot": 7, "soco": 0.06},
+    {"t": 9.9,  "texto": "BLUB...", "cor": "amarelo", "som": "blub", "pos": [0.3, 0.22], "rot": -5, "dur": 0.75},
+    {"t": 11.25, "som": "pop", "volume": 0.9, "soco": 0.05},
+    {"t": 13.0, "texto": "3...", "estilo": "contagem", "som": "tique", "dur": 0.75},
+    {"t": 13.8, "texto": "2...", "estilo": "contagem", "som": "tique", "dur": 0.75},
+    {"t": 14.6, "texto": "1...", "estilo": "contagem", "som": "tique", "dur": 0.6},
+    {"t": 15.5, "texto": "PLOFT!", "cor": "amarelo", "som": "ploft", "pos": [0.5, 0.35], "rot": -4, "soco": 0.08, "tremida": 7},
+    {"t": 15.62, "som": "crec", "volume": 0.7},
+    {"t": 15.95, "texto": "TUM!", "cor": "vermelho", "som": "tum", "pos": [0.28, 0.62], "rot": 8, "tremida": 4, "tam": 84},
+    {"t": 16.2, "som": "boing", "volume": 0.5},
+    {"t": 17.3, "som": "estrelas", "volume": 0.6}
+  ],
+
+  "narracao_velocidade": 0.92,
+  "narracao": [
+    {"t": 0.05, "no_gancho": true, "texto": "E se a gravidade desligasse por dez segundos?"},
+    {"t": 3.7,  "texto": "Tudo sai do chão."},
+    {"t": 6.95, "texto": "O gato descobre que sabe nadar."},
+    {"t": 10.4, "texto": "E o café vira bolha."},
+    {"t": 12.0, "texto": "A gravidade volta em..."},
+    {"t": 16.4, "texto": "O gato cai de pé."},
+    {"t": 17.6, "texto": "Ele... nem tanto."},
+    {"t": 18.9, "texto": "Qual e se você quer ver? Comenta!", "legenda": false}
+  ],
+
+  "trilha": {"arquivo": "trilha", "volume": 0.32, "silencio": [[14.55, 15.5]]},
+  "final": {"dur": 2.9, "texto": "QUAL 'E SE' VOCÊ QUER VER? COMENTA."}
+}
