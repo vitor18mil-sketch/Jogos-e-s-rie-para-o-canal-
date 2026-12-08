@@ -33,5 +33,5 @@ ffmpeg -y -loglevel error \
 [11:a]volume=0.6,adelay=41300|41300[sino];\
 [grilos][vento][sussurro][drone][p1][p2][p3][p4][p5][c1][c2][c3][c4][n1][n2][n3][co1][co2][co3][chama][g1][g2][g3][g4][ra1][ra2][ra3][vib][sino]amix=inputs=29:normalize=0,atrim=0:$D,volume='if(between(t,42.45,43.3),0,1)':eval=frame[bgraw];\
 [12:a]asplit=2[v][sc];[bgraw][sc]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=300[bg];\
-[bg][v]amix=inputs=2:normalize=0:weights=0.7 1.0,atrim=0:$D,alimiter=limit=0.89,afade=t=out:st=55.3:d=0.7[out]" \
+[bg][v]amix=inputs=2:normalize=0:weights=0.7 1.0,atrim=0:$D,alimiter=limit=0.89,loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.0dB,alimiter=limit=0.89:level=false,afade=t=out:st=55.3:d=0.7[out]" \
  -map "[out]" -ar 48000 -ac 2 "$P/som.wav"

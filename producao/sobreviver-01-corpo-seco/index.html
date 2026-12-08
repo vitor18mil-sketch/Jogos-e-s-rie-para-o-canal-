@@ -108,12 +108,9 @@ function criatura(o) {
   if (cobre > 0) { const c = P.cab; P.cot2 = m(P.cot2, [c[0] + 75, c[1] + 70], cobre); P.mao2 = m(P.mao2, [c[0] - 40, c[1] - 30], cobre); }
   g.save(); g.globalAlpha = alfa; g.translate(x, y); g.scale(k, k); g.translate(-830, -1322);
   if (borrao) g.filter = `blur(${borrao}px)`;
-  if (o.rim) for (const [cor, dx, dy, al] of o.rim) { g.save(); g.translate(dx / k, dy / k); g.globalAlpha = al; g.fillStyle = cor; silhueta(g, S, 0); g.restore(); }
-  g.fillStyle = SIL; silhueta(g, S, 0); g.filter = 'none';
-  if (alcanca > 0) {   // a mão estendida: dedos tortos e longos
-    const h = P.mao1; g.strokeStyle = SIL; g.lineCap = 'round'; g.lineWidth = 5;
-    for (let i = -2; i <= 2; i++) { const L = 1 - 0.55 * fecha; g.beginPath(); g.moveTo(h[0], h[1]); g.quadraticCurveTo(h[0] - 30 * L, h[1] + i * 9 * L + 14 * fecha, h[0] - (52 - Math.abs(i) * 6) * L + 18 * fecha, h[1] + (i * 15 + 10) * L + 26 * fecha); g.stroke(); }
-  }
+  S.fecha = fecha;
+  if (o.rim) for (const [cor, dx, dy, al] of o.rim) { g.save(); g.translate(dx / k, dy / k); g.globalAlpha = al * alfa; g.fillStyle = cor; silhuetaP(g, S, 0); g.restore(); }
+  g.fillStyle = SIL; silhuetaP(g, S, 0); g.filter = 'none';
   const vis = olhos * (1 - clamp((cobre - 0.55) / 0.2));
   if (vis > 0.01 && abre > 0.02) {
     g.fillStyle = AMBAR; g.shadowColor = AMBAR; g.shadowBlur = 30 / k * (0.6 + 0.4 * vis); g.globalAlpha = clamp(vis);
@@ -122,6 +119,49 @@ function criatura(o) {
     g.shadowBlur = 0;
   }
   g.globalAlpha = 1; g.restore();
+}
+// silhueta do Corpo-Seco (versão do piloto): mesma forma travada, com mãos e cabeça mais bem desenhadas
+function silhuetaP(g, S, e = 0) {
+  const { P, ang, r } = S, fecha = S.fecha || 0;
+  const membro = (a, b, w0, w1) => { const [x0, y0] = P[a], [x1, y1] = P[b], L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+    g.beginPath(); g.moveTo(x0 + nx * (w0 / 2 + e), y0 + ny * (w0 / 2 + e)); g.lineTo(x1 + nx * (w1 / 2 + e), y1 + ny * (w1 / 2 + e)); g.lineTo(x1 - nx * (w1 / 2 + e), y1 - ny * (w1 / 2 + e)); g.lineTo(x0 - nx * (w0 / 2 + e), y0 - ny * (w0 / 2 + e)); g.fill();
+    g.beginPath(); g.arc(x0, y0, w0 * 0.62 + e, 0, 6.28); g.fill(); };
+  membro('pe1', 'joe1', 9, 13); membro('joe1', 'quad', 14, 20); membro('pe2', 'joe2', 9, 13); membro('joe2', 'quad', 14, 20);
+  membro('omb1', 'cot1', 13, 9); membro('cot1', 'mao1', 10, 7); membro('omb2', 'cot2', 13, 9); membro('cot2', 'mao2', 10, 7);
+  membro('pesc', 'cab', 11, 12);
+  const pt = (k, dx, dy) => { const ca = Math.cos(ang), sa = Math.sin(ang); return [P[k][0] + dx * ca - dy * sa, P[k][1] + dx * sa + dy * ca]; };
+  g.beginPath();
+  for (const q of [pt('omb1', -6 - e, -4 - e), pt('peito', -30 - e, 40), pt('quad', -24 - e, 0), pt('quad', -20 - e, 30 + e), pt('quad', 22 + e, 30 + e), pt('quad', 26 + e, 0), pt('peito', 32 + e, 40), pt('omb2', 6 + e, -4 - e), pt('pesc', 0, -6 - e)]) g.lineTo(q[0], q[1]);
+  g.closePath(); g.fill();
+  g.beginPath(); for (const [dx, dy] of [[-26, 20], [-30, 95], [-14, 70], [-4, 110], [8, 64], [22, 100], [28, 20]]) { const q = pt('quad', dx + Math.sign(dx) * e, dy + e); g.lineTo(q[0], q[1]); } g.closePath(); g.fill();
+  // mãos: palma estreita + 4 dedos longos com duas juntas (curvam ao fechar) + polegar
+  g.strokeStyle = g.fillStyle; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [m, c, lado] of [['mao1', 'cot1', -1], ['mao2', 'cot2', 1]]) {
+    const [hx, hy] = P[m], [cx, cy] = P[c], L = Math.hypot(hx - cx, hy - cy) || 1, dx = (hx - cx) / L, dy = (hy - cy) / L, a0 = Math.atan2(dy, dx);
+    const f = m === 'mao1' ? fecha : 0;
+    g.save(); g.translate(hx, hy); g.rotate(a0); g.beginPath(); g.ellipse(9, 0, 12 + e, 6 + e, 0, 0, 6.28); g.fill(); g.restore();
+    for (let i = 0; i < 4; i++) { const sp = (i - 1.5) * 0.17, base = [hx + dx * 18 - dy * (i - 1.5) * 3.2, hy + dy * 18 + dx * (i - 1.5) * 3.2], comp = [25, 29, 27, 21][i];
+      const a1 = a0 + sp, a2 = a1 + lado * (0.25 + 1.25 * f), a3 = a2 + lado * (0.3 + 1.1 * f);
+      const p1 = [base[0] + Math.cos(a1) * comp * 0.55, base[1] + Math.sin(a1) * comp * 0.55], p2 = [p1[0] + Math.cos(a2) * comp * 0.5, p1[1] + Math.sin(a2) * comp * 0.5], p3 = [p2[0] + Math.cos(a3) * comp * 0.38, p2[1] + Math.sin(a3) * comp * 0.38];
+      g.lineWidth = 4.2 + e * 2; g.beginPath(); g.moveTo(base[0], base[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+      g.lineWidth = 3.4 + e * 2; g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+      g.lineWidth = 2.4 + e * 2; g.beginPath(); g.moveTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.stroke();
+      g.beginPath(); g.arc(p1[0], p1[1], 2.6 + e, 0, 6.28); g.fill(); }
+    const ta = a0 - lado * (0.9 - 0.5 * f), tb = [hx + dx * 6, hy + dy * 6]; g.lineWidth = 3.6 + e * 2; g.beginPath(); g.moveTo(tb[0], tb[1]); g.lineTo(tb[0] + Math.cos(ta) * 16, tb[1] + Math.sin(ta) * 16); g.stroke();
+  }
+  // cabeça: crânio seco (maçãs salientes, bochecha funda, queixo fino) + cabelo ralo caído
+  g.save(); g.translate(P.cab[0], P.cab[1]); g.rotate(ang);
+  g.beginPath(); g.moveTo(0, -r * 1.02 - e);
+  g.bezierCurveTo(r * 0.55 + e, -r * 1.0 - e, r * 0.8 + e, -r * 0.55, r * 0.7 + e, -r * 0.08);
+  g.bezierCurveTo(r * 0.62 + e, r * 0.18, r * 0.42 + e, r * 0.3, r * 0.4 + e, r * 0.62);
+  g.bezierCurveTo(r * 0.36 + e, r * 0.95, r * 0.16 + e, r * 1.22 + e, 0, r * 1.25 + e);
+  g.bezierCurveTo(-r * 0.16 - e, r * 1.22 + e, -r * 0.36 - e, r * 0.95, -r * 0.4 - e, r * 0.62);
+  g.bezierCurveTo(-r * 0.42 - e, r * 0.3, -r * 0.62 - e, r * 0.18, -r * 0.7 - e, -r * 0.08);
+  g.bezierCurveTo(-r * 0.8 - e, -r * 0.55, -r * 0.55 - e, -r * 1.0 - e, 0, -r * 1.02 - e); g.fill();
+  g.lineWidth = 1.5 + e; g.strokeStyle = g.fillStyle;
+  for (let i = 0; i < 9; i++) { const s = i < 4.5 ? -1 : 1, k = (i % 5) / 4, x0 = s * r * (0.15 + 0.45 * k), y0 = -r * (0.95 - 0.25 * k);
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + s * r * 0.5, y0 + r * 0.25, x0 + s * r * (0.45 + 0.15 * k), y0 + r * (0.75 + 0.35 * k)); g.stroke(); }
+  g.restore();
 }
 function cruz(x, y, h, a) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = SIL; g.fillRect(-10, -h, 20, h + 4); g.fillRect(-48, -h * .78, 96, 18); g.restore(); }
 function capim(t, y0, cor = SIL) {
@@ -360,14 +400,11 @@ function frente(T) {
 // fitas e flores de papel desbotadas, coroa de flores secas (desenhados no sistema da cova)
 function adorno(x, h, T) {
   if (x === 300) {
-    for (const [cor, dx, fase] of [['#8a4a55', 0, 0], ['#506590', 9, 1.7], ['#9a8c5c', 17, 3.1]]) {
-      g.strokeStyle = cor; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); const x0 = h * .2 + dx * .4, y0 = -h * .78 + 8;
-      g.moveTo(x0, y0); for (let i = 1; i <= 8; i++) g.lineTo(x0 + i * 2 + 7 * Math.sin(T * 3.2 + fase + i * .7) * (i / 8), y0 + i * 7); g.stroke(); }
-    for (const [cx, cy, cor] of [[-26, -4, '#9a6a78'], [-14, -8, '#a89a6a'], [16, -5, '#6a7a9a'], [26, -2, '#9a6a78'], [-4, -3, '#c0b090']]) { g.fillStyle = cor; g.globalAlpha = .8; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(cx + 4 * Math.cos(k * 1.26), cy + 4 * Math.sin(k * 1.26), 3, 0, 6.28); g.fill(); } g.globalAlpha = 1; }
+    for (const [cx, cy, cor] of [[-26, -4, '#8f3a3f'], [-14, -8, '#b9ae92'], [16, -5, '#8f3a3f'], [26, -2, '#b9ae92'], [-4, -3, '#a8643a']]) { g.fillStyle = cor; g.globalAlpha = .8; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(cx + 4 * Math.cos(k * 1.26), cy + 4 * Math.sin(k * 1.26), 3, 0, 6.28); g.fill(); } g.globalAlpha = 1; }
   } else if (x === 170) {
-    const cy = -h * .5; for (let k = 0; k < 18; k++) { const a = k / 18 * 6.28; g.fillStyle = k % 4 === 0 ? '#8a6a70' : '#2f3a2c'; g.beginPath(); g.ellipse(26 * Math.cos(a) * .55, cy + 26 * Math.sin(a), 6, 4, a, 0, 6.28); g.fill(); }
+    const cy = -h * .5; for (let k = 0; k < 18; k++) { const a = k / 18 * 6.28; g.fillStyle = k % 4 === 0 ? '#8f3a3f' : '#2a2f2a'; g.beginPath(); g.ellipse(26 * Math.cos(a) * .55, cy + 26 * Math.sin(a), 6, 4, a, 0, 6.28); g.fill(); }
   } else if (x === 660) {
-    g.strokeStyle = '#7a4a52'; g.lineWidth = 3; g.beginPath(); g.moveTo(h * .2, -h * .72); g.lineTo(h * .24 + 4 * Math.sin(T * 3), -h * .45); g.stroke();
+
   }
 }
 // vaga-lumes: piscam devagar; 'liga' = 0 apaga todos juntos (quando os grilos param)
@@ -424,10 +461,15 @@ function cenaBela(cam, T, atores, opts = {}) {
     for (const [x, y, h, a, tipo] of [...COVAS].sort((p, q2) => p[1] - q2[1])) {
       sombraChao(x, y, h, LUA[0] + 600, LUA[1] - 1400, 0.22, 0.4);
       for (const [lx, ly, lf, lr] of luzes) { const dv = Math.hypot(x - lx, y - ly); if (dv < lr) sombraChao(x, y, h, lx, ly + 20, 0.55 * lf * (1 - dv / lr), 1.6); }
+      g.save(); g.fillStyle = 'rgba(3,4,7,.7)'; g.beginPath(); g.ellipse(x, y + 2, h * 0.3, h * 0.05, 0, 0, 6.28); g.fill(); g.restore();
       g.save(); g.translate(x, y); g.rotate(a);
       g.save(); g.translate(1.5, -1); marco(tipo, h, '#2c364c'); g.restore();                    // borda de lua
       for (const [lx, ly, lf, lr] of luzes) { const dv = Math.hypot(x - lx, y - ly); if (dv < lr) { const ang = Math.atan2(ly - y, lx - x); g.save(); g.translate(Math.cos(ang) * 3.5, -2); g.globalAlpha = clamp(lf * (1.2 - dv / lr)); marco(tipo, h, AMBAR); g.restore(); } }
       marco(tipo, h, '#07090e'); adorno(x, h, T); g.restore();
+      { const r2 = rng(x | 0); g.fillStyle = '#121723'; g.beginPath(); g.ellipse(x + 2, y + h * 0.1, h * 0.36, h * 0.085, 0, 0, 6.28); g.fill();
+        g.fillStyle = '#1f2738'; g.beginPath(); g.ellipse(x + 2, y + h * 0.075, h * 0.3, h * 0.04, 0, Math.PI, 0); g.fill();
+        g.strokeStyle = '#06080d'; g.lineWidth = Math.max(1.2, h * 0.012); g.lineCap = 'round';
+        for (let k = 0; k < 9; k++) { const bx = x + (r2() - .5) * h * 0.55, hh = h * (0.05 + r2() * 0.08); g.beginPath(); g.moveTo(bx, y + 3); g.lineTo(bx + (r2() - .5) * h * 0.06, y + 3 - hh); g.stroke(); } }
     }
     vagalumes2(T, opts.vaga ?? 1);
     if (opts.raizes) raizesVivas(T, opts.raizes);
@@ -470,13 +512,23 @@ function sombraAtor(x, y, h, lamp, f) {
   g.save(); g.globalAlpha = .55; g.fillStyle = '#04060a'; g.beginPath(); g.ellipse(x, y + 2, h * 0.11, h * 0.022, 0, 0, 6.28); g.fill(); g.restore();
 }
 function rimLamp(x, lx, f, forca = 0.5) { return [['#3f4a63', 2.5, -1.5, 1], [AMBAR, lx < x ? -3 : 3, -1, forca * f]]; }
+function raizF(pts, w0, cor = '#090c13', borda = '#2e3850') {   // raiz cheia que afina ao longo de uma polilinha
+  const L = [], R = [], n = pts.length;
+  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1, w = w0 * Math.pow(1 - i / (n - 1), 1.15) + 0.6;
+    L.push([pts[i][0] - ty / tl * w, pts[i][1] + tx / tl * w]); R.push([pts[i][0] + ty / tl * w, pts[i][1] - tx / tl * w]); }
+  const forma = (dx, dy) => { g.beginPath(); for (const p of L) g.lineTo(p[0] + dx, p[1] + dy); for (let i = R.length - 1; i >= 0; i--) g.lineTo(R[i][0] + dx, R[i][1] + dy); g.closePath(); g.fill(); };
+  if (borda) { g.fillStyle = borda; forma(1.6, -1.6); } g.fillStyle = cor; forma(0, 0);
+  for (let i = 2; i < n - 2; i += 3) { g.beginPath(); g.ellipse(pts[i][0], pts[i][1], w0 * 0.55 * (1 - i / n) + 1, w0 * 0.4 * (1 - i / n) + 1, 0, 0, 6.28); g.fill(); }   // nós
+}
+const curva = (x0, y0, cx, cy, x1, y1, n = 14) => { const o = []; for (let i = 0; i <= n; i++) { const s = i / n; o.push([(1 - s) ** 2 * x0 + 2 * (1 - s) * s * cx + s * s * x1, (1 - s) ** 2 * y0 + 2 * (1 - s) * s * cy + s * s * y1]); } return o; };
 // raízes vivas que saem do chão perto da cova e se mexem como dedos. o = { amp, vib }
 const RAIZ_V = [[612, 1500, 70, -2.3], [650, 1516, 95, -1.9], [735, 1514, 85, -1.2], [770, 1498, 60, -0.8], [700, 1526, 110, -1.6]];
 function raizesVivas(T, o) {
-  const { amp = 1, vib = 0, cresce = 1 } = o; g.strokeStyle = '#06080d'; g.lineCap = 'round';
-  RAIZ_V.forEach(([x, y, L, a0], i) => { let px = x, py = y, a = a0; const n = 9, LL = L * cresce;
-    for (let k = 0; k < n; k++) { const u = k / n; a += (0.18 * Math.sin(T * 2.6 + i * 1.7 + u * 3) * amp + vib * 0.2 * Math.sin(T * 47 + i * 3 + k)) ;
-      const nx = px + Math.cos(a) * LL / n, ny = py + Math.sin(a) * LL / n; g.lineWidth = 9 * (1 - u) + 1.5; g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke(); px = nx; py = ny; } });
+  const { amp = 1, vib = 0, cresce = 1 } = o;
+  RAIZ_V.forEach(([x, y, L, a0], i) => { let px = x, py = y, a = a0; const n = 12, LL = L * cresce, pts = [[px, py]];
+    for (let k = 0; k < n; k++) { const u = k / n; a += 0.16 * Math.sin(T * 2.6 + i * 1.7 + u * 3) * amp + vib * 0.18 * Math.sin(T * 47 + i * 3 + k);
+      px += Math.cos(a) * LL / n; py += Math.sin(a) * LL / n; pts.push([px, py]); }
+    raizF(pts, 7.5); });
 }
 // O Coveiro transformado em guardião da árvore: sentado entre as raízes, mãos já viraram raiz
 function guardiao(T, o) {
@@ -486,16 +538,14 @@ function guardiao(T, o) {
   g.beginPath(); g.ellipse(0, -24, 48, 8, 0, 0, 6.28); g.fill(); g.fillRect(-22, -52, 44, 28);
   if (olhos > 0.01 && abre > 0.02) { g.fillStyle = AMBAR; g.shadowColor = AMBAR; g.shadowBlur = 18 * olhos; g.globalAlpha = clamp(olhos); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 9, 2, 4.5, 3.4 * abre, 0, 0, 6.28); g.fill(); } g.globalAlpha = 1; g.shadowBlur = 0; }
   g.restore();
-  // braços caídos que viram raiz no chão
-  const braco = (sx, d) => { g.lineWidth = 14; g.beginPath(); g.moveTo(sx, -140); g.quadraticCurveTo(sx + d * 30, -80, sx + d * 26, -20); g.stroke();
-    for (let k = 0; k < 4; k++) { g.lineWidth = 6 - k; g.beginPath(); g.moveTo(sx + d * 26, -20); g.quadraticCurveTo(sx + d * (40 + k * 20), 0, sx + d * (70 + k * 38), 8 + k * 6); g.stroke(); } };
-  braco(-34, -1); braco(36, 1);
-  // raízes grossas que prendem o peito e as pernas
-  g.strokeStyle = '#0a0d14'; for (const [x0, y0, cx, cy, x1, y1, w] of [[-90, -10, -20, -60, 70, -110, 16], [80, -6, 10, -40, -60, -90, 13], [-110, 10, 0, -20, 110, 4, 20]]) { g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); }
-  // uma raiz se levanta e aponta para quem assiste
-  if (aponta > 0) { g.strokeStyle = SIL; let px = 60, py = 6, a = -1.0; for (let k = 0; k < 12; k++) { const u = k / 12; a -= 0.09 * aponta; const L = 16 * aponta + 4;
-      const nx = px + Math.cos(a) * L, ny = py + Math.sin(a) * L; g.lineWidth = 12 * (1 - u) + 2; g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke(); px = nx; py = ny; }
-    g.fillStyle = SIL; g.beginPath(); g.arc(px, py, 5 + 3 * aponta, 0, 6.28); g.fill(); }
+  // braços caídos que viram raiz e entram no chão
+  for (const d of [-1, 1]) { raizF(curva(d * 34, -140, d * 52, -90, d * 40, -26), 8, SIL, '#1c2333');
+    raizF(curva(d * 40, -26, d * 70, -6, d * 150, 12), 6); raizF(curva(d * 42, -22, d * 60, 10, d * 96, 26), 4.5); }
+  // raízes que saem do tronco e prendem o peito e as pernas (irregulares, com nós)
+  raizF(curva(-78, -210, -60, -120, 42, -96), 9); raizF(curva(86, -176, 50, -70, -30, -58), 7.5);
+  raizF(curva(-140, 10, -40, -58, 70, -20), 12); raizF(curva(130, 12, 60, -30, -20, -6), 9);
+  // uma raiz se levanta e aponta para quem assiste (termina em ponta)
+  if (aponta > 0) { const h = 150 * aponta; raizF(curva(64, 8, 120, -h * 0.6, 40 - 40 * aponta, -h), 10); }
   g.restore();
 }
 function cartaoEscuro() {
@@ -663,8 +713,8 @@ function textos(T) {
   if (T < B.criatura) return gancho_textos(T);
   if (T < B.r1) { cabecalho(); legenda(T, 3.8, 5.75, 'A TERRA RECUSOU ELE', TXT, 72, 1450); return; }
   if (T < B.r2) { batida(T, B.r1, 12.0, W / 2, 610, 0.88, () => cartaoRegra('1', 'NUNCA TOQUE', '', 'NELE.')); if (T > 12.2) cabecalho(); legenda(T, 16.08, B.r2 - 0.25, 'A TERRA JÁ SABE O SEU NOME', TXT, 56, 1450); return; }
-  if (T < B.r3) { batida(T, B.r2, 21.0, W / 2, 610, 0.88, () => cartaoRegra('2', 'NÃO ACEITE SER', '', 'CARREGADO.')); if (T > 21.2) cabecalho();
-    balao(T, 19.3, 22.8, 'Me leva até a igreja...'); legenda(T, 23.22, 24.7, 'NÃO É ELE PEDINDO', VERM, 76, 1450); return; }
+  if (T < B.r3) { batida(T, B.r2, 19.9, W / 2, 610, 0.88, () => cartaoRegra('2', 'NÃO ACEITE SER', '', 'CARREGADO.')); if (T > 20.1) cabecalho();
+    balao(T, 20.15, 23.0, 'Me leva até a igreja...'); legenda(T, 23.22, 24.7, 'NÃO É ELE PEDINDO', VERM, 76, 1450); return; }
   if (T < B.conseq) { batida(T, B.r3, R3.cartaoSai, W / 2, 610, 0.88, () => cartaoRegra('3', 'NUNCA DEIXE', 'ELE TE ', 'TOCAR.')); legenda(T, 32.18, B.conseq - 0.25, 'VOCÊ VIRA O PRÓXIMO', VERM, 84, 1450); if (T > R3.cartaoSai + 0.2 && T < R3.vira) cabecalho(); return; }
   if (T < B.recap) { batida(T, 33.95, 37.1, W / 2, 620, 0.88, cartaoEscuro); legenda(T, 38.28, 39.9, 'PRESO ÀS RAÍZES', TXT, 72, 1450); return; }
   if (T < B.cta) { const sai = 1 - lin(T, 49.55, 49.85); if (sai <= 0) return; g.save(); g.globalAlpha = sai;
@@ -680,7 +730,7 @@ function textosTodos(T) {
   if (T < B.criatura) { add('g3', '3 REGRAS', 160, 445, 920, 775); if (T > 0.5) add('gcs', 'CORPO-SECO', 340, 805, 740, 885); }
   else if (T < B.r1) { if (T > 3.8 && T < 5.75) add('l2', 'A TERRA RECUSOU ELE', 150, 1360, 930, 1490); }
   else if (T < B.r2) { if (T < 12.1) add('c1', 'REGRA 1 NUNCA TOQUE NELE. PERIGO', 162, 403, 918, 817); if (T > 16.08) add('l1', 'A TERRA JÁ SABE O SEU NOME', 150, 1380, 930, 1490); }
-  else if (T < B.r3) { if (T < 21.1) add('c2', 'REGRA 2 NÃO ACEITE SER CARREGADO. PERIGO', 162, 403, 918, 817); if (T > 19.3 && T < 22.9) add('b2', 'Me leva até a igreja...', 150, 1380, 760, 1540); if (T > 23.22 && T < 24.8) add('l2b', 'NÃO É ELE PEDINDO', 150, 1370, 930, 1490); }
+  else if (T < B.r3) { if (T < 20.0) add('c2', 'REGRA 2 NÃO ACEITE SER CARREGADO. PERIGO', 162, 403, 918, 817); if (T > 20.15 && T < 23.1) add('b2', 'Me leva até a igreja...', 150, 1380, 760, 1540); if (T > 23.22 && T < 24.8) add('l2b', 'NÃO É ELE PEDINDO', 150, 1370, 930, 1490); }
   else if (T < B.conseq) { if (T < R3.cartaoSai + 0.1) add('c3', 'REGRA 3 NUNCA DEIXE ELE TE TOCAR. PERIGO', 162, 403, 918, 817); if (T > 32.18) add('l3', 'VOCÊ VIRA O PRÓXIMO', 150, 1360, 930, 1490); }
   else if (T < B.recap) { if (T < 37.2) add('ce', 'SE QUEBRAR UMA REGRA VOCÊ VIRA O GUARDIÃO', 162, 450, 918, 790); if (T > 38.28 && T < 40) add('l6', 'PRESO ÀS RAÍZES', 150, 1370, 930, 1490); }
   else if (T < B.cta) { if (T > 43.34) add('m1', '1 NÃO TOQUE', 170, 590, 910, 730); if (T > 45.26) add('m2', '2 NÃO CARREGUE', 170, 790, 910, 930); if (T > 47.24) add('m3', '3 NÃO DEIXE ELE TE TOCAR', 170, 990, 910, 1130); }
