@@ -200,18 +200,28 @@ const FX = -260, [LONGE2, lo] = mk(W + 520, H);
   const bru = tq.createLinearGradient(0, 1000, 0, HOR + 20); bru.addColorStop(0, 'rgba(70,84,112,0)'); bru.addColorStop(1, 'rgba(70,84,112,.42)'); tq.fillStyle = bru; tq.fillRect(0, 1000, W + 520, HOR - 980);
   lo.filter = 'blur(1.6px)'; lo.drawImage(tmp, 0, 0); lo.filter = 'none'; }
 // árvore-âncora: tronco grosso, galhos retorcidos, raízes expostas
-function arvoreAncora(q, x, y, cor) {
+function arvoreAncora(q, x, y, cor, raizes = true) {
   const r = rng(91); q.fillStyle = q.strokeStyle = cor; q.lineCap = 'round';
-  q.beginPath(); q.moveTo(x - 78, y + 6); q.quadraticCurveTo(x - 40, y - 40, x - 34, y - 160); q.quadraticCurveTo(x - 30, y - 330, x - 14, y - 440);
-  q.lineTo(x + 20, y - 440); q.quadraticCurveTo(x + 26, y - 300, x + 30, y - 170); q.quadraticCurveTo(x + 40, y - 40, x + 84, y + 6); q.fill();
+  // tronco que alarga na base e entra no chão
+  q.beginPath(); q.moveTo(x - 96, y + 10); q.bezierCurveTo(x - 44, y - 10, x - 36, y - 90, x - 34, y - 170); q.quadraticCurveTo(x - 30, y - 330, x - 14, y - 440);
+  q.lineTo(x + 20, y - 440); q.quadraticCurveTo(x + 26, y - 300, x + 30, y - 175); q.bezierCurveTo(x + 32, y - 90, x + 46, y - 10, x + 104, y + 12); q.closePath(); q.fill();
   const galho = (x0, y0, a, L, w, n) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.quadraticCurveTo((x0 + x1) / 2 + (r() - .5) * L * .5, (y0 + y1) / 2 + (r() - .5) * L * .3, x1, y1); q.stroke(); if (n > 0) for (let i = 0; i < 2 + (r() < .45); i++) galho(x1, y1, a + (r() - .5) * 1.5, L * (0.58 + r() * .22), w * 0.6, n - 1); };
   galho(x, y - 430, -1.95, 190, 26, 4); galho(x, y - 420, -1.05, 200, 24, 4); galho(x - 10, y - 330, -2.6, 170, 18, 3); galho(x + 14, y - 280, -0.45, 150, 16, 3);
-  for (const [dx, dy, cx2, cy2, w] of [[-330, 28, -150, -26, 24], [-230, 60, -110, 10, 20], [-180, -14, -90, -40, 16], [250, 36, 120, -24, 22], [330, -6, 180, -36, 15], [120, 70, 60, 20, 18], [-90, 85, -40, 30, 14]]) {
-    for (let k2 = 0; k2 < 5; k2++) { const a0 = k2 / 5, a1 = (k2 + 1) / 5, P = s2 => [x + 2 * (1 - s2) * s2 * cx2 + s2 * s2 * dx, y + 2 * (1 - s2) * s2 * cy2 + s2 * s2 * dy];
-      const p0 = P(a0), p1 = P(a1); q.lineWidth = w * (1 - a0 * 0.85); q.beginPath(); q.moveTo(p0[0], p0[1]); q.lineTo(p1[0], p1[1]); q.stroke(); } }
+  if (!raizes) return;
+  // raízes grossas: curvas cheias que afinam e afundam na terra perto da base
+  const raiz = (x0, y0, cx, cy, x1, y1, w) => { const N = 14, L = [], R = [];
+    for (let i = 0; i <= N; i++) { const s = i / N, px = (1 - s) ** 2 * x0 + 2 * (1 - s) * s * cx + s * s * x1, py = (1 - s) ** 2 * y0 + 2 * (1 - s) * s * cy + s * s * y1;
+      const tx = 2 * (1 - s) * (cx - x0) + 2 * s * (x1 - cx), ty = 2 * (1 - s) * (cy - y0) + 2 * s * (y1 - cy), tl = Math.hypot(tx, ty) || 1, ww = w * Math.pow(1 - s, 1.2) + 1;
+      L.push([px - ty / tl * ww, py + tx / tl * ww]); R.push([px + ty / tl * ww, py - tx / tl * ww]); }
+    q.beginPath(); for (const p of L) q.lineTo(p[0], p[1]); for (const p of R.reverse()) q.lineTo(p[0], p[1]); q.fill(); };
+  raiz(x - 60, y, x - 130, y - 6, x - 200, y + 22, 22);
+  raiz(x - 40, y + 4, x - 80, y + 18, x - 110, y + 46, 16);
+  raiz(x + 66, y + 2, x + 140, y - 4, x + 215, y + 20, 20);
+  raiz(x + 30, y + 6, x + 70, y + 26, x + 92, y + 52, 14);
+  raiz(x - 5, y + 8, x - 8, y + 26, x - 26, y + 44, 10);
 }
 // plano do MEIO (estático): chão, caminho de terra, textura, árvore-âncora com borda de lua
-const MX = -260, ARV = [800, 1452], [CHAO2, ch] = mk(W + 520, H);
+const MX = -260, ARV = [830, 1452], [CHAO2, ch] = mk(W + 520, H);
 { const ox = -MX;
   const d = ch.createLinearGradient(0, HOR, 0, H); d.addColorStop(0, '#1b2334'); d.addColorStop(0.4, '#131a28'); d.addColorStop(1, '#0b0f17');
   ch.fillStyle = d; ch.beginPath(); ch.moveTo(0, H); for (let x = 0; x <= W + 520; x += 16) ch.lineTo(x, HOR + 8 * Math.sin(x / 120) + 4 * Math.sin(x / 37)); ch.lineTo(W + 520, H); ch.fill();
@@ -228,13 +238,14 @@ const MX = -260, ARV = [800, 1452], [CHAO2, ch] = mk(W + 520, H);
     else if (tipo < 0.85) { const rr = (3 + r() * 6) * s; ch.fillStyle = '#0c1018'; ch.beginPath(); ch.ellipse(x, y, rr * 1.4, rr, 0, 0, 6.28); ch.fill(); ch.fillStyle = 'rgba(80,94,124,.5)'; ch.beginPath(); ch.ellipse(x + rr * .3, y - rr * .45, rr * .8, rr * .35, 0, 0, 6.28); ch.fill(); }
     else { ch.strokeStyle = '#0b0f17'; ch.lineWidth = (2 + r() * 3) * s; const L = (20 + r() * 50) * s; ch.beginPath(); ch.moveTo(x, y); ch.quadraticCurveTo(x + L * .5, y - 6 * s, x + L, y + (r() - .5) * 8 * s); ch.stroke(); }
   }
-  // sombra da árvore pela lua (lua em cima à direita -> sombra para baixo-esquerda)
-  ch.save(); ch.globalAlpha = .35; ch.fillStyle = '#05070a'; ch.translate(ox + ARV[0], ARV[1]); ch.transform(1, 0, -1.1, 0.28, 0, 0); ch.fillRect(-40, -440, 80, 440); ch.restore();
-  arvoreAncora(ch, ox + ARV[0] + 3, ARV[1] - 2, '#46526c');   // borda de lua do lado direito
+  // sombra macia da árvore (lua em cima à direita -> para a esquerda) + contato da base
+  ch.save(); ch.filter = 'blur(14px)'; ch.fillStyle = 'rgba(4,6,10,.5)'; ch.beginPath(); ch.ellipse(ox + ARV[0] - 150, ARV[1] + 22, 230, 30, -0.04, 0, 6.28); ch.fill();
+  ch.fillStyle = 'rgba(4,6,10,.7)'; ch.beginPath(); ch.ellipse(ox + ARV[0], ARV[1] + 16, 150, 26, 0, 0, 6.28); ch.fill(); ch.restore();
+  arvoreAncora(ch, ox + ARV[0] + 2, ARV[1] - 1, '#3a455e', false);   // fio de lua só no tronco e galhos
   arvoreAncora(ch, ox + ARV[0], ARV[1], '#07090e');
 }
 // marcos de cova variados (cruz, cruz quebrada, lápide, cruz dupla)
-const COVAS = [[1010, 1318, 55, .08, 'cruz'], [420, 1338, 70, -.15, 'lapide'], [660, 1324, 62, .05, 'cruz'], [170, 1398, 120, .12, 'quebrada'], [945, 1440, 105, -.1, 'lapide'], [300, 1492, 205, -.07, 'cruz'], [60, 1600, 170, .2, 'dupla']];
+const COVAS = [[1010, 1318, 55, .08, 'cruz'], [420, 1338, 70, -.15, 'lapide'], [660, 1324, 62, .05, 'cruz'], [170, 1398, 120, .12, 'quebrada'], [1000, 1372, 78, -.1, 'lapide'], [300, 1492, 205, -.07, 'cruz'], [60, 1600, 170, .2, 'dupla']];
 function marco(tipo, h, cor) {
   g.fillStyle = cor; const w = Math.max(8, h * .1);
   if (tipo === 'lapide') { g.beginPath(); g.moveTo(-h * .32, 4); g.lineTo(-h * .32, -h * .7); g.quadraticCurveTo(-h * .32, -h, 0, -h); g.quadraticCurveTo(h * .32, -h, h * .32, -h * .7); g.lineTo(h * .32, 4); g.fill(); return; }
@@ -245,7 +256,7 @@ function marco(tipo, h, cor) {
 // sombra projetada no chão a partir de uma fonte (lx, ly): vai para o lado oposto
 function sombraChao(x, y, h, lx, ly, forca, comp = 1) {
   const dx = x - lx, dy = y - ly, L = Math.hypot(dx, dy) || 1; const ux = dx / L, uy = dy / L * 0.35;
-  g.save(); g.globalAlpha = forca; g.fillStyle = '#04060a'; g.beginPath(); const w = Math.max(6, h * .09);
+  g.save(); g.globalAlpha = forca; g.filter = 'blur(4px)'; g.fillStyle = '#04060a'; g.beginPath(); const w = Math.max(6, h * .09);
   g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x + ux * h * comp + w * .5, y + uy * h * comp); g.lineTo(x + ux * h * comp - w * .5, y + uy * h * comp); g.fill(); g.restore();
 }
 // vela numa cova: luz que pousa (poça no chão, brilho no ar, borda quente, sombras)
@@ -290,10 +301,10 @@ function cenaBela(cam, T, atores) {
     velaPoca(T, f);
     for (const [x, y, h, a, tipo] of [...COVAS].sort((p, q2) => p[1] - q2[1])) {
       const dv = Math.hypot(x - VELA[0], y - VELA[1]), perto = dv < 260;
-      sombraChao(x, y, h, LUA[0] + 600, LUA[1] - 1400, 0.28, 0.5);
+      sombraChao(x, y, h, LUA[0] + 600, LUA[1] - 1400, 0.22, 0.4);
       if (perto) sombraChao(x, y, h, VELA[0], VELA[1] + 20, 0.55 * f * (1 - dv / 260), 1.6);
       g.save(); g.translate(x, y); g.rotate(a);
-      g.save(); g.translate(2.5, -1.5); marco(tipo, h, '#3f4a63'); g.restore();                    // borda de lua
+      g.save(); g.translate(1.5, -1); marco(tipo, h, '#2c364c'); g.restore();                    // borda de lua
       if (perto) { const ang = Math.atan2(VELA[1] - y, VELA[0] - x); g.save(); g.translate(Math.cos(ang) * 3.5, -2); g.globalAlpha = clamp(f * (1.2 - dv / 260)); marco(tipo, h, AMBAR); g.restore(); }
       marco(tipo, h, '#07090e'); g.restore();
     }
@@ -313,7 +324,7 @@ function gancho(T) {
   const v = ease(lin(t, 2.0, 2.6)), vira = 0.15 + 0.85 * v, giro = 1 - v;
   const bal = 3 * Math.sin(t * 1.6);
   cenaBela({ x: 540 + 14 * t / 3.7, y: 960, z: 1 + 0.012 * t }, T, f => {
-    const C = [566, 1478], k = 0.78;
+    const C = [548, 1480], k = 0.78;
     sombraChao(C[0], C[1], 420 * k, LUA[0] + 600, LUA[1] - 1400, 0.35, 0.5);
     sombraChao(C[0], C[1], 420 * k, VELA[0], VELA[1] + 20, 0.32 * f, 1.2);
     g.save(); g.globalAlpha = .55; g.fillStyle = '#04060a'; g.beginPath(); g.ellipse(C[0], C[1] + 2, 46, 9, 0, 0, 6.28); g.fill(); g.restore();   // contato no chão
