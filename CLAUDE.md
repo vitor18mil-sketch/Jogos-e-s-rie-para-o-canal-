@@ -13,6 +13,18 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   curta em quadros vivos (movimento procedural: respiração, lampião, neblina, câmera) seguindo
   `episodios/01-corpo-seco-quadros.md`. Base de efeitos: `teste/curta2d.py`.
 
+## Outro projeto: Jogo do Álbum de Figurinhas (`jogos/album-de-figurinhas/`)
+- Ideia do criador (PDF de 07/12/2026): colecionar figurinhas num bairro brasileiro de infância,
+  pixel art de cima, celular em pé E deitado. Regra de ouro: nada fora da realidade (sem magia).
+- Sem personagens/marcas reais: figurinhas e "Bonequinhos" (álbum 2) são originais (nada de Teen Titans/Panini).
+- **Versão 0 pronta (08/12/2026):** `index.html` único, sem bibliotecas. Banca do Seu Zé (cena em canvas),
+  pacotinho grátis por dia + 4 moedas cada, rasgar arrastando o dedo, revelar 4 figurinhas (comum/rara/especial,
+  garantia de especial a cada 12 pacotes), álbum de 24 em 4 páginas, colar com animação, vender repetidas,
+  dormir = mesada 10. Salva em localStorage. Publicado: https://claude.ai/artifact/RXNgzBbHipgrcjvN9k2SaV
+  (slug c69901ec-7f73-4e42-82ce-2728ee4f9cb2; republicar com publish_files + base_version).
+- **Próximo:** o criador testa no celular e manda a lista de ajustes. Depois a Versão 1 (Phaser): bairro para andar,
+  relógio 7h–22h, missões, troca com crianças com personalidade, rotina do bairro. Ideias extras: bafo, festa junina.
+
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:

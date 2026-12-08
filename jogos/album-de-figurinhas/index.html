@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Álbum de Figurinhas</title>
+<meta name="claude:search" content="Jogo de colecionar figurinhas em pixel art: compre pacotinhos na banca, rasgue com o dedo, revele figurinhas comuns, raras e brilhantes e cole no álbum até completar. Visual de fim de tarde num bairro de infância, funciona com o celular em pé ou deitado. Parecido com álbuns de figurinhas e jogos de coleção.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nostalgia quente de fim de tarde, brincalhão, tátil.
+   IDEA: um álbum de figurinhas de papel e a banca de jornal da esquina.
+   PICTURE: a banca do Seu Zé em pixel art ao pôr do sol; o pacotinho para rasgar com o dedo.
+   COLOUR and TYPE: céu laranja-lilás, papel creme do álbum, verde da banca; Pixelify Sans + Nunito.
+   LAYOUT: em pé empilha cena / ações / abas; deitado põe cena e ações lado a lado e o álbum em página dupla. */
+:root{color-scheme:light dark;--ceu1:#ffb86b;--ceu2:#e8707a;--ceu3:#5b3a7a;--papel:#fff3d6;--papel2:#f3dfb4;--tinta:#2b1d14;--verde:#2f8a4e;--verde2:#1f5e36;--ouro:#ffcf3f;--rosa:#ff6f91;--borda:#2b1d14;--fundo:light-dark(#3b2752,#1d1330)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.px{font-family:"Pixelify Sans",monospace}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);max-width:1100px;margin:0 auto}
+/* HUD */
+.hud{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;color:#fff}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 10px;font-family:"Pixelify Sans",monospace;font-size:18px;white-space:nowrap}
+.moeda{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffcf3f 45%,#c98a12);box-shadow:inset 0 0 0 2px #8a5a0c}
+.pulo{animation:pulo .35s}
+@keyframes pulo{40%{transform:scale(1.25)}}
+main{position:relative;overflow:hidden}
+.tela{position:absolute;inset:0;display:none;overflow:auto}
+.tela.on{display:grid}
+/* BANCA */
+#banca{grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:0 12px 10px}
+.cena{position:relative;border:3px solid var(--borda);border-radius:14px;overflow:hidden;background:var(--ceu1);min-height:200px}
+.cena canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.placa{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:var(--verde2);color:var(--ouro);border:3px solid var(--borda);border-radius:6px;padding:2px 10px;font-size:clamp(14px,3.6vw,22px);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.fala{position:absolute;left:4%;right:4%;bottom:5%;background:#fff;border:3px solid var(--borda);border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.fala b{color:var(--verde2)}
+.acoes{display:grid;gap:8px;align-content:start}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 14px;border:3px solid var(--borda);border-radius:12px;background:var(--ouro);font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--borda);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--borda)}
+.btn[disabled]{filter:grayscale(.8) brightness(.85);cursor:not-allowed}
+.btn.verde{background:#7ed36f}.btn.rosa{background:var(--rosa);color:#fff}.btn.claro{background:var(--papel)}
+.btn small{font-weight:600;opacity:.8}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* ABAS */
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 10px}
+.aba{min-height:50px;border-radius:12px;background:rgba(0,0,0,.3);color:#fff;font-family:"Pixelify Sans",monospace;font-size:19px;border:2px solid rgba(255,255,255,.15);position:relative}
+.aba.on{background:var(--papel);color:var(--tinta);border-color:var(--borda)}
+.badge{position:absolute;top:-6px;right:10px;background:var(--rosa);color:#fff;border:2px solid var(--borda);border-radius:99px;min-width:26px;height:26px;font-size:14px;display:grid;place-items:center;padding:0 6px}
+.badge:empty{display:none}
+/* ÁLBUM */
+#album{grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:0 12px 6px}
+.livro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;border-radius:14px}
+.livro::-webkit-scrollbar{display:none}
+.pag{flex:0 0 100%;scroll-snap-align:start;background:var(--papel);border:3px solid var(--borda);border-radius:14px;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(43,29,20,.05) 23px 24px)}
+.pag h2{margin:0;font-family:"Pixelify Sans",monospace;font-size:22px;line-height:1.05;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:#fff;border:2px solid var(--borda)}
+.pag h2 span{font-size:15px;opacity:.9}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;min-height:0;container-type:size;place-items:center}
+.slot{position:relative;border:2px dashed rgba(43,29,20,.35);border-radius:8px;display:grid;place-items:center;text-align:center;color:rgba(43,29,20,.45);font-size:12px;font-weight:800;padding:4px;min-height:0;aspect-ratio:3/4;width:min(calc((100cqw - 16px)/3),calc((100cqh - 8px)/2*.75))}
+.slot .n{font-family:"Pixelify Sans",monospace;font-size:clamp(20px,6vw,30px)}
+.rodape{font-size:13px;font-weight:800;color:rgba(43,29,20,.6);display:flex;justify-content:space-between}
+.navlivro{display:flex;gap:6px;align-items:center;justify-content:center;color:#fff}
+.navlivro button{width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.3);font-size:20px;color:#fff}
+.pontos{display:flex;gap:6px}.pontos i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3)}.pontos i.on{background:#fff}
+.bolo{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px;color:#fff;min-height:64px}
+.bolo .lista{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px}
+.bolo .lista .fig{width:44px;flex:none;cursor:pointer}
+.bolo .vazio{font-size:14px;opacity:.8;padding:0 6px}
+/* FIGURINHA */
+.fig{position:relative;aspect-ratio:3/4;width:100%;border:2px solid var(--borda);border-radius:7px;overflow:hidden;background:var(--cor,#9ad);display:grid;grid-template-rows:1fr auto;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fig img{width:78%;justify-self:center;align-self:center;image-rendering:pixelated}
+.fig .nome{background:#fff;font-size:clamp(9px,2.4vw,12px);font-weight:800;text-align:center;padding:2px 2px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:2px solid var(--borda)}
+.fig .num{position:absolute;top:2px;left:3px;font-family:"Pixelify Sans",monospace;font-size:11px;background:rgba(255,255,255,.85);border-radius:4px;padding:0 3px}
+.fig.rara{border-color:#8f9aa8;box-shadow:0 0 0 2px #dfe6ee inset,0 2px 0 rgba(0,0,0,.25)}
+.fig.rara::after,.fig.especial::after{content:"";position:absolute;inset:0;pointer-events:none}
+.fig.rara::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:brilho 3s infinite}
+.fig.especial{border-color:#b8860b;box-shadow:0 0 0 2px var(--ouro) inset,0 0 12px rgba(255,207,63,.8)}
+.fig.especial::after{background:linear-gradient(115deg,rgba(255,0,128,.25),rgba(255,230,0,.25),rgba(0,255,200,.25),rgba(120,80,255,.25),rgba(255,0,128,.25));background-size:300% 100%;mix-blend-mode:overlay;animation:holo 2.4s linear infinite}
+.slot .fig{position:absolute;inset:0;height:100%}
+@keyframes brilho{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
+@keyframes holo{to{background-position:300% 0}}
+.plec{animation:plec .35s ease-out}
+@keyframes plec{0%{transform:scale(1.25,.8)}50%{transform:scale(.92,1.08)}100%{transform:none}}
+/* PACOTINHO */
+#abrir{position:fixed;inset:0;background:rgba(20,10,30,.86);display:none;place-items:center;z-index:10;padding:16px;backdrop-filter:blur(3px)}
+#abrir.on{display:grid}
+.palco{display:grid;place-items:center;gap:16px;width:100%;max-width:520px}
+.pacote{position:relative;width:min(62vw,240px,40vh);aspect-ratio:3/4;touch-action:none}
+.pacote .corpo,.pacote .aba-topo{position:absolute;left:0;right:0;border:3px solid var(--borda);background:linear-gradient(160deg,#ffd84a,#ff9b3d 55%,#e8566c);overflow:hidden}
+.pacote .corpo{top:16%;bottom:0;border-radius:0 0 10px 10px;border-top:0;display:grid;place-items:center;text-align:center;color:#fff;padding:10px}
+.pacote .aba-topo{top:0;height:16%;border-radius:10px 10px 0 0;border-bottom:3px dashed rgba(43,29,20,.7);background:linear-gradient(160deg,#ffe27a,#ffb44f)}
+.pacote .serrilha{position:absolute;left:0;right:0;top:-6px;height:8px;background:radial-gradient(circle at 4px 0,transparent 4px,var(--borda) 4.5px,transparent 5px) 0 0/8px 8px repeat-x}
+.pacote .titulo{font-family:"Pixelify Sans",monospace;font-size:clamp(20px,6vw,30px);line-height:1;text-shadow:2px 2px 0 var(--borda),-1px -1px 0 var(--borda)}
+.pacote .sub{font-weight:800;font-size:13px;background:var(--borda);border-radius:99px;padding:3px 10px;margin-top:8px;display:inline-block}
+.pacote .estrela{width:46%;margin:6px auto;image-rendering:pixelated}
+.corte{position:absolute;top:16%;left:0;height:4px;width:0;background:#fff;box-shadow:0 0 8px #fff;margin-top:-2px;z-index:2;border-radius:2px}
+.dica{color:#fff;font-weight:800;text-align:center;display:flex;align-items:center;gap:8px}
+.dedo{display:inline-block;animation:dedo 1.2s ease-in-out infinite}
+@keyframes dedo{0%{transform:translateX(-14px)}60%{transform:translateX(14px)}100%{transform:translateX(-14px)}}
+.voa{transition:transform .55s cubic-bezier(.3,1.4,.6,1),opacity .55s}
+.treme{animation:treme .12s linear infinite}
+@keyframes treme{25%{transform:translate(-2px,1px) rotate(-1deg)}75%{transform:translate(2px,-1px) rotate(1deg)}}
+.monte{position:relative;width:min(56vw,220px,36vh);aspect-ratio:3/4;cursor:pointer}
+.carta{position:absolute;inset:0;perspective:800px}
+.carta .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.carta.virada .in{transform:rotateY(180deg)}
+.carta .verso,.carta .frente{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carta .frente{transform:rotateY(180deg)}
+.carta .verso{border:3px solid var(--borda);border-radius:10px;background:repeating-linear-gradient(45deg,#3a7bd5 0 10px,#2f66b3 10px 20px);display:grid;place-items:center;color:#fff;font-family:"Pixelify Sans",monospace;font-size:28px;text-shadow:2px 2px 0 var(--borda)}
+.carta .fig{height:100%;border-width:3px;border-radius:10px}
+.carta .fig .nome{font-size:16px;padding:6px}
+.carta .fig .num{font-size:16px}
+.carta.sai{transition:transform .4s ease-in,opacity .4s;transform:translate(120%,-10%) rotate(18deg);opacity:0}
+.selo{position:absolute;top:-14px;right:-12px;z-index:3;font-family:"Pixelify Sans",monospace;font-size:18px;padding:4px 10px;border:3px solid var(--borda);border-radius:8px;transform:rotate(8deg);animation:pulo .4s}
+.selo.nova{background:#7ed36f}.selo.rep{background:#ddd}
+.raro-txt{color:var(--ouro);font-family:"Pixelify Sans",monospace;font-size:22px;text-align:center;min-height:28px;text-shadow:2px 2px 0 #000}
+.contador{color:#fff;font-weight:800}
+.fim{display:grid;gap:10px;width:100%}
+.resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+/* MODAL / TOAST */
+.modal{position:fixed;inset:0;background:rgba(20,10,30,.8);display:none;place-items:center;z-index:20;padding:20px}
+.modal.on{display:grid}
+.caixa{background:var(--papel);border:3px solid var(--borda);border-radius:16px;padding:20px;max-width:380px;text-align:center;box-shadow:0 6px 0 var(--borda)}
+.caixa h3{font-family:"Pixelify Sans",monospace;font-size:30px;line-height:1.05;margin:0 0 8px}
+.caixa p{margin:0 0 14px}
+#toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.25s;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.voando{position:fixed;z-index:40;pointer-events:none;transform-origin:0 0}
+.bolo .lista .fig .nome,.bolo .lista .fig .num{display:none}
+.bolo .lista .fig{grid-template-rows:1fr}
+/* DEITADO */
+@media (orientation:landscape) and (min-width:560px){
+  #banca{grid-template-rows:1fr;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .pag{flex-basis:calc(50% - 5px)}
+  #app{grid-template-rows:auto 1fr auto}
+  .abas{max-width:520px;width:100%;justify-self:center;padding-top:4px}
+  .hud{padding:6px 12px}
+  .palco{max-width:900px;grid-template-columns:auto minmax(0,380px);justify-content:center;column-gap:28px;align-items:center}
+  .palco>.dica,.palco>.raro-txt,.palco>.contador,.palco>.fim{grid-column:2}
+  .pacote,.monte{grid-row:1/span 4;width:min(30vw,240px,50vh)}
+  .baixo{display:flex;gap:8px;align-items:center}.baixo .bolo{flex:1}.baixo .navlivro{flex:none}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .fala{font-size:13px;padding:5px 8px}.rodape{display:none}.pag{padding:6px;gap:6px}.pag h2{font-size:18px;padding:3px 8px}.bolo{min-height:56px;padding:5px}.btn{min-height:44px;font-size:15px}.abas{padding-bottom:4px}.aba{min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="chip" id="cMoedas"><i class="moeda"></i><span id="moedas">10</span></div>
+    <div class="chip">Dia <span id="dia">1</span></div>
+    <div class="chip" id="cTotal"><span id="total">0</span>/24</div>
+  </header>
+  <main>
+    <section class="tela on" id="banca">
+      <div class="cena">
+        <canvas id="cv" width="120" height="90"></canvas>
+        <div class="placa px">Banca do Seu Zé</div>
+        <div class="fala" id="fala">Seu Zé: <b>Bom dia!</b> O primeiro pacotinho do dia é por minha conta.</div>
+      </div>
+      <div class="acoes">
+        <button class="btn" id="bComprar"></button>
+        <button class="btn verde" id="bVender"></button>
+        <div class="duas">
+          <button class="btn claro" id="bAlbum">Abrir álbum</button>
+          <button class="btn rosa" id="bDormir">Dormir</button>
+        </div>
+      </div>
+    </section>
+    <section class="tela" id="album">
+      <div class="livro" id="livro"></div>
+      <div class="baixo">
+        <div class="navlivro"><button id="pAnt" aria-label="Página anterior">‹</button><div class="pontos" id="pontos"></div><button id="pProx" aria-label="Próxima página">›</button></div>
+        <div class="bolo"><div class="lista" id="bolo"></div><button class="btn" id="bColarTudo" style="min-height:44px;font-size:15px">Colar todas</button></div>
+      </div>
+    </section>
+  </main>
+  <nav class="abas">
+    <button class="aba on" data-t="banca">Banca</button>
+    <button class="aba" data-t="album">Álbum<span class="badge" id="badge"></span></button>
+  </nav>
+</div>
+
+<div id="abrir"><div class="palco" id="palco"></div></div>
+<div class="modal" id="modal"><div class="caixa" id="caixa"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ---------- PIXEL ART ---------- */
+const PAL={k:'#2b1d14',w:'#ffffff',y:'#ffd23f',o:'#f28b30',r:'#e23d3d',p:'#ff8fb1',b:'#3a7bd5',c:'#6ad1e3',g:'#3fae52',d:'#1f6e3a',n:'#8a5a3c',l:'#e0b07a',s:'#f2c29b',e:'#a9b1ba',m:'#8e5bd6',z:'#4a4f57'};
+const CATS=[
+ {nome:'Desenhos da TV',cor:'#7aa7ff',h2:'#3a5fc8'},
+ {nome:'Brinquedos',cor:'#ffb36b',h2:'#d9702a'},
+ {nome:'Copa',cor:'#8fd98a',h2:'#2f8a4e'},
+ {nome:'Doces',cor:'#ffa6c4',h2:'#d6457a'}];
+// raridade: 0 comum, 1 rara, 2 especial
+const FIGS=[
+ ['Robozão',0,0,[".....rr.....",".....kk.....","..kkkkkkkk..","..keeeeeek..","..keccecck..","..keeeeeek..","..kezzzzek..","..kkkkkkkk..",".kbbbbbbbbk.","kebbyybbbbek","kebbbbbbbbek",".kkk....kkk."]],
+ ['Gata Estrela',0,0,[".k........k.",".kk......kk.",".kokkkkkkok.",".kooooooook.",".kowgoowgok.",".koooppoook.",".kooowwoook.","..kooooook..","..kooyyook..",".kooyyyyook.",".koooyyoook.",".kkkk..kkkk."]],
+ ['Dino Dentinho',0,0,["......kkkkk.",".....kgggggk",".....kgkgggk",".....kgggggk",".....kggrrrk","..k..kgggkk.",".kgk.kggggk.",".kgkkggyygk.","..kgggggyygk","...kggggggk.","...kgk..kgk.","...kk....kk."]],
+ ['Capitão Bigode',0,0,["...kkkkkk...","..kbbbbbbk..",".kbbbbbbbbk.",".kkkkkkkkkkk","..kssssssk..","..kskssksk..","..kssssssk..","..knnnnnnk..","..kssrrssk..","...kssssk...","..krrrrrrk..",".krryrryrrk."]],
+ ['Abelha Zum',0,1,["...k....k...","....kkkk....","...kyyyyk...","..kykyykyk..","..kyyyyyyk..","cc.kyrryk.cc","cwc.kkkk.cwc",".cckyyyykcc.","..kkkkkkkk..","..kyyyyyyk..","...kkkkkk...",".....kk....."]],
+ ['Foguete Zás',0,2,[".....kk.....","....kwwk....","...kwwwwk...","...kwbbwk...","...kwbbwk...","...kwwwwk...","..kkwwwwkk..",".krkwwwwkrk.",".krkwwwwkrk.",".kk.kyyk.kk.","....yooy....",".....oo....."]],
+ ['Pião',1,0,[".....kk.....",".....kk.....","...kkkkkk...","..krrrrrrk..",".krrwwwwrrk.",".kyyyyyyyyk.",".krrwwwwrrk.","..krrrrrrk..","...krrrrk...","....krrk....",".....kk.....",".....e......"]],
+ ['Bolinha de Gude',1,0,["............","...kkkk.....","..kccwck....",".kcwcbcck...",".kcbbbcck...",".kccbccck...","..kcccck....","...kkkk.kkk.",".kkk...kgwgk","kywyk..kgggk","kyyyk...kkk.",".kkk........"]],
+ ['Ioiô',1,0,[".....k......",".....k......",".....k......",".....k......","...kkkkk....","..kbbbbbk...",".kbbwwbbbk..",".kkkkkkkkk..",".kbbbbbbbk..","..kbbbbbk...","...kkkkk....","............"]],
+ ['Peteca',1,0,[".r...y...g..",".rr..y..gg..","..rr.y.gg...","...rryygg...","....ryyg....","....kkkk....","...kwwwwk...","..kwwwwwwk..","..kllllllk..","..kwwwwwwk..","...kwwwwk...","....kkkk...."]],
+ ['Pipa',1,1,[".....kk.....","....kryk....","...krryyk...","..krrryyyk..",".krrrryyyyk.","kkkkkkkkkkkk",".kbbbbggggk.","..kbbbgggk..","...kbbggk...","....kbgk....",".....kk.r...","......kr...."]],
+ ['Carrinho de Rolimã',1,1,["............","............","..kkk.......","..ksk.......","..kkk.......","..kbbk......",".kbbbbk.....","kllllllllllk","knnnnnnnnnnk",".kzk....kzk.",".kek....kek.","..k......k.."]],
+ ['Bola',2,0,["....kkkk....","..kkwwwwkk..",".kwwwkkwwwk.",".kwwkkkkwwk.","kwwwwkkwwwwk","kkwwwwwwwwkk","kkkwwwwwwkkk","kwkwwkkwwkwk",".kwwkkkkwwk.",".kwwwkkwwwk.","..kkwwwwkk..","....kkkk...."]],
+ ['Chuteira',2,0,["............","............","............","...kkkk.....","..kzzzzk....","..kzwzwk....","..kzzzzkkk..","..kzzzzzzzk.",".kzzzyyzzzzk",".kkkkkkkkkkk","..e.e..e.e..","............"]],
+ ['Bandeirinha',2,0,[".kkkkkkkkkk.",".kggggggggk.",".kgggyygggk.",".kggybbyggk.",".kgybbbbygk.",".kggybbyggk.",".kgggyygggk.",".kggggggggk.",".kkkkkkkkkk.",".kn.........",".kn.........",".kn........."]],
+ ['Luva do Goleiro',2,0,["..k.k.k.....",".kbkbkbk....",".kbkbkbk.k..",".kbkbkbkkbk.",".kbbbbbbkbk.",".kbbwwbbbbk.",".kbbwwbbbk..",".kbbbbbbbk..","..kbbbbbk...","..kyyyyyk...","..kkkkkkk...","............"]],
+ ['Camisa 10',2,1,["..kkk..kkk..",".kyyykkyyyk.","kyyyyggyyyyk","kkyyyyyyyykk",".kygyggggyk.",".kygygyygyk.",".kygygyygyk.",".kygyggggyk.",".kyyyyyyyyk.",".kyyyyyyyyk.",".kkkkkkkkkk.","............"]],
+ ['Taça Dourada',2,2,["..kkkkkkkk..","kkyyyyyyyykk","kykywyyyykyk","kykyyyyyykyk",".kkyyyyyykk.","...kyyyyk...","....kyyk....",".....kk.....","....kyyk....","...kkkkkk...","..kggggggk..","..kkkkkkkk.."]],
+ ['Pirulito',3,0,["...kkkkk....","..krrwrrk...",".krwrrrwrk..",".krrwwwrrk..",".kwrrwrrwk..",".krrwwwrrk..","..krrrrrk...","...kkkkk....",".....kwk....",".....kwk....",".....kwk....",".....kkk...."]],
+ ['Chiclete de Bola',3,0,["....kkkk....","..kkppppkk..",".kppwwppppk.",".kpwppppppk.","kppppppppppk","kppppppppppk",".kppppppppk.","..kkppppkk..","....kkkk....","..kcwcwcwck.","..kcwcwcwck.","..kkkkkkkk.."]],
+ ['Paçoca',3,0,["............","............","..kkkkkkkk..",".kllllllllk.",".klnllllnlk.",".kllllnlllk.",".klllllllnk.",".knlllnlllk.",".kllllllllk.","..kkkkkkkk..","............","............"]],
+ ['Brigadeiro',3,0,["............","............","....kkkk....","...knwnnk...","..knynnrnk..","..knnnnynk..","..knrnnnnk..","...knnnnk...",".kkkkkkkkkk.",".kppppppppk.","..kppppppk..","...kkkkkk..."]],
+ ['Pé de Moleque',3,1,["............","............","..kkkkkkkk..",".koolooloook",".klooooloolk",".kooloooolok",".koooloolook",".klooooloook","..kkkkkkkkk.","............","............","............"]],
+ ['Algodão-Doce',3,1,["...kkkkk....","..kppppwk...",".kpppwppppk.","kpppppppwppk","kppwpppppppk",".kppppppppk.","..kppppppk..","...kkkkkk...",".....kwk....",".....kwk....",".....kwk....",".....kkk...."]],
+];
+function sprite(rows,esc=1){const c=document.createElement('canvas');c.width=c.height=12*esc;const x=c.getContext('2d');rows.forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(ch&&PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i*esc,j*esc,esc,esc)}}});return c.toDataURL()}
+const IMG=FIGS.map(f=>sprite(f[3],2));
+const ESTRELA=sprite([".....kk.....","....kyyk....","....kyyk....","kkkkkyykkkkk","kyyyyyyyyyyk",".kyyyyyyyyk.","..kyyyyyyk..","..kyyyyyyk..",".kyyykkyyyk.",".kyykk.kyyk.","kyk......kyk","kk........kk"],2);
+
+/* ---------- ESTADO ---------- */
+const CHAVE='album-figurinhas-v1',PRECO=4,MESADA=10,FIGS_POR_PACOTE=4;
+const RAR_NOME=['Comum','Rara','Especial'],VENDA=[1,2,5];
+let E={moedas:MESADA,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false};
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&Array.isArray(s.coladas))E=Object.assign(E,s)}catch(_){}
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(_){}}
+const $=id=>document.getElementById(id);
+const tem=i=>E.coladas.includes(i)||E.bolo.includes(i);
+const nRep=()=>Object.values(E.rep).reduce((a,b)=>a+b,0);
+const valorRep=()=>Object.entries(E.rep).reduce((a,[i,n])=>a+n*VENDA[FIGS[i][2]],0);
+
+/* ---------- SOM (sintetizado) ---------- */
+let AC=null;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){AC=null}return AC}
+function tom(f,d=.12,tipo='square',vol=.08,quando=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+quando;o.type=tipo;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function ruido(d=.25,vol=.25,freq=3000){const a=ac();if(!a)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+const SOM={
+ rasgo:()=>ruido(.35,.5,2400),
+ vira:()=>tom(520,.05,'triangle',.1),
+ nova:()=>{tom(660,.1);tom(990,.14,'square',.08,.08)},
+ rep:()=>tom(330,.12,'triangle',.1),
+ rara:()=>[523,659,784,1047].forEach((f,i)=>tom(f,.14,'square',.07,i*.07)),
+ especial:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tom(f,.18,'square',.07,i*.06)),
+ plec:()=>{tom(140,.08,'sine',.3);ruido(.05,.15,800)},
+ moeda:()=>{tom(988,.06);tom(1319,.12,'square',.07,.06)},
+ tique:()=>ruido(.02,.06,5000)};
+const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
+
+/* ---------- UI GERAL ---------- */
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)}
+function pula(el){el.classList.remove('pulo');void el.offsetWidth;el.classList.add('pulo')}
+function figHTML(i){const f=FIGS[i];return `<div class="fig ${['','rara','especial'][f[2]]}" style="--cor:${CATS[f[1]].cor}"><span class="num">${String(i+1).padStart(2,'0')}</span><img src="${IMG[i]}" alt=""><div class="nome">${f[0]}</div></div>`}
+function hud(){
+  $('moedas').textContent=E.moedas;$('dia').textContent=E.dia;$('total').textContent=E.coladas.length;
+  $('badge').textContent=E.bolo.length||'';
+  const gratis=!E.gratisUsado;
+  $('bComprar').innerHTML=gratis?'Pegar pacotinho grátis <small>(1 por dia)</small>':`Comprar pacotinho <small>· ${PRECO}</small> <i class="moeda"></i>`;
+  $('bComprar').disabled=!gratis&&E.moedas<PRECO;
+  const n=nRep();$('bVender').innerHTML=n?`Vender ${n} repetida${n>1?'s':''} <small>· +${valorRep()}</small> <i class="moeda"></i>`:'Sem repetidas para vender';
+  $('bVender').disabled=!n;
+}
+function fala(t){$('fala').innerHTML='Seu Zé: '+t}
+function falaPadrao(){
+  if(E.completo)fala('<b>Parabéns, campeão!</b> O álbum novo chega na próxima remessa.');
+  else if(!E.gratisUsado)fala('<b>Bom dia!</b> O primeiro pacotinho do dia é por minha conta.');
+  else if(E.moedas>=PRECO)fala(`Mais um? <b>${PRECO} moedas</b> o pacotinho. Saiu lote novo hoje!`);
+  else if(nRep())fala('Sem moedas? <b>Compro suas repetidas</b>, aí dá pra levar mais um.');
+  else fala('Acabou a mesada, né? <b>Amanhã tem mais.</b> Vai dormir cedo!');
+}
+let telaAtual='banca';
+function mostra(t){telaAtual=t;document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='album')desenhaAlbum()}
+document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{SOM.tique();mostra(b.dataset.t)});
+$('bAlbum').onclick=()=>{SOM.tique();mostra('album')};
+
+/* ---------- CENA DA BANCA (pixel art no canvas) ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let piscar=0;
+function R(c,x,y,w,h){cx.fillStyle=c;cx.fillRect(x,y,w,h)}
+function cena(t){
+  const W=cv.width,H=cv.height;
+  const ceu=['#5b3a7a','#7e4a86','#b45a7e','#e8707a','#f8925f','#ffb86b','#ffd38a'];
+  const fx=Math.ceil(H*.55/ceu.length);ceu.forEach((c,i)=>R(c,0,i*fx,W,fx));
+  R('#fff1b0',W*.78,H*.36,8,8);R('#ffe27a',W*.78-1,H*.36+1,10,6); // sol
+  // casas ao fundo
+  [[2,'#c46a4a','#8e3b2e'],[30,'#e6c07a','#a8552e'],[86,'#9ec7a0','#8e3b2e'],[104,'#e7a2a2','#a8552e']].forEach(([x,p,t])=>{R(t,x-2,H*.3,26,4);R(t,x,H*.3-3,22,3);R(p,x,H*.3+4,22,H*.28);R('#ffd36b',x+4,H*.3+9,4,4);R('#ffd36b',x+14,H*.3+9,4,4)});
+  // calçada e rua
+  R('#b9a48d',0,H*.66,W,H*.12);for(let i=0;i<W;i+=6)R('#a38f78',i+((i/6)%2?3:0),H*.66+4,1,1);
+  R('#6f6a75',0,H*.78,W,H*.22);for(let y=H*.8;y<H;y+=4)for(let x=((y/4)%2)*3;x<W;x+=6)R('#5e5a66',x,y,5,3);
+  // poste
+  R('#3a3440',10,H*.18,2,H*.5);R('#3a3440',8,H*.16,8,2);R('#ffe9a0',13,H*.18,3,2);
+  // banca
+  const bx=34,by=H*.22,bw=54,bh=H*.46;
+  R('rgba(0,0,0,.25)',bx+2,by+bh,bw,3);
+  R('#1f5e36',bx,by+6,bw,bh-6);R('#2f8a4e',bx+2,by+8,bw-4,bh-10);
+  for(let i=0;i<bw+6;i+=6){R(i/6%2?'#fff':'#e23d3d',bx-3+i,by,6,7)}R('#2b1d14',bx-3,by+7,bw+6,1);
+  // revistas penduradas
+  const rev=['#ff6f91','#3a7bd5','#ffd23f','#7ed36f','#f28b30','#8e5bd6'];
+  for(let i=0;i<6;i++){R(rev[i],bx+4+i*8,by+10,6,8);R('#fff',bx+5+i*8,by+12,4,1)}
+  // balcão e Seu Zé
+  const zx=bx+bw/2-5,zy=by+20;
+  R('#8a5a3c',zx-1,zy-2,12,3);R('#f2c29b',zx,zy,10,9);R('#2b1d14',zx+2,zy+3,2,piscar?1:2);R('#2b1d14',zx+6,zy+3,2,piscar?1:2);R('#5a3a24',zx+2,zy+6,6,2);R('#3a7bd5',zx-1,zy+9,12,6);
+  R('#c98b5a',bx+2,by+bh-14,bw-4,4);R('#8a5a3c',bx+2,by+bh-10,bw-4,8);
+  // pacotinhos no balcão
+  for(let i=0;i<5;i++){R('#ffb44f',bx+8+i*8,by+bh-18,5,5);R('#e8566c',bx+8+i*8,by+bh-15,5,2)}
+  // passarinho
+  const px=(t/60)%(W+20)-10;R('#2b1d14',px,H*.12+Math.sin(t/8)*2,3,1);R('#2b1d14',px+1,H*.12+Math.sin(t/8)*2-1,1,1);
+  // folhas da árvore à direita
+  R('#5a3a24',W-12,H*.4,4,H*.3);R('#2f8a4e',W-20,H*.22,20,16);R('#3fae52',W-17,H*.2,14,8);
+}
+let tq=0;function loop(){tq++;if(tq%180===0)piscar=8;if(piscar)piscar--;if(telaAtual==='banca')cena(tq);requestAnimationFrame(loop)}
+
+/* ---------- SORTEIO ---------- */
+function sorteiaRaridade(forcaEsp){const r=Math.random();if(forcaEsp||r<.05)return 2;return r<.25?1:0}
+function sorteiaPacote(){
+  const out=[];let teveEsp=false;
+  for(let k=0;k<FIGS_POR_PACOTE;k++){
+    const rar=sorteiaRaridade(k===FIGS_POR_PACOTE-1&&!teveEsp&&E.semEspecial>=11);
+    if(rar===2)teveEsp=true;
+    const pool=FIGS.map((f,i)=>i).filter(i=>FIGS[i][2]===rar);
+    out.push(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  E.semEspecial=teveEsp?0:E.semEspecial+1;
+  // aplica já (se fechar no meio, nada se perde)
+  return out.map(i=>{const nova=!tem(i);if(nova)E.bolo.push(i);else E.rep[i]=(E.rep[i]||0)+1;return{i,nova}}).sort((a,b)=>FIGS[a.i][2]-FIGS[b.i][2]);
+}
+
+/* ---------- ABRIR PACOTINHO ---------- */
+$('bComprar').onclick=()=>{
+  ac();
+  if(E.gratisUsado){if(E.moedas<PRECO)return;E.moedas-=PRECO;pula($('cMoedas'))}else E.gratisUsado=true;
+  const cartas=sorteiaPacote();salvar();hud();falaPadrao();abrePacote(cartas);
+};
+function abrePacote(cartas){
+  const palco=$('palco');$('abrir').classList.add('on');
+  palco.innerHTML=`<div class="pacote" id="pac"><div class="corpo"><div><div class="titulo">MEMÓRIAS DA INFÂNCIA</div><img class="estrela" src="${ESTRELA}" alt=""><span class="sub">${FIGS_POR_PACOTE} figurinhas</span></div></div><div class="aba-topo" id="abaTopo"><div class="serrilha"></div></div><div class="corte" id="corte"></div></div>
+  <div class="dica">Arraste o dedo na faixa de cima para rasgar <span class="dedo px">→</span></div>`;
+  const pac=$('pac'),corte=$('corte');let x0=null,max=0,feito=false;
+  const larg=()=>pac.getBoundingClientRect().width;
+  pac.addEventListener('pointerdown',e=>{const r=pac.getBoundingClientRect();if(e.clientY-r.top>r.height*.4)return;x0=e.clientX;pac.setPointerCapture(e.pointerId)});
+  pac.addEventListener('pointermove',e=>{if(x0===null||feito)return;const d=Math.abs(e.clientX-x0)/larg();if(d>max+.08){SOM.tique();vibra(5);max=d}else max=Math.max(max,d);corte.style.width=Math.min(100,max*100)+'%';if(e.clientX<x0){corte.style.left='auto';corte.style.right='0'}if(max>.75)rasga()});
+  pac.addEventListener('pointerup',()=>{x0=null;if(!feito&&max<.75){corte.style.transition='width .2s';corte.style.width='0';max=0;setTimeout(()=>corte.style.transition='',200)}});
+  pac.tabIndex=0;pac.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')rasga()};pac.focus();
+  function rasga(){
+    if(feito)return;feito=true;SOM.rasgo();vibra(30);
+    const aba=$('abaTopo');aba.classList.add('voa');corte.style.width='100%';
+    requestAnimationFrame(()=>{aba.style.transform='translate(60%,-160%) rotate(35deg)';aba.style.opacity='0'});
+    setTimeout(()=>{pac.classList.add('voa');pac.style.transform='translateY(120%)';pac.style.opacity='0'},350);
+    setTimeout(()=>revela(cartas),750);
+  }
+}
+function revela(cartas){
+  const palco=$('palco');let idx=0,ocupado=false;
+  palco.innerHTML=`<div class="monte" id="monte">${cartas.map((c,k)=>`<div class="carta" style="z-index:${cartas.length-k};transform:translate(${k*3}px,${k*3}px) rotate(${(k%2?1:-1)*k*1.5}deg)"><div class="in"><div class="verso">?</div><div class="frente">${figHTML(c.i)}</div></div></div>`).join('')}</div>
+  <div class="raro-txt" id="raroTxt"></div><div class="contador" id="cont">Toque para virar · 1 de ${cartas.length}</div><div class="fim" id="fim"></div>`;
+  const els=[...palco.querySelectorAll('.carta')];
+  function proxima(){
+    if(ocupado||idx>cartas.length)return;
+    if(idx===cartas.length){fim();return}
+    ocupado=true;const el=els[idx],c=cartas[idx],rar=FIGS[c.i][2];
+    // a anterior sai voando
+    if(idx>0){const ant=els[idx-1];ant.style.transform='';ant.classList.add('sai')}
+    const vira=()=>{el.style.transform='';el.classList.add('virada');SOM.vira();
+      setTimeout(()=>{
+        (rar===2?SOM.especial:rar===1?SOM.rara:c.nova?SOM.nova:SOM.rep)();if(rar)vibra(rar===2?[40,40,80]:40);
+        $('raroTxt').textContent=rar===2?'★ ESPECIAL BRILHANTE! ★':rar===1?'✦ Figurinha rara! ✦':'';
+        el.insertAdjacentHTML('beforeend',`<div class="selo ${c.nova?'nova':'rep'}">${c.nova?'NOVA!':'Repetida'}</div>`);
+        idx++;ocupado=false;$('cont').textContent=idx<cartas.length?`Toque para a próxima · ${idx+1} de ${cartas.length}`:'Toque para ver o resumo';
+      },420)};
+    if(rar){el.classList.add('treme');$('raroTxt').textContent=rar===2?'O que é isso?!':'Hmm...';tom(200,.5,'sawtooth',.04);setTimeout(()=>{el.classList.remove('treme');vira()},rar===2?1100:650)}else vira();
+  }
+  function fim(){
+    idx++;els[cartas.length-1].classList.add('sai');$('raroTxt').textContent='';
+    const novas=cartas.filter(c=>c.nova).length;
+    setTimeout(()=>{$('monte').style.display='none';$('cont').textContent=novas?`${novas} nova${novas>1?'s':''} para colar!`:'Só repetidas dessa vez...';
+      $('fim').innerHTML=`<div class="resumo">${cartas.map(c=>figHTML(c.i)).join('')}</div><button class="btn verde" id="fCol">${novas?'Colar no álbum':'Ver álbum'}</button><button class="btn claro" id="fVolta">Voltar pra banca</button>`;
+      $('fCol').onclick=()=>{fecha();mostra('album')};$('fVolta').onclick=()=>{fecha();mostra('banca')};
+    },350);
+  }
+  $('monte').onclick=proxima;palco.onclick=e=>{if(e.target===palco||e.target.id==='cont'||e.target.id==='raroTxt')proxima()};
+}
+function fecha(){$('abrir').classList.remove('on');$('palco').innerHTML='';hud();falaPadrao()}
+
+/* ---------- ÁLBUM ---------- */
+let paginaAtual=0;
+function desenhaAlbum(){
+  $('livro').innerHTML=CATS.map((c,p)=>{const ids=FIGS.map((f,i)=>i).filter(i=>FIGS[i][1]===p);const n=ids.filter(i=>E.coladas.includes(i)).length;
+    return `<article class="pag" data-p="${p}"><h2 style="background:${c.h2}">${c.nome}<span>${n}/6</span></h2><div class="grade">${ids.map(i=>`<div class="slot" id="s${i}">${E.coladas.includes(i)?figHTML(i):`<div><div class="n">${String(i+1).padStart(2,'0')}</div>${FIGS[i][2]?RAR_NOME[FIGS[i][2]]:''}</div>`}</div>`).join('')}</div><div class="rodape"><span>Álbum 1 · Memórias da Infância</span><span>pág. ${p+1}</span></div></article>`}).join('');
+  $('pontos').innerHTML=CATS.map((c,p)=>`<i class="${p===paginaAtual?'on':''}"></i>`).join('');
+  desenhaBolo();
+  requestAnimationFrame(()=>irPag(paginaAtual,false));
+}
+function desenhaBolo(){
+  $('bolo').innerHTML=E.bolo.length?E.bolo.map(i=>`<div data-i="${i}" title="Colar">${figHTML(i)}</div>`).join(''):`<span class="vazio">${E.completo?'Álbum completo!':'Nenhuma figurinha para colar. Vá à banca!'}</span>`;
+  $('bolo').querySelectorAll('[data-i]').forEach(d=>{d.firstElementChild.style.width='44px';d.onclick=()=>cola(+d.dataset.i,d)});
+  $('bColarTudo').style.display=E.bolo.length>1?'':'none';hud();
+}
+function irPag(p,suave=true){paginaAtual=Math.max(0,Math.min(CATS.length-1,p));const pg=$('livro').children[paginaAtual];if(pg)$('livro').scrollTo({left:pg.offsetLeft-$('livro').offsetLeft,behavior:suave?'smooth':'auto'});document.querySelectorAll('#pontos i').forEach((d,k)=>d.classList.toggle('on',k===paginaAtual))}
+$('pAnt').onclick=()=>irPag(paginaAtual-1);$('pProx').onclick=()=>irPag(paginaAtual+1);
+$('livro').addEventListener('scroll',()=>{const l=$('livro'),w=l.children[0]?.offsetWidth+10||1;const p=Math.round(l.scrollLeft/w);if(p!==paginaAtual){paginaAtual=p;document.querySelectorAll('#pontos i').forEach((d,k)=>d.classList.toggle('on',k===p))}},{passive:true});
+let colando=false;
+function cola(i,origem){
+  if(colando)return Promise.resolve();colando=true;ac();
+  return new Promise(res=>{
+    const p=FIGS[i][1],visivel=()=>{const r=$('s'+i).getBoundingClientRect(),L=$('livro').getBoundingClientRect();return r.left>=L.left-2&&r.right<=L.right+2};
+    if(!visivel())irPag(p);
+    setTimeout(()=>{
+      const de=origem.getBoundingClientRect(),slot=$('s'+i),para=slot.getBoundingClientRect();
+      const v=document.createElement('div');v.className='voando';v.innerHTML=figHTML(i);Object.assign(v.style,{left:de.left+'px',top:de.top+'px',width:de.width+'px'});document.body.appendChild(v);
+      origem.style.visibility='hidden';
+      const sx=para.width/de.width;
+      v.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${(para.left-de.left)/2}px,${(para.top-de.top)/2-60}px) scale(${sx*1.25}) rotate(-8deg)`,offset:.6},{transform:`translate(${para.left-de.left}px,${para.top-de.top}px) scale(${sx}) rotate(0)`}],{duration:520,easing:'ease-in-out'}).onfinish=()=>{
+        v.remove();E.bolo=E.bolo.filter(x=>x!==i);E.coladas.push(i);salvar();
+        slot.innerHTML=figHTML(i);slot.classList.add('plec');SOM.plec();vibra(15);
+        const h=slot.closest('.pag').querySelector('h2 span');h.textContent=FIGS.filter((f,k)=>f[1]===p&&E.coladas.includes(k)).length+'/6';
+        desenhaBolo();colando=false;checaCompleto();res();
+      };
+    },visivel()?0:380);
+  });
+}
+$('bColarTudo').onclick=async()=>{const fila=[...E.bolo];for(const i of fila){const o=$('bolo').querySelector(`[data-i="${i}"]`);if(o)await cola(i,o)}};
+function checaCompleto(){
+  if(E.completo||E.coladas.length<FIGS.length)return;
+  E.completo=true;E.moedas+=50;salvar();hud();SOM.especial();setTimeout(SOM.especial,500);vibra([60,60,60,60,200]);
+  modal(`<h3>Álbum completo!</h3><p>Você colou as 24 figurinhas de <b>Memórias da Infância</b>. O Seu Zé te deu <b>50 moedas</b> de prêmio.</p><p>O álbum 2, <b>Bonequinhos</b>, chega na próxima versão do jogo.</p><button class="btn verde" id="mOk">Que demais!</button>`);
+}
+function modal(h){$('caixa').innerHTML=h;$('modal').classList.add('on');const ok=$('mOk');if(ok)ok.onclick=()=>$('modal').classList.remove('on')}
+
+/* ---------- VENDER / DORMIR ---------- */
+$('bVender').onclick=()=>{const v=valorRep(),n=nRep();if(!n)return;E.moedas+=v;E.rep={};salvar();SOM.moeda();pula($('cMoedas'));hud();fala(`Fechado! ${n} repetida${n>1?'s':''} por <b>${v} moedas</b>.`);setTimeout(falaPadrao,2600)};
+$('bDormir').onclick=()=>{
+  ac();modal(`<h3>Boa noite!</h3><p>A mãe chamou pra dentro. Amanhã tem <b>mesada nova (${MESADA} moedas)</b> e mais um pacotinho grátis na banca.</p><div class="duas"><button class="btn claro" id="mNao">Ainda não</button><button class="btn rosa" id="mSim">Dormir</button></div>`);
+  $('mNao').onclick=()=>$('modal').classList.remove('on');
+  $('mSim').onclick=()=>{$('modal').classList.remove('on');E.dia++;E.moedas+=MESADA;E.gratisUsado=false;salvar();SOM.moeda();pula($('cMoedas'));hud();falaPadrao();toast(`Dia ${E.dia}: +${MESADA} moedas de mesada!`)};
+};
+
+hud();falaPadrao();loop();
+}
+</script>
+</body>
+</html>
