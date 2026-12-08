@@ -4,20 +4,29 @@ Projeto separado do Ecos do Além, no mesmo repositório. Responder em portuguê
 O criador trabalha pelo celular e quer que tudo seja explicado antes de executar.
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
-- 08/12/2026: molde v2 em Python pronto (`molde/render.py` + `molde/sala.py`), roteiro do #01 em
-  `episodios/01-gravidade.json`. Conferido só por quadros parados; o MP4 completo ainda não foi renderizado.
-- O criador pediu mudanças (aguardando respostas dele):
-  1. Mostrar a página com as 6 tirinhas e, ao contar cada parte, dar zoom até o quadro virar a tela
-     inteira (1080×1920); voltar rápido à página entre um quadro e outro.
-  2. Visual mais bonito e fluido, tipo "3D low-poly/HD-2D" (referência: reel "9 Claude Animation styles",
-     cidade voxel com luzes, neve e bloom): sala em 3D no Three.js (Chromium headless), luz de pôr do sol
-     com sombras, texturas pixeladas, poeira no feixe de luz, bloom. Personagens: VOXEL (decidido pelo criador
-     em 08/12). O criador quer mudar o roteiro do #01 (aguardando a ideia dele).
-  Plano: 1) imagem parada da sala 3D para aprovação; 2) animar e montar o vai-e-volta página/tela cheia;
-  3) renderizar o #01. O roteiro JSON continua valendo.
+- DECIDIDO pelo criador em 08/12/2026 (substitui o briefing onde conflitar):
+  - **Sem gancho de abertura e sem pergunta/chamada no final** ("vão ser só vídeos legais de assistir").
+    O vídeo começa direto na história e termina nela.
+  - **Página com as 6 tirinhas; ao contar cada parte, o quadro dá zoom até virar a tela inteira**
+    (1080×1920), volta rápido à página e mergulha no próximo.
+  - **Visual 3D voxel** (referência: reel "9 Claude Animation styles", cidade voxel com luz e bloom):
+    palco em Three.js (`palco3d/`), personagens em blocos, luz real, sombras, texturas pixeladas,
+    renderizado em baixa resolução e ampliado sem suavizar.
+  - Episódio #01 novo: **"E se o sol entrasse pela sua janela?"** (o da gravidade foi trocado).
+    Quadros: 1 pôr do sol perfeito (o sol vai crescendo); 2 o sol entra, CRÉC! + TUM!, óculos escuros caem
+    na cara dele; 3 o gato arrepia, vira bola laranja (MIAU?!) — "agora são dois sóis"; 4 café ferve
+    (BLUB...), marshmallow no garfo, CABUM!, cara preta de fuligem; 5 lá fora vira noite, a lua brava bate
+    no vidro (TUM! TUM!); 6 o gato-bola dá um tapa no sol (POW!), ele sai voando (VUUUSH!), tudo volta,
+    rapaz com fuligem e gato ainda bola.
+- Feito: palco 3D (`palco3d/palco.js` + `capturar.mjs`) com sala, rapaz e gato voxel, sol, lua, cacos,
+  óculos, fuligem, garfo/marshmallow, gato-pompom, noite lá fora. Primeira prova visual enviada ao criador.
+- Próximo: aprovação do visual → roteiro JSON do sol (estados por tempo) → montador novo (página ↔ tela
+  cheia, onomatopeias, áudio) → render do #01.
+- O molde antigo em Python (`molde/`, sprites 2D) e `episodios/01-gravidade.json` ficam como referência.
 
 ## Como rodar
-- Dependências: `pip install opencv-python-headless piper-tts`; ffmpeg.
+- Dependências: `pip install opencv-python-headless piper-tts`; ffmpeg; `npm install` (three) na raiz.
+- Palco 3D: `node e-se/palco3d/capturar.mjs pedidos.json pasta_saida` (Chromium headless com SwiftShader, ~0,5 s/imagem).
 - Voz (não vai pro git, 63 MB): baixar em `e-se/vozes/`
   `https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx` (+ `.onnx.json`).
 - Sons extras (tique, estrelas, pop, trilha): `python3 e-se/ferramentas/montar_sons.py`.
