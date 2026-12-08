@@ -1,0 +1,262 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// COMO SOBREVIVER AO CORPO-SECO — piloto, estilo Dossiê Sombrio.
+// Tempo T = tempo do vídeo. A narração (CapCut) entra em V = 0.3 s; os beats seguem as pausas reais dela
+// (ver narracao_palavras.txt). ?ini=<s>&dur=<s> renderiza só um trecho.
+import { W, H, esqueleto, silhueta, rng, noise, lin, ease, clamp, mix } from './comum.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const NOITE = '#0B0E14', NOITE2 = '#11141C', PAPEL = '#E8E0C8', VERM = '#C8102E', AMBAR = '#F5A623', TXT = '#F2EFE6', SIL = '#05070a';
+const V = 0.3, TOTAL = 57;
+const B = { gancho: 0, criatura: 3.76, r1: 8.86, r2: 17.94, r3: 26.8, conseq: 33.8, recap: 43.3, cta: 49.9 };
+const q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL - INI);
+
+// ---------- cenário (feito uma vez) ----------
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+function arvore(q, x, y, h, seed) { const r = rng(seed); const galho = (x0, y0, a, L, w, n) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.quadraticCurveTo((x0 + x1) / 2 + (r() - .5) * L * .4, (y0 + y1) / 2, x1, y1); q.stroke(); if (n > 0) for (let i = 0; i < 2 + (r() < .4); i++) galho(x1, y1, a + (r() - .5) * 1.6, L * (0.55 + r() * .25), w * 0.62, n - 1); }; q.lineCap = 'round'; galho(x, y, -Math.PI / 2 + (r() - .5) * .3, h * .45, h * .07, 4); }
+const OX = -400;                                     // os canvases de cenário começam em x = -400 no mundo
+const [LONGE, l1] = mk(1900, 1500); l1.strokeStyle = l1.fillStyle = '#2a3348';
+l1.beginPath(); l1.moveTo(0, 1500); for (let x = 0; x <= 1900; x += 20) l1.lineTo(x, 1000 - 70 * Math.sin(x / 210) - 30 * Math.sin(x / 67)); l1.lineTo(1900, 1500); l1.fill();
+for (let i = 0; i < 8; i++) arvore(l1, 150 + i * 230 + (i % 2) * 60, 1030, 260 + (i % 3) * 90, 20 + i);
+const [PERTO, p1] = mk(1900, 2400); p1.fillStyle = p1.strokeStyle = '#1a2030';
+p1.beginPath(); p1.moveTo(0, 2400); for (let x = 0; x <= 1900; x += 20) p1.lineTo(x, 1300 - 12 * Math.sin(x / 90)); p1.lineTo(1900, 2400); p1.fill();
+for (const [x, h, a] of [[200, 110, -.12], [560, 95, .08], [1500, 140, -.05], [1720, 100, .12]]) { p1.save(); p1.translate(x, 1305); p1.rotate(a); p1.fillRect(-8, -h, 16, h); p1.fillRect(-34, -h * .78, 68, 12); p1.restore(); }
+arvore(p1, 1640, 1310, 560, 77);
+const [GRAO, gr] = mk(540, 960); { const im = gr.createImageData(540, 960), r = rng(11); for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 22; } gr.putImageData(im, 0, 0); }
+
+// ---------- peças ----------
+function meioTom(cx, cy, R, forca, t, cor = AMBAR) {
+  if (forca <= 0.01) return; g.fillStyle = cor; const p = 13, resp = 1 + 0.06 * Math.sin(t * 2.2);
+  for (let y = cy - R; y < cy + R; y += p) for (let x = cx - R + ((Math.round(y / p)) % 2) * p / 2; x < cx + R; x += p) {
+    const d = Math.hypot(x - cx, y - cy) / (R * resp); if (d > 1) continue; const rr = (1 - d) ** 1.6 * p * 0.62 * forca; if (rr < 0.6) continue;
+    g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill(); }
+}
+function bordaMeioTom(t) {   // halftone sutil nas bordas da tela
+  g.fillStyle = '#1c2334'; const p = 22;
+  for (let y = 0; y < H; y += p) for (let x = ((y / p) % 2) * p / 2; x < W; x += p) {
+    const dx = Math.abs(x - W / 2) / (W / 2), dy = Math.abs(y - H / 2) / (H / 2), d = Math.max(dx, dy * 0.9);
+    if (d < 0.72) continue; const rr = (d - 0.72) / 0.28 * p * 0.42 * (0.9 + 0.1 * Math.sin(t * 2 + x * 0.01)); if (rr < 0.5) continue;
+    g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill(); }
+}
+function lamparina(x, y, luz, rot = 0, s = 1) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.strokeStyle = SIL; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -18); g.lineTo(0, 0); g.stroke();
+  g.fillStyle = SIL; g.fillRect(-16, 0, 32, 7); g.fillRect(-16, 46, 32, 7);
+  g.fillStyle = AMBAR; g.globalAlpha = 0.35 + 0.65 * clamp(luz); g.fillRect(-12, 7, 24, 39); g.globalAlpha = 1;
+  g.strokeStyle = SIL; g.lineWidth = 3; g.strokeRect(-12, 7, 24, 39);
+  g.restore();
+  const a = rot; return [x + Math.sin(-a) * 27 * s, y + Math.cos(a) * 27 * s];   // centro da chama
+}
+// O Coveiro: lamparina na mão esquerda, pá na direita. pose 'costas' (de costas p/ câmera) ou 'ergue' (perfil, lamparina no alto)
+function coveiro(o) {
+  const { x, y, s = 1, pose = 'costas', fase = 0, luz = 1, t = 0, treme = 0 } = o;
+  g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = SIL; g.strokeStyle = SIL; g.lineCap = 'round';
+  let lamp;
+  if (pose === 'costas') {
+    g.beginPath(); g.ellipse(0, -255, 24, 28, 0, 0, 6.28); g.fill();
+    g.beginPath(); g.ellipse(0, -282, 52, 9, 0, 0, 6.28); g.fill(); g.fillRect(-24, -312, 48, 32);
+    g.beginPath(); g.moveTo(-36, -228); g.lineTo(36, -228); g.lineTo(46, -60); g.lineTo(-42, -60); g.fill();
+    if (fase) { g.fillRect(-36, -64, 22, 64); g.fillRect(14, -64, 22, 60); } else { g.fillRect(-26, -64, 22, 60); g.fillRect(4, -64, 22, 64); }
+    // pá na mão direita (lado direito da tela, de costas)
+    g.lineWidth = 7; g.beginPath(); g.moveTo(48, -300); g.lineTo(66, -30); g.stroke();
+    g.beginPath(); g.moveTo(54, -40); g.lineTo(82, -42); g.lineTo(84, 6); g.lineTo(68, 16); g.lineTo(52, 4); g.fill();
+    g.lineWidth = 15; g.beginPath(); g.moveTo(34, -215); g.lineTo(52, -150); g.lineTo(58, -140); g.stroke();
+    // braço esquerdo com a lamparina pendurada
+    g.lineWidth = 15; g.beginPath(); g.moveTo(-30, -215); g.lineTo(-56, -160); g.lineTo(-64, -140); g.stroke();
+    g.restore();
+    const bal = 0.06 * Math.sin(t * 3) + treme * 0.05 * Math.sin(t * 31);
+    lamp = lamparina(x - 66 * s, y - 136 * s, luz, bal, s);
+  } else {   // 'ergue': de perfil virado para a direita, braço da lamparina esticado para a frente e para cima
+    g.beginPath(); g.ellipse(4, -255, 23, 28, 0, 0, 6.28); g.fill();
+    g.beginPath(); g.ellipse(4, -282, 50, 9, 0, 0, 6.28); g.fill(); g.fillRect(-20, -312, 46, 32);
+    g.beginPath(); g.moveTo(-24, -228); g.lineTo(26, -228); g.lineTo(40, -60); g.lineTo(-36, -60); g.fill();
+    g.fillRect(-30, -64, 22, 64); g.fillRect(6, -64, 22, 62);
+    g.lineWidth = 7; g.beginPath(); g.moveTo(-44, -280); g.lineTo(-30, -20); g.stroke();      // pá atrás
+    g.lineWidth = 15; g.beginPath(); g.moveTo(14, -215); g.lineTo(70, -262); g.lineTo(118, -300); g.stroke();
+    g.restore();
+    lamp = lamparina(x + 122 * s, y - 300 * s, luz, 0.04 * Math.sin(t * 20), s * 1.1);
+  }
+  return lamp;
+}
+// A criatura (forma travada): alta, fina, braços longos, sem rosto, dois olhos âmbar.
+// passo: 0/1 · alcanca: braço esquerdo esticado para a esquerda · cobre: braço direito na frente dos olhos
+// vira: 0 = de perfil (olhos juntos), 1 = de frente · olhos: brilho · abre: altura do olho (1 aberto, 0 fechado)
+function criatura(o) {
+  const { x, y, k, passo = -1, alcanca = 0, cobre = 0, vira = 1, olhos = 1, abre = 1, borrao = 0 } = o;
+  const S = esqueleto({ t: 0, levanta: 1, emerge: 1, tremor: 0 }), P = S.P;
+  if (passo >= 0) { const sw = passo ? 1 : -1; P.pe1[0] += 14 * sw; P.joe1[0] += 8 * sw; P.pe2[0] -= 14 * sw; P.joe2[0] -= 8 * sw; P.pe1[1] -= passo ? 10 : 0; P.pe2[1] -= passo ? 0 : 10; }
+  const m = (a, b, u) => [mix(a[0], b[0], u), mix(a[1], b[1], u)];
+  if (alcanca > 0) { const o1 = P.omb1; P.cot1 = m(P.cot1, [o1[0] - 120, o1[1] + 110], alcanca); P.mao1 = m(P.mao1, [o1[0] - 205, o1[1] + 255], alcanca); }
+  if (cobre > 0) { const c = P.cab; P.cot2 = m(P.cot2, [c[0] + 75, c[1] + 70], cobre); P.mao2 = m(P.mao2, [c[0] - 40, c[1] - 30], cobre); }
+  g.save(); g.translate(x, y); g.scale(k, k); g.translate(-830, -1322);
+  if (borrao) g.filter = `blur(${borrao}px)`;
+  g.fillStyle = SIL; silhueta(g, S, 0); g.filter = 'none';
+  if (alcanca > 0) {   // a mão estendida: dedos tortos e longos
+    const h = P.mao1; g.strokeStyle = SIL; g.lineCap = 'round'; g.lineWidth = 5;
+    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(h[0], h[1]); g.quadraticCurveTo(h[0] - 30, h[1] + i * 9, h[0] - 52 + Math.abs(i) * 6, h[1] + i * 15 + 10); g.stroke(); }
+  }
+  const vis = olhos * (1 - clamp((cobre - 0.55) / 0.2));
+  if (vis > 0.01 && abre > 0.02) {
+    g.fillStyle = AMBAR; g.shadowColor = AMBAR; g.shadowBlur = 30 / k * (0.6 + 0.4 * vis); g.globalAlpha = clamp(vis);
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(P.cab[0] + s * 13 * vira + 6 * (1 - vira), P.cab[1] - 2, 7, 5 * abre, 0, 0, 6.28); g.fill(); }
+    g.shadowBlur = 0; g.globalAlpha = 1;
+  }
+  g.restore();
+}
+function cruz(x, y, h, a) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = SIL; g.fillRect(-10, -h, 20, h + 4); g.fillRect(-48, -h * .78, 96, 18); g.restore(); }
+function capim(t, y0, cor = SIL) {
+  g.fillStyle = cor; g.beginPath(); g.moveTo(-900, y0 + 900);
+  for (let x = -900; x < 2000; x += 14) { const h = 40 + 40 * Math.abs(Math.sin(x * .37)); g.lineTo(x + 6 * Math.sin(t * 1.3 + x), y0 - h); g.lineTo(x + 7, y0); }
+  g.lineTo(2000, y0 + 900); g.fill();
+}
+function neblina(t, y, a = 0.07) {
+  for (let i = 0; i < 3; i++) { const x = ((t * (14 + i * 6) + i * 500) % 2400) - 900; const gr2 = g.createRadialGradient(x, y + i * 40, 0, x, y + i * 40, 520);
+    gr2.addColorStop(0, `rgba(150,165,195,${a})`); gr2.addColorStop(1, 'rgba(150,165,195,0)'); g.fillStyle = gr2; g.fillRect(x - 520, y + i * 40 - 200, 1040, 400); }
+}
+// cenário com câmera {x, y, z} (centro da tela olha para o ponto x,y do mundo)
+function fundo(cam, t) {
+  const ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, '#141a26'); ceu.addColorStop(1, '#1d2433');
+  g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
+  const par = k2 => { g.save(); g.translate((cam.x - 540) * (1 - k2) * .6, (cam.y - 960) * (1 - k2) * .6); };
+  par(.4); g.fillStyle = '#3a445c'; g.beginPath(); g.arc(820, 430, 78, 0, 6.28); g.fill(); g.restore();
+  par(.6); g.drawImage(LONGE, OX, 0); g.restore();
+  par(.85); g.drawImage(PERTO, OX, 0); g.restore();
+  neblina(t, 1260);
+}
+function fimMundo() { g.restore(); }
+function acabamento(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'overlay'; g.drawImage(GRAO, 0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  const vin = g.createRadialGradient(W / 2, H / 2, 380, W / 2, H / 2, 1200); vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vin; g.fillRect(0, 0, W, H);
+}
+// papel com borda picotada + moldura vermelha
+function papel(w, h) {
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-w / 2 + 14, -h / 2 + 18, w, h);
+  g.fillStyle = PAPEL; g.beginPath();
+  const nx = Math.round(w / 21), ny = Math.round(h / 21);
+  for (let i = 0; i <= nx; i++) g.lineTo(-w / 2 + i * w / nx, -h / 2 + (i % 2) * 7);
+  for (let i = 0; i <= ny; i++) g.lineTo(w / 2 - (i % 2) * 7, -h / 2 + i * h / ny);
+  for (let i = 0; i <= nx; i++) g.lineTo(w / 2 - i * w / nx, h / 2 - (i % 2) * 7);
+  for (let i = 0; i <= ny; i++) g.lineTo(-w / 2 + (i % 2) * 7, h / 2 - i * h / ny);
+  g.fill();
+  g.strokeStyle = VERM; g.lineWidth = 10; g.strokeRect(-w / 2 + 30, -h / 2 + 30, w - 60, h - 60); g.lineWidth = 3; g.strokeRect(-w / 2 + 48, -h / 2 + 48, w - 96, h - 96);
+}
+// batida do carimbo: entra grande, assenta com tremor; sai encolhendo
+function batida(t, t0, t1, cx, cy, esc, desenho) {
+  const e = lin(t, t0, t0 + 0.12), sai = t1 ? lin(t, t1, t1 + 0.18) : 0; if (e <= 0 || sai >= 1) return;
+  const s = (1 + 0.35 * (1 - ease(e))) * (1 - 0.25 * ease(sai)), rot = -0.035 * (1 - ease(e)) - 0.012, tr = t < t0 + 0.35 ? 6 * (1 - lin(t, t0 + 0.12, t0 + 0.35)) * Math.sin(t * 140) : 0;
+  g.save(); g.globalAlpha = 1 - sai; g.translate(cx + tr, cy); g.rotate(rot); g.scale(s * esc, s * esc); desenho(); g.restore();
+}
+// cartão de regra (o aprovado): número grande, REGRA, frase em 2 linhas (última palavra em vermelho), carimbo PERIGO
+function cartaoRegra(n, l1, l2a, l2b) {
+  const w = 860, h = 470; papel(w, h);
+  g.textAlign = 'left'; g.fillStyle = VERM; g.font = '900 150px "Inter Display"'; g.fillText(n, -w / 2 + 80, -h / 2 + 200);
+  g.fillStyle = NOITE2; g.font = '800 40px "Inter Display"'; g.fillText('REGRA', -w / 2 + 180, -h / 2 + 125);
+  g.font = '900 74px "Inter Display"'; g.fillText(l1, -w / 2 + 80, -h / 2 + 300); g.fillText(l2a, -w / 2 + 80, -h / 2 + 380);
+  g.fillStyle = VERM; g.fillText(l2b, -w / 2 + 80 + g.measureText(l2a).width, -h / 2 + 380);
+  g.save(); g.translate(w / 2 - 170, -h / 2 + 120); g.rotate(0.18); g.strokeStyle = VERM; g.fillStyle = VERM; g.globalAlpha *= 0.85;
+  g.lineWidth = 6; g.strokeRect(-115, -40, 230, 80); g.font = '900 46px "Inter Display"'; g.textAlign = 'center'; g.fillText('PERIGO', 0, 16); g.restore();
+}
+function legenda(t, t0, t1, txt, cor = TXT, tam = 72, y = 1440) {
+  const a = lin(t, t0, t0 + 0.12) * (1 - lin(t, t1, t1 + 0.2)); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.font = `900 ${tam}px "Inter Display"`; g.textAlign = 'center';
+  const w = g.measureText(txt).width; g.fillStyle = 'rgba(5,7,10,.7)'; g.fillRect(W / 2 - w / 2 - 34, y - tam - 6, w + 68, tam + 40);
+  g.fillStyle = cor; g.fillText(txt, W / 2, y + (1 - ease(lin(t, t0, t0 + 0.2))) * 14); g.restore();
+}
+function cabecalho() {
+  g.textAlign = 'left'; g.fillStyle = TXT; g.globalAlpha = .9; g.font = '700 30px "JetBrains Mono"'; g.fillText('ARQUIVO 01 · CORPO-SECO', 150, 300);
+  g.fillStyle = VERM; g.fillRect(150, 316, 120, 6); g.globalAlpha = 1;
+}
+
+// ---------- BEAT 1 · GANCHO (0 – 3.76) ----------
+function gancho(T) {
+  const t = T - B.gancho;
+  fundo({ x: 540, y: 960, z: 1 }, T);
+  cruz(330, 1462, 210, -0.08); cruz(760, 1468, 190, 0.1);
+  // pisca em 1.0 (apaga e acende em 0.2 s) · vira a cabeça em 2.0–2.5
+  const pisca = t > 1.0 && t < 1.2 ? Math.abs(Math.cos((t - 1.0) / 0.2 * Math.PI)) : 1;
+  const vira = 0.2 + 0.8 * ease(lin(t, 2.0, 2.5));
+  criatura({ x: 545, y: 1470, k: 0.78, vira, abre: pisca, olhos: 1 });
+  g.fillStyle = '#121722'; g.fillRect(-900, 1500, 3000, 900);
+  capim(T, 1530);
+  fimMundo();
+  bordaMeioTom(T);
+}
+function textosGancho(T) { const o = [{ id: 'g3', text: '3 REGRAS', x0: 160, y0: 445, x1: 920, y1: 775 }]; if (T > 0.5 && T < B.criatura - 0.1) o.push({ id: 'gcs', text: 'CORPO-SECO', x0: 340, y0: 805, x1: 740, y1: 885 }); return o; }
+
+// ---------- BEAT 5 · REGRA 3 (26.8 – 33.8) ----------
+// voz: "Regra três" 26.80 · "Nunca deixe ele te tocar" 27.96–29.38 · "Se a mão dele encostar em você," 29.88–31.70
+//      · pausa · "você vira o próximo" 32.18–33.20
+const R3 = { cartaoSai: 29.5, passo1: 29.7, passo2: 30.45, vira: 31.72, close: 32.75 };
+function regra3(T) {
+  const t = T - B.r3;
+  if (T < R3.vira) {                                      // PLANO A: o Coveiro de costas, a criatura atrás com a mão estendida
+    const p1 = ease(lin(T, R3.passo1, R3.passo1 + 0.4)), p2 = ease(lin(T, R3.passo2, R3.passo2 + 0.45));
+    const prog = 0.35 * p1 + 0.65 * p2;                    // o 2º passo é maior que o 1º
+    const z = 1.0 + 0.2 * ease(lin(t, 0, R3.vira - B.r3)), cx = 540 - 40 * ease(lin(t, 0, 5)), cy = 1300 + 60 * ease(lin(t, 0, 5));
+    const tr = clamp((T - R3.passo2) / 0.6) * 4 * noise(T * 30);   // o Coveiro começa a tremer quando ela chega perto
+    fundo({ x: cx, y: cy, z }, T);
+    cruz(860, 1470, 190, 0.08);
+    g.fillStyle = '#121722'; g.beginPath(); g.moveTo(-900, 2600); for (let x = -900; x < 2000; x += 30) g.lineTo(x, 1540 + 10 * Math.sin(x / 80)); g.lineTo(2000, 2600); g.fill();
+    criatura({ x: 770 - 190 * prog, y: 1580 + 125 * prog, k: 0.86 + 0.26 * prog, passo: T > R3.passo1 && T < R3.passo2 + 0.5 ? (T > R3.passo2 ? 1 : 0) : -1, alcanca: 0.45 + 0.55 * prog, vira: 1, olhos: 0.9 });
+    const lamp = coveiro({ x: 300 + tr, y: 1810, s: 1.25, pose: 'costas', t: T, luz: 1 + 0.1 * noise(T * 7), treme: clamp((T - R3.passo2) / 0.6) });
+    meioTom(lamp[0], lamp[1], 380, 0.72 + 0.1 * noise(T * 6), T);
+    coveiro({ x: 300 + tr, y: 1810, s: 1.25, pose: 'costas', t: T, luz: 1 + 0.1 * noise(T * 7), treme: clamp((T - R3.passo2) / 0.6) });
+    capim(T, 1880);
+    fimMundo();
+  } else if (T < R3.close) {                              // PLANO B (corte seco): contra-plano, ele vira e ergue a lamparina
+    const u = T - R3.vira, rec = ease(lin(u, 0.15, 0.7));
+    fundo({ x: 600, y: 1250, z: 1.45 }, T);
+    criatura({ x: 820 + 90 * rec, y: 1560 + 20 * rec, k: 1.35, cobre: ease(lin(u, 0.05, 0.4)), alcanca: 0.6 * (1 - ease(lin(u, 0, 0.3))), vira: 1, olhos: 1 });
+    g.fillStyle = '#121722'; g.fillRect(-900, 1640, 3000, 900);
+    const lamp = coveiro({ x: 330, y: 1900, s: 1.7, pose: 'ergue', t: T, luz: 1.2 });
+    meioTom(lamp[0], lamp[1], 620, 1.0, T);
+    coveiro({ x: 330, y: 1900, s: 1.7, pose: 'ergue', t: T, luz: 1.2 });
+    fimMundo();
+    // explosão de luz âmbar (não branca) por 0.5 s
+    const fl = 1 - lin(u, 0, 0.5); if (fl > 0) { g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.9 * fl * fl; g.fillStyle = AMBAR; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  } else {                                                // PLANO C: close nos olhos, que estreitam. Ele não desiste — espera.
+    const u = T - R3.close, k = 5 + 0.35 * u;
+    fundo({ x: 760, y: 900, z: 2.4 }, T);
+    fimMundo();
+    criatura({ x: 540, y: 820 + 535 * k, k, vira: 1, olhos: 1, abre: 1 - 0.65 * ease(lin(u, 0.1, 0.6)), cobre: 0.25 * (1 - ease(lin(u, 0, 0.4))) });
+    meioTom(-120, 1100, 700, 0.55 + 0.1 * noise(T * 6), T);
+  }
+}
+function textosRegra3(T) { const o = []; if (T < R3.cartaoSai + 0.1) o.push({ id: 'c3', text: 'REGRA 3 NUNCA DEIXE ELE TE TOCAR. PERIGO', x0: 162, y0: 403, x1: 918, y1: 817 }); if (T > 32.18 && T < B.conseq - 0.2) o.push({ id: 'l3', text: 'VOCÊ VIRA O PRÓXIMO', x0: 150, y0: 1360, x1: 930, y1: 1490 }); return o; }
+
+// ---------- (beats 2, 3, 4, 6, 7, 8: a fazer depois da aprovação) ----------
+function aFazer(T) { fundo({ x: 540, y: 960, z: 1 }, T); g.fillStyle = '#121722'; g.fillRect(-900, 1500, 3000, 900); capim(T, 1530); fimMundo(); }
+
+function render(t) {
+  const T = t + INI;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  if (T < B.criatura) gancho(T);
+  else if (T >= B.r3 && T < B.conseq) regra3(T);
+  else aFazer(T);
+  acabamento(T);
+  // redesenha textos por cima do grão
+  if (T < B.criatura) gancho_textos(T); else if (T >= B.r3 && T < B.conseq) regra3_textos(T);
+}
+// os textos ficam por cima do grão/vinheta: chamamos de novo só a parte de texto
+function gancho_textos(T) {
+  const t = T - B.gancho;
+  batida(T, -0.08, B.criatura - 0.25, W / 2, 610, 1, () => {
+    papel(760, 330); g.textAlign = 'left'; g.font = '900 220px "Inter Display"'; const w3 = g.measureText('3').width;
+    g.font = '900 112px "Inter Display"'; const wr = g.measureText('REGRAS').width, x0 = -(w3 + 26 + wr) / 2;
+    g.fillStyle = NOITE2; g.fillText('REGRAS', x0 + w3 + 26, 40); g.fillStyle = VERM; g.font = '900 220px "Inter Display"'; g.fillText('3', x0, 78);
+  });
+  const a = lin(t, 0.5, 0.65) * (1 - lin(T, B.criatura - 0.25, B.criatura - 0.05));
+  if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.fillStyle = TXT; g.font = '900 64px "Inter Display"'; g.fillText('CORPO-SECO', W / 2, 870 + 10 * (1 - ease(lin(t, 0.5, 0.7)))); g.globalAlpha = 1; }
+}
+function regra3_textos(T) {
+  batida(T, B.r3, R3.cartaoSai, W / 2, 610, 0.88, () => cartaoRegra('3', 'NUNCA DEIXE', 'ELE TE ', 'TOCAR.'));
+  legenda(T, 32.18, B.conseq - 0.25, 'VOCÊ VIRA O PRÓXIMO', VERM, 84, 1450);
+  if (T > R3.cartaoSai + 0.2 && T < R3.vira) cabecalho();
+}
+window.DUR = DUR; window.render = render;
+window.TEXTS = t => { const T = t + INI; return T < B.criatura ? textosGancho(T) : (T >= B.r3 && T < B.conseq ? textosRegra3(T) : []); };
+document.fonts.ready.then(() => { render(0); window.READY = true; });
+</script></body></html>
