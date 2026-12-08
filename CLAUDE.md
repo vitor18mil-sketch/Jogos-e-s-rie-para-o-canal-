@@ -47,7 +47,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   ovo surpresa com bonequinhos na estante (álbum 2); 3) cartelas Patinete e Videogame + rua de cima (só de bike:
   escola, padaria); 4) sons reais, chuva, sábado de lote novo, festa junina, sorveteiro; 5) arte no Gemini (opcional).
   Cada etapa ~1–3% do limite semanal. Fazer cada uma em sessão nova.
-- **Próximo:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
+- **NOVA DIREÇÃO (08/12 noite): ler `jogos/album-de-figurinhas/PLANO.md`.** Jogo vira "estilo Stardew" no bairro:
+  lojinha da família que cresce, serviços espalhados, coleção como extra (vários álbuns, gibis limitados, ovos com
+  brinquedo), quarto-museu. Substitui as "etapas combinadas" acima. Próximo: etapa 1 do PLANO (economia).
+- **Antes:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
   ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
 ## Como o criador trabalha (SEMPRE lembrar)
