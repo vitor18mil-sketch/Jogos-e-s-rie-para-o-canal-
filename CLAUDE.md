@@ -27,8 +27,14 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   pedaços repetidos, o próximo é um que falta. Pedaço repetido vende por 2. Prêmio aparece no quarto.
   Versão publicada: 1796697713-0bf4. Em breve: Pipa, Patinete, Videogame; depois salgadinho com cartinhas
   (+ bafo) e ovo surpresa com bonequinhos na estante (sem marcas reais: nada de Kinder/Elma Chips/Tazos).
-- **Próximo:** o criador testa no celular e manda a lista de ajustes. Depois a Versão 1 (Phaser): bairro para andar,
-  relógio 7h–22h, missões, troca com crianças com personalidade, rotina do bairro. Ideias extras: bafo, festa junina.
+- **Parte 1a (08/12/2026), versão publicada 1796699666-1a6a:** bairro andável em canvas próprio (sem Phaser, decidido
+  por leveza: um arquivo só). Mapa 36×30 tiles de 16 px (ruas em cruz, praça com fonte embaixo à esquerda, banca
+  embaixo à direita, casa do jogador em cima à esquerda, doceria rosa em cima à direita). Joystick + botão A
+  (WASD/setas + Espaço/E). Relógio 7h–22h (1 min de jogo = 0,5 s; pausa em menus), pôr do sol, noite com postes/
+  janelas acesos, mãe chama às 21h30, às 22h vai para casa e dorme. Banca e quarto se entra andando (banca fecha 20h).
+  Crianças Bia/Juninho/Tavinho andam na praça e só conversam; Dona Rita na porta da doceria ("em reforma").
+- **Próximo:** Parte 1b (troca com as crianças com personalidade, 3 missões por dia, doceria funcionando, rotina do
+  bairro) e Parte 1c (bicicleta mais rápida, bola, pipa). Ideias extras: bafo, festa junina.
 
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
