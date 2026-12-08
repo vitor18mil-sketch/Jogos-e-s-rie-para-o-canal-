@@ -33,8 +33,16 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (WASD/setas + Espaço/E). Relógio 7h–22h (1 min de jogo = 0,5 s; pausa em menus), pôr do sol, noite com postes/
   janelas acesos, mãe chama às 21h30, às 22h vai para casa e dorme. Banca e quarto se entra andando (banca fecha 20h).
   Crianças Bia/Juninho/Tavinho andam na praça e só conversam; Dona Rita na porta da doceria ("em reforma").
-- **Próximo:** Parte 1b (troca com as crianças com personalidade, 3 missões por dia, doceria funcionando, rotina do
-  bairro) e Parte 1c (bicicleta mais rápida, bola, pipa). Ideias extras: bafo, festa junina.
+- **Parte 1 completa (08/12/2026), versão publicada 1796734899-a109:**
+  - Trocas: Bia 1×1 qualquer; Juninho 2 repetidas por 1 (ofertas mais raras); Tavinho 1×1 só Copa (pode ter especial).
+    Ofertas novas por dia (sempre 1 que falta); 1 troca/dia por criança, 2 se amizade ≥ 3.
+  - Doceria (Rita 8h–19h): bala de coco = 1 repetida (vai pro bolso), chiclete com figurinha = 2 repetidas.
+  - Missões: 3 por dia sorteadas de 8 (jornal, bala p/ Juninho, figurinha perdida da Bia, bolinha do Tavinho, oi,
+    pacote, colar 3, troca). Itens escondidos brilham no mapa. Botão "Missões" no canto da rua.
+  - Rotina: crianças na praça 9h–19h. Prêmios: Bike (botão, velocidade 112 vs 64), Bola na praça (chutar/conduzir;
+    crianças devolvem; passe recebido = +1 amizade), Pipa (3ª cartela 2×2; botão, só na praça de dia).
+- **Próximo:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
+  ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular

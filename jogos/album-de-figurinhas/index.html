@@ -141,9 +141,16 @@ main{position:relative;overflow:hidden}
 .acao[disabled]{opacity:.45}
 .acao small{position:absolute;bottom:100%;right:0;margin-bottom:10px;background:#fff;border:2px solid var(--borda);border-radius:8px;padding:3px 8px;font:800 13px Nunito,sans-serif;white-space:nowrap}
 .acao small:empty{display:none}
-.balao{position:absolute;left:10px;right:10px;top:10px;background:#fff;border:3px solid var(--borda);border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;pointer-events:none}
+.balao{position:absolute;left:10px;right:10px;top:56px;background:#fff;border:3px solid var(--borda);border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;pointer-events:none}
 .balao.on{display:block;animation:pulo .3s}
 .balao b{color:var(--verde2)}
+.pilula{position:absolute;left:10px;top:10px;z-index:2;background:var(--papel);border:3px solid var(--borda);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--borda)}
+.extras{position:absolute;right:112px;bottom:30px;display:flex;gap:8px}
+.redondo{width:56px;height:56px;border-radius:50%;background:var(--papel);border:3px solid var(--borda);box-shadow:0 3px 0 var(--borda);font-weight:800;font-size:13px}.redondo.on{background:#7ed36f}.redondo[hidden]{display:none}
+.miss{display:grid;gap:8px;text-align:left;margin-bottom:14px}.miss div{background:#fff;border:2px solid var(--borda);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.miss div.ok{background:#e4f7d8}.miss span{font-size:13px;opacity:.8}
+.opc{display:grid;gap:4px;padding:0;text-align:center}.opc small{font-size:12px;font-weight:800}.opc.sel .fig{outline:3px solid #2f8a4e;outline-offset:2px}
+.grade-rep{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;max-height:42vh;overflow:auto;margin-bottom:12px;padding:6px}
+.caixa .resumo{margin-bottom:12px}
 .ladoQ{display:grid;gap:8px;align-content:start;min-height:0}
 /* QUARTO E CARTELAS */
 #quarto{grid-template-rows:minmax(170px,36vh) auto;gap:10px;padding:0 12px 10px;align-content:start}
@@ -189,7 +196,9 @@ main{position:relative;overflow:hidden}
   <main>
     <section class="tela on" id="rua">
       <canvas id="mundo" width="200" height="300"></canvas>
+      <button class="pilula" id="bMiss">Missões 0/3</button>
       <div class="balao" id="balao"></div>
+      <div class="extras"><button class="redondo" id="bBike" hidden>Bike</button><button class="redondo" id="bPipa" hidden>Pipa</button></div>
       <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
       <button class="acao" id="bAcao" disabled aria-label="Ação">A<small id="acaoTxt"></small></button>
     </section>
@@ -284,13 +293,17 @@ function desenhaBike(x,ox,oy){
   P(x,'#2b1d14',ox+13,oy+11,7,3);P(x,'#8a5a3c',ox+14,oy+11,5,1);
   P(x,'#4a4f57',ox+16,oy+22,5,5);P(x,'#ffd23f',ox+18,oy+24);P(x,'#2b1d14',ox+15,oy+27,5,2);
 }
-function desenhaBola(x,ox,oy,esc){FIGS[12][3].forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(PAL[ch])P(x,PAL[ch],ox+i*esc,oy+j*esc,esc,esc)}})}
+function linhas(x,rows,ox,oy,esc){rows.forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(PAL[ch])P(x,PAL[ch],ox+i*esc,oy+j*esc,esc,esc)}})}
+const desenhaBola=(x,ox,oy,esc)=>linhas(x,FIGS[12][3],ox,oy,esc);
 function fundoCartela(x,w,h){P(x,'#ffd38a',0,0,w,h*.6);P(x,'#ffb86b',0,0,w,h*.25);P(x,'#7ed36f',0,h*.6,w,h*.4);P(x,'#3fae52',0,h*.6,w,1)}
 const CART=[
- {id:'bola',nome:'Bola de Couro',n:2,peso:.55,pena:2,dif:-1,desc:'Na Versão 1: jogar bola com as crianças da praça (elas ficam mais suas amigas e trocam melhor).',
+ {id:'bola',nome:'Bola de Couro',n:2,peso:.4,pena:2,dif:-1,desc:'Fica na praça: chute pras crianças. Quem recebe seus passes vira amigo e troca mais.',
   img:(()=>{const c=tela(24,24),x=c.getContext('2d');fundoCartela(x,24,24);desenhaBola(x,0,0,2);return c.toDataURL()})()},
- {id:'bike',nome:'Bicicleta',n:3,peso:.45,pena:4,dif:7,desc:'Na Versão 1: andar bem mais rápido e chegar na rua de cima do bairro.',
-  img:(()=>{const c=tela(36,36),x=c.getContext('2d');fundoCartela(x,36,36);desenhaBike(x,0,0);return c.toDataURL()})()}];
+ {id:'bike',nome:'Bicicleta',n:3,peso:.35,pena:4,dif:7,desc:'Aperte "Bike" na rua: anda quase o dobro da velocidade.',
+  img:(()=>{const c=tela(36,36),x=c.getContext('2d');fundoCartela(x,36,36);desenhaBike(x,0,0);return c.toDataURL()})()},
+ {id:'pipa',nome:'Pipa',n:2,peso:.25,pena:2,dif:-1,desc:'Aperte "Pipa" na praça, de dia, e solte ela no céu.',
+  img:(()=>{const c=tela(24,24),x=c.getContext('2d');fundoCartela(x,24,24);linhas(x,FIGS[10][3],0,0,2);return c.toDataURL()})()}];
+const pipaCv=(()=>{const c=tela(12,12);linhas(c.getContext('2d'),FIGS[10][3],0,0,1);return c})();
 const cartDe=id=>CART.find(c=>c.id===id);
 const pos=(C,k)=>[(k%C.n)/(C.n-1)*100,Math.floor(k/C.n)/(C.n-1)*100];
 const arteStyle=(C,k)=>{const[a,b]=pos(C,k);return `background-image:url(${C.img});background-size:${C.n*100}% ${C.n*100}%;background-position:${a}% ${b}%`};
@@ -298,8 +311,9 @@ const arteStyle=(C,k)=>{const[a,b]=pos(C,k);return `background-image:url(${C.img
 /* ---------- ESTADO ---------- */
 const CHAVE='album-figurinhas-v1',PRECO=4,MESADA=10,FIGS_POR_PACOTE=4;
 const RAR_NOME=['Comum','Rara','Especial'],VENDA=[1,2,5];
-let E={moedas:MESADA,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false,pecas:{bola:[],bike:[]},azar:{bola:0,bike:0},repPecas:0,itens:{},anunciar:[],px:96,py:214,min:420,chamou:false};
+let E={moedas:MESADA,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false,pecas:{bola:[],bike:[]},azar:{bola:0,bike:0},repPecas:0,itens:{},anunciar:[],px:96,py:214,min:420,chamou:false,doces:0,amiz:{},missoes:[],missDia:0,of:{},ofDia:0,trocas:{},deBike:false};
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&Array.isArray(s.coladas))E=Object.assign(E,s)}catch(_){}
+E.pecas=Object.assign({bola:[],bike:[],pipa:[]},E.pecas);E.azar=Object.assign({bola:0,bike:0,pipa:0},E.azar);
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(_){}}
 const $=id=>document.getElementById(id);
 const tem=i=>E.coladas.includes(i)||E.bolo.includes(i);
@@ -338,6 +352,7 @@ function hud(){
   $('bComprar').disabled=!gratis&&E.moedas<PRECO;
   const n=nRep();$('bVender').innerHTML=n?`Vender ${n} repetida${n>1?'s':''} <small>· +${valorRep()}</small> <i class="moeda"></i>`:'Sem repetidas para vender';
   $('bVender').disabled=!n;
+  if($('bBike')){$('bBike').hidden=!E.itens.bike;$('bPipa').hidden=!E.itens.pipa;$('bBike').classList.toggle('on',!!E.deBike)}
 }
 function fala(t){$('fala').innerHTML='Seu Zé: '+t}
 function falaPadrao(){
@@ -419,7 +434,7 @@ function rolaPeca(){
 $('bComprar').onclick=()=>{
   ac();
   if(E.gratisUsado){if(E.moedas<PRECO)return;E.moedas-=PRECO;pula($('cMoedas'))}else E.gratisUsado=true;
-  const cartas=sorteiaPacote();salvar();hud();falaPadrao();abrePacote(cartas);
+  const cartas=sorteiaPacote();salvar();hud();falaPadrao();abrePacote(cartas);evento('pacote');
 };
 function abrePacote(cartas){
   const palco=$('palco');$('abrir').classList.add('on');
@@ -503,7 +518,7 @@ function cola(i,origem){
       origem.style.visibility='hidden';
       const sx=para.width/de.width;
       v.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${(para.left-de.left)/2}px,${(para.top-de.top)/2-60}px) scale(${sx*1.25}) rotate(-8deg)`,offset:.6},{transform:`translate(${para.left-de.left}px,${para.top-de.top}px) scale(${sx}) rotate(0)`}],{duration:520,easing:'ease-in-out'}).onfinish=()=>{
-        v.remove();E.bolo=E.bolo.filter(x=>x!==i);E.coladas.push(i);salvar();
+        v.remove();E.bolo=E.bolo.filter(x=>x!==i);E.coladas.push(i);salvar();evento('colar');
         slot.innerHTML=figHTML(i);slot.classList.add('plec');SOM.plec();vibra(15);
         const h=slot.closest('.pag').querySelector('h2 span');h.textContent=FIGS.filter((f,k)=>f[1]===p&&E.coladas.includes(k)).length+'/6';
         desenhaBolo();colando=false;checaCompleto();res();
@@ -526,7 +541,7 @@ $('bDormir').onclick=()=>{
   $('mNao').onclick=()=>$('modal').classList.remove('on');
   $('mSim').onclick=()=>{$('modal').classList.remove('on');novoDia()};
 };
-function novoDia(){E.dia++;E.moedas+=MESADA;E.gratisUsado=false;E.min=420;E.chamou=false;E.px=pl.x=96;E.py=pl.y=214;pl.dir=0;salvar();SOM.moeda();hud();falaPadrao();mostra('rua');pula($('cMoedas'));toast(`Dia ${E.dia}, 7h: +${MESADA} moedas de mesada!`)}
+function novoDia(){E.dia++;E.deBike=false;setTimeout(gerarMissoes,0);E.moedas+=MESADA;E.gratisUsado=false;E.min=420;E.chamou=false;E.px=pl.x=96;E.py=pl.y=214;pl.dir=0;salvar();SOM.moeda();hud();falaPadrao();mostra('rua');pula($('cMoedas'));toast(`Dia ${E.dia}, 7h: +${MESADA} moedas de mesada!`)}
 $('bSairB').onclick=()=>{SOM.tique();mostra('rua')};$('bSairQ').onclick=()=>{SOM.tique();mostra('rua')};
 
 /* ---------- QUARTO ---------- */
@@ -539,12 +554,12 @@ function quarto(){
   P(x,'#2b1d14',48,8,20,26);P(x,'#3a7bd5',49,9,18,24);P(x,'#ffd23f',53,14,10,10);P(x,'#fff',51,27,14,2);
   P(x,'#5a3a24',80,38,38,4);P(x,'#5a3a24',80,38,3,28);P(x,'#fff',84,44,10,6);P(x,'#3a7bd5',83,50,35,12);P(x,'#2f66b3',83,60,35,4);P(x,'#5a3a24',115,50,3,16);
   x.globalAlpha=E.itens.bike?1:.15;desenhaBike(x,40,40);
-  x.globalAlpha=E.itens.bola?1:.15;desenhaBola(x,14,68,1);x.globalAlpha=1;
+  x.globalAlpha=E.itens.bola?1:.15;desenhaBola(x,14,68,1);x.globalAlpha=E.itens.pipa?1:.15;x.drawImage(pipaCv,98,10,14,14);x.globalAlpha=1;
 }
 function desenhaCartelas(){
   $('cartelas').innerHTML=CART.map(C=>{const tot=C.n*C.n,meu=E.pecas[C.id],ok=E.itens[C.id];
     return `<div class="cartela ${ok?'ok':''}"><div class="quadro" style="grid-template-columns:repeat(${C.n},minmax(0,1fr))">${[...Array(tot).keys()].map(k=>meu.includes(k)?`<i style="${arteStyle(C,k)}"></i>`:`<i class="falta ${k===C.dif?'dif':''}"></i>`).join('')}</div>
-    <div><h3>${C.nome}</h3><div class="barra"><b style="width:${meu.length/tot*100}%"></b></div><p>${ok?'Ganhou! Está no seu quarto.':`${meu.length} de ${tot} pedaços`+(C.dif>=0&&!meu.includes(C.dif)?' · a peça ★ é a mais difícil':'')}</p><small>${C.desc}</small></div></div>`}).join('')+'<div class="embreve">Em breve: Pipa · Patinete · Videogame</div>';
+    <div><h3>${C.nome}</h3><div class="barra"><b style="width:${meu.length/tot*100}%"></b></div><p>${ok?'Ganhou! Está no seu quarto.':`${meu.length} de ${tot} pedaços`+(C.dif>=0&&!meu.includes(C.dif)?' · a peça ★ é a mais difícil':'')}</p><small>${C.desc}</small></div></div>`}).join('')+'<div class="embreve">Em breve: Patinete · Videogame</div>';
 }
 
 /* ---------- BAIRRO ---------- */
@@ -602,7 +617,12 @@ const KIDS=[
  {n:'Tavinho',x:150,y:450,o:{pele:'#8a5a3c',cabelo:'#1b1b1b',camisa:'#6ad1e3',short:'#e23d3d',tenis:'#fff'},fala:'Tavinho: Dizem que a peça do <b>pedal</b> da bicicleta quase ninguém tem...'}
 ].map(k=>Object.assign(k,{tx:k.x,ty:k.y,dir:0,t:Math.random()*3,anda:0}));
 const rita={x:424,y:220,dir:0,anda:0,o:{alt:4,pele:'#e8b48a',cabelo:'#d0cbc4',camisa:'#ff8fb1',short:'#ff8fb1',perna:'#ff8fb1',tenis:'#2b1d14',avental:1,coque:1}};
-const GENTE=[pl,rita,...KIDS];
+const GENTE=[pl,rita,...KIDS];let ATIVOS=[pl];
+const ritaAqui=()=>E.min>=480&&E.min<1140,kidsAqui=()=>E.min>=540&&E.min<1140;
+Object.assign(KIDS[0],{regra:'Troca justa: 1 repetida por 1 figurinha.',preco:1,aceita:()=>true,obrigado:'Fechado! Troca justa.'});
+Object.assign(KIDS[1],{regra:'Pede 2 repetidas por 1 figurinha dele, mas costuma ter raras.',preco:2,aceita:()=>true,obrigado:'Negócio fechado, parceiro!'});
+Object.assign(KIDS[2],{regra:'Só aceita figurinha da Copa (1 por 1), e às vezes tem especial.',preco:1,aceita:i=>FIGS[i][1]===2,obrigado:'Valeu! Mais uma pra minha coleção da Copa.'});
+const bola={x:128,y:446,vx:0,vy:0,ult:null,o:{}};let pipaT=0;
 function pessoa(c,x,y,dir,fr,o){
   const L=o.alt||0,b=(fr===1||fr===3)?-1:0,l1=fr===1?1:0,l2=fr===3?1:0,sw=fr===1?1:fr===3?-1:0,k='#2b1d14',hy=y-19-L+b;
   P(c,'rgba(0,0,0,.25)',x-5,y-1,10,2);
@@ -620,7 +640,7 @@ function pessoa(c,x,y,dir,fr,o){
 }
 function livre(x,y,eu){if(x<6||x>MW-6||y<12||y>MH-2)return false;const a=x-4,b=y-3;
   for(const s of SOL)if(a<s[0]+s[2]&&a+8>s[0]&&b<s[1]+s[3]&&b+4>s[1])return false;
-  for(const g of GENTE)if(g!==eu&&Math.abs(g.x-x)<8&&Math.abs(g.y-y)<5)return false;return true}
+  for(const g of ATIVOS)if(g!==eu&&Math.abs(g.x-x)<8&&Math.abs(g.y-y)<5)return false;return true}
 // controles
 const K={},MAPA={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
 const ocupadoUI=()=>$('modal').classList.contains('on')||$('abrir').classList.contains('on');
@@ -628,7 +648,7 @@ addEventListener('keydown',e=>{if(MAPA[e.code]){K[MAPA[e.code]]=1;e.preventDefau
 addEventListener('keyup',e=>{if(MAPA[e.code])K[MAPA[e.code]]=0});
 const joy={x:0,y:0,id:null},jb=$('joy'),kn=$('knob');
 function joyMove(e){const r=jb.getBoundingClientRect(),R0=r.width/2;let dx=e.clientX-(r.left+R0),dy=e.clientY-(r.top+R0);const d=Math.hypot(dx,dy);if(d>R0){dx*=R0/d;dy*=R0/d}kn.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/R0;joy.y=dy/R0}
-$('rua').addEventListener('pointerdown',e=>{if(e.target.closest('#bAcao'))return;const r=$('rua').getBoundingClientRect();if(e.clientX-r.left>r.width*.6)return;joy.id=e.pointerId;try{$('rua').setPointerCapture(e.pointerId)}catch(_){}ac();joyMove(e)});
+$('rua').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=$('rua').getBoundingClientRect();if(e.clientX-r.left>r.width*.6)return;joy.id=e.pointerId;try{$('rua').setPointerCapture(e.pointerId)}catch(_){}ac();joyMove(e)});
 $('rua').addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
 const solta=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;kn.style.transform=''}};
 $('rua').addEventListener('pointerup',solta);$('rua').addEventListener('pointercancel',solta);
@@ -636,19 +656,21 @@ $('rua').addEventListener('pointerup',solta);$('rua').addEventListener('pointerc
 let tBalao;function balao(h,ms=3800){const b=$('balao');b.innerHTML=h;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(tBalao);tBalao=setTimeout(()=>b.classList.remove('on'),ms)}
 const sai=()=>{E.px=pl.x;E.py=pl.y;salvar()};
 const PONTOS=[
- {x:380,y:356,txt:'Banca do Seu Zé',f:()=>{if(E.min>=1200)balao('A banca está fechada. <b>O Seu Zé abre às 7h!</b>');else{sai();mostra('banca')}}},
+ {x:380,y:356,txt:'Banca do Seu Zé',f:()=>{if(E.min>=1200)balao('A banca está fechada. <b>O Seu Zé abre às 7h!</b>');else{sai();mostra('banca');evento('banca')}}},
  {x:96,y:208,txt:'Entrar em casa',f:()=>{sai();mostra('quarto')}},
  {x:128,y:396,txt:'Olhar a fonte',f:()=>balao('A água da fonte está geladinha. Tem umas moedas brilhando no fundo... <b>mas pegar é feio!</b>')},
- {g:rita,txt:'Falar com Dona Rita',f:()=>balao('Dona Rita: Oi, meu bem! <b>A doceria está em reforma.</b> Logo, logo você vai poder trocar repetidas por balas e chicletes!',5000)},
- ...KIDS.map(k=>({g:k,txt:'Falar com '+k.n,f:()=>{k.t=4;k.tx=k.x;k.ty=k.y;k.dir=Math.abs(pl.x-k.x)>Math.abs(pl.y-k.y)?(pl.x<k.x?2:3):(pl.y<k.y?1:0);balao(k.fala,4500)}}))];
+ {g:rita,vis:ritaAqui,txt:'Doceria da Dona Rita',f:()=>doceria()},
+ {x:400,y:206,vis:()=>!ritaAqui(),txt:'Doceria',f:()=>balao('A doceria está fechada. <b>A Dona Rita abre às 8h.</b>')},
+ {g:bola,vis:()=>!!E.itens.bola,txt:'Chutar a bola',f:()=>{const d=[[0,1],[0,-1],[-1,0],[1,0]][pl.dir];chuta(d[0],d[1],180,'pl')}},
+ ...KIDS.map(k=>({g:k,vis:kidsAqui,txt:'Falar com '+k.n,f:()=>falaKid(k)}))];
 let alvoAtual=null;
-function alvo(){let m=null,md=24;for(const p of PONTOS){const x=p.g?p.g.x:p.x,y=p.g?p.g.y:p.y,d=Math.hypot(x-pl.x,(y-pl.y)*1.3);if(d<md){md=d;m=p}}
-  if(m!==alvoAtual){alvoAtual=m;$('acaoTxt').textContent=m?m.txt:'';$('bAcao').disabled=!m}}
+function alvo(){let m=null,md=24;const lista=PONTOS.filter(p=>!p.vis||p.vis()).concat(E.missoes.filter(q=>q.x!=null&&!q.ok&&q.p===0).map(q=>({x:q.x,y:q.y,txt:q.id==='perdida'?'Pegar figurinha':'Pegar bolinha',f:()=>{SOM.nova();evento('pegar',q.id)}})));for(const p of lista){const x=p.g?p.g.x:p.x,y=p.g?p.g.y:p.y,d=Math.hypot(x-pl.x,(y-pl.y)*1.3);if(d<md){md=d;m=p}}
+  if(m!==alvoAtual){alvoAtual=m;if(m&&alvoAtual&&$('acaoTxt').textContent===m.txt)return;$('acaoTxt').textContent=m?m.txt:'';$('bAcao').disabled=!m}}
 function acao(){if(alvoAtual){ac();SOM.tique();alvoAtual.f()}}
 $('bAcao').onclick=acao;
 // atualização
 function atualizaPl(dt){let vx=joy.x,vy=joy.y;if(K.l)vx=-1;if(K.r)vx=1;if(K.u)vy=-1;if(K.d)vy=1;const m=Math.hypot(vx,vy);
-  if(m>.18){if(m>1){vx/=m;vy/=m}const v=64*dt,nx=pl.x+vx*v,ny=pl.y+vy*v;if(livre(nx,pl.y,pl))pl.x=nx;if(livre(pl.x,ny,pl))pl.y=ny;pl.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?2:3):(vy<0?1:0);pl.anda+=dt*Math.min(1,m)}else pl.anda=0}
+  if(m>.18){if(m>1){vx/=m;vy/=m}const v=(E.deBike?112:64)*dt,nx=pl.x+vx*v,ny=pl.y+vy*v;if(livre(nx,pl.y,pl))pl.x=nx;if(livre(pl.x,ny,pl))pl.y=ny;pl.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?2:3):(vy<0?1:0);pl.anda+=dt*Math.min(1,m)*(E.deBike?1.5:1)}else pl.anda=0}
 function atualizaKids(dt){for(const k of KIDS){k.t-=dt;if(k.t<=0){k.t=2+Math.random()*4;if(Math.random()<.55){k.tx=24+Math.random()*216;k.ty=300+Math.random()*170}}
   const dx=k.tx-k.x,dy=k.ty-k.y,d=Math.hypot(dx,dy);
   if(d>1.5){const v=22*dt,nx=k.x+dx/d*v,ny=k.y+dy/d*v;if(livre(nx,ny,k)&&ehPraca(nx,ny-4)){k.x=nx;k.y=ny;k.anda+=dt;k.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0)}else{k.tx=k.x;k.ty=k.y;k.anda=0}}else k.anda=0}}
@@ -681,20 +703,91 @@ function desenhaMundo(t){
   const L=[];
   for(const o of OBJ){if(o.x-cx>VW||o.x+o.s.width-cx<0||o.y-cy>VH||o.k-cy<0)continue;L.push({k:o.k,d:()=>{mx.drawImage(o.s,o.x-cx,o.y-cy);if(noite)o.jan.forEach(j=>P(mx,'#ffd66b',j[0]-cx,j[1]-cy,j[2],j[3]))}})}
   L.push({k:395,d:()=>fonte(t,cx,cy)});
-  for(const g of GENTE)L.push({k:g.y,d:()=>pessoa(mx,Math.round(g.x)-cx,Math.round(g.y)-cy,g.dir,g.anda>0?Math.floor(g.anda*8)%4:0,g.o)});
+  for(const g of ATIVOS)L.push({k:g.y,d:()=>{const x=Math.round(g.x)-cx,y=Math.round(g.y)-cy;if(g===pl&&E.deBike){bikeMini(mx,x,y,g.dir);pessoa(mx,x,y-3,g.dir,0,g.o)}else pessoa(mx,x,y,g.dir,g.anda>0?Math.floor(g.anda*8)%4:0,g.o)}});
+  if(E.itens.bola)L.push({k:bola.y,d:()=>{const x=Math.round(bola.x)-cx,y=Math.round(bola.y)-cy;P(mx,'rgba(0,0,0,.25)',x-2,y,5,1);P(mx,'#2b1d14',x-2,y-5,5,5);P(mx,'#fff',x-1,y-4,3,3);P(mx,'#2b1d14',x,y-3,1,1)}});
   L.sort((a,b)=>a.k-b.k).forEach(e=>e.d());
   if(E.min>=480&&E.min<1080)for(let i=0;i<4;i++){const x=40+i*55+Math.sin(t/50+i*2)*26-cx,y=320+(i%2)*90+Math.cos(t/37+i)*14-cy,f=(t>>3)%2;P(mx,['#fff','#ffd23f','#ff8fb1','#6ad1e3'][i],(x|0)-f,y|0,1+f*2,1);P(mx,'#2b1d14',x|0,(y|0)+1)}
+  if(pipaT>0){const hx=Math.round(pl.x)-cx+3,hy=Math.round(pl.y)-cy-12,kx=hx+16+(Math.sin(t/30)*6|0),ky=hy-88+(Math.cos(t/23)*5|0);linha(mx,'rgba(255,255,255,.8)',hx,hy,kx+6,ky+11);mx.drawImage(pipaCv,kx,ky);for(let i=0;i<4;i++)P(mx,'#e23d3d',kx+6+(Math.sin(t/6+i)*2|0),ky+12+i*2,1,1)}
+  for(const q of E.missoes)if(q.x!=null&&!q.ok&&q.p===0&&(t>>4)%3){const x=q.x-cx,y=q.y-cy-4;P(mx,'#fff59a',x,y-2,1,5);P(mx,'#fff59a',x-2,y,5,1);P(mx,'#fff',x,y,1,1)}
   iluminacao(E.min,cx,cy,t);
   if(alvoAtual){const x=Math.round(alvoAtual.g?alvoAtual.g.x:alvoAtual.x)-cx,y=Math.round(alvoAtual.g?alvoAtual.g.y-(alvoAtual.g.o.alt||0)-26:alvoAtual.y-30)-cy+(Math.sin(t/8)*2|0);
     P(mx,'#2b1d14',x-4,y-1,9,5);P(mx,'#fff',x-3,y,7,1);P(mx,'#fff',x-2,y+1,5,1);P(mx,'#fff',x-1,y+2,3,1);P(mx,'#2b1d14',x,y+4,1,1)}
 }
+function bikeMini(c,x,y,dir){const k='#2b1d14',r='#e23d3d';
+  if(dir>=2){[x-8,x+3].forEach(a=>{P(c,k,a,y-5,5,5);P(c,'#a9b1ba',a+1,y-4,3,3)});P(c,r,x-5,y-6,9,2);P(c,r,x-1,y-9,2,4);P(c,k,x-3,y-10,5,1);P(c,k,dir===3?x+4:x-6,y-11,2,6)}
+  else{P(c,k,x-1,y-4,3,5);P(c,k,x-1,y-12,3,3);P(c,r,x-1,y-9,3,5);P(c,k,x-5,y-11,10,1)}}
+function chuta(dx,dy,v,quem){const d=Math.hypot(dx,dy)||1;bola.vx=dx/d*v;bola.vy=dy/d*v;bola.ult=quem;tom(170,.06,'square',.12)}
+function livreB(x,y){if(x<4||x>MW-4||y<8||y>MH-2)return false;for(const s of SOL)if(x-2<s[0]+s[2]&&x+2>s[0]&&y-2<s[1]+s[3]&&y+1>s[1])return false;return true}
+function atualizaBola(dt){if(!E.itens.bola)return;const b=bola,nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;
+  if(livreB(nx,b.y))b.x=nx;else b.vx*=-.6;if(livreB(b.x,ny))b.y=ny;else b.vy*=-.6;
+  const f=Math.pow(.3,dt);b.vx*=f;b.vy*=f;if(Math.hypot(b.vx,b.vy)<4)b.vx=b.vy=0;
+  if(Math.hypot(b.x-pl.x,b.y-pl.y)<7&&pl.anda>0)chuta(b.x-pl.x,b.y-pl.y,E.deBike?140:100,'pl');
+  if(!kidsAqui())return;
+  for(const k of KIDS){const d=Math.hypot(b.x-k.x,b.y-k.y);k.cd=(k.cd||0)-dt;if(d<70&&k.cd<=0&&ehPraca(b.x,b.y-4)){k.tx=b.x;k.ty=b.y;k.t=1}
+    if(d<9&&k.cd<=0){k.cd=1.2;if(b.ult==='pl'){const a=E.amiz[k.n]=Math.min(5,(E.amiz[k.n]||0)+1);salvar();if(a===3){toast(`${k.n} virou seu amigo! Agora troca 2 vezes por dia.`);SOM.rara()}else balao(`${k.n}: Boa! Toma de volta!`,1800)}
+      chuta(pl.x-b.x+(Math.random()-.5)*30,pl.y-b.y+(Math.random()-.5)*30,130,k.n)}}}
+$('bBike').onclick=()=>{E.deBike=!E.deBike;SOM.tique();hud();salvar()};
+$('bPipa').onclick=()=>{ac();if(!ehPraca(pl.x,pl.y-4)||E.min<480||E.min>=1080)balao('Pipa só dá pra soltar <b>na praça, de dia</b>, longe dos fios dos postes!');else{pipaT=25;SOM.nova();if(kidsAqui())balao(`${KIDS[Math.random()*3|0].n}: Que pipa bonita! <b>Cuidado com o fio!</b>`)}};
+/* ---------- MISSÕES ---------- */
+const MISS={jornal:{t:'Levar o jornal do Seu Zé pra Dona Rita',r:4,n:2},bala:{t:'Comprar uma bala na doceria e dar pro Juninho',r:3,n:2},
+ perdida:{t:'Achar a figurinha que a Bia perdeu',r:5,n:2},gude:{t:'Achar a bolinha de gude do Tavinho',r:4,n:2},
+ oi:{t:'Dar um oi pra Bia, o Juninho e o Tavinho',r:2,n:3},pacote:{t:'Abrir um pacotinho de figurinhas',r:2,n:1},
+ colar:{t:'Colar 3 figurinhas no álbum',r:3,n:3},troca:{t:'Fazer uma troca com alguém da praça',r:3,n:1}};
+const ESCONDE=[[30,84],[250,130],[566,215],[566,300],[428,300],[300,470],[20,250],[200,30]];
+function gerarMissoes(){if(E.missDia===E.dia)return;E.missDia=E.dia;const sp=[...ESCONDE].sort(()=>Math.random()-.5);
+  E.missoes=Object.keys(MISS).sort(()=>Math.random()-.5).slice(0,3).map((id,j)=>{const m={id,p:0};if(id==='perdida'||id==='gude'){m.x=sp[j][0];m.y=sp[j][1]}return m});salvar();missHUD()}
+function missHUD(){$('bMiss').textContent=`Missões ${E.missoes.filter(m=>m.ok).length}/${E.missoes.length}`}
+function evento(tipo,d){let msg='',mud=0;
+  for(const m of E.missoes){if(m.ok)continue;const id=m.id;
+    if(id==='jornal'){if(tipo==='banca'&&m.p===0){m.p=1;mud=1;setTimeout(()=>toast('Seu Zé: Leva esse jornal pra Dona Rita?'),400)}else if(tipo==='falar'&&d==='Rita'&&m.p===1){m.p=2;msg='Dona Rita: Meu jornal! <b>Obrigada, meu bem.</b>'}}
+    else if(id==='bala'){if(tipo==='doce'&&m.p===0){m.p=1;mud=1}else if(tipo==='falar'&&d==='Juninho'&&m.p===1&&E.doces>0){E.doces--;m.p=2;msg='Juninho: Uma bala de coco pra mim? <b>Valeu demais!</b>'}}
+    else if(id==='perdida'){if(tipo==='pegar'&&d==='perdida'){m.p=1;mud=1;toast('Achou uma figurinha caída! Parece ser da Bia.')}else if(tipo==='falar'&&d==='Bia'&&m.p===1){m.p=2;msg='Bia: Minha figurinha! <b>Achei que tinha perdido pra sempre!</b>'}}
+    else if(id==='gude'){if(tipo==='pegar'&&d==='gude'){m.p=1;mud=1;toast('Achou uma bolinha de gude azul! É do Tavinho.')}else if(tipo==='falar'&&d==='Tavinho'&&m.p===1){m.p=2;msg='Tavinho: Minha bolinha favorita! <b>Brigadão!</b>'}}
+    else if(id==='oi'){if(tipo==='falar'&&KIDS.some(k=>k.n===d)){m.q=m.q||[];if(!m.q.includes(d)){m.q.push(d);m.p=m.q.length;mud=1}}}
+    else if(tipo===id){m.p++;mud=1}
+    if(m.p>=MISS[id].n){m.ok=true;mud=1;E.moedas+=MISS[id].r;const r=MISS[id].r;setTimeout(()=>{toast(`Missão cumprida! +${r} moedas`);SOM.moeda();pula($('cMoedas'));hud()},msg?900:300)}}
+  if(mud||msg){salvar();hud();missHUD()}return msg}
+function dica(m){const D={jornal:['Passe na banca do Seu Zé.','Leve o jornal pra Dona Rita, na doceria.'],bala:['Compre uma bala na doceria.','Dê a bala pro Juninho, na praça.'],perdida:['Procure um brilho pelo bairro...','Devolva a figurinha pra Bia, na praça.'],gude:['Procure um brilho pelo bairro...','Devolva a bolinha pro Tavinho, na praça.'],oi:[`Já falou com: ${(m.q||[]).join(', ')||'ninguém'}`]}[m.id];return D?D[Math.min(m.p,D.length-1)]:`${m.p} de ${MISS[m.id].n}`}
+$('bMiss').onclick=()=>{ac();SOM.tique();modal(`<h3>Missões de hoje</h3><div class="miss">${E.missoes.map(m=>`<div class="${m.ok?'ok':''}"><b>${m.ok?'✓ ':''}${MISS[m.id].t}</b><span>${m.ok?'Feita!':dica(m)} · +${MISS[m.id].r} moedas</span></div>`).join('')}</div><button class="btn verde" id="mOk">Bora!</button>`)};
+/* ---------- TROCAS E DOCERIA ---------- */
+function ofertasDia(){if(E.ofDia===E.dia)return;E.ofDia=E.dia;E.trocas={};
+  for(const k of KIDS){const n=3+((E.amiz[k.n]||0)>=3?1:0),out=[],falta=FIGS.map((f,i)=>i).filter(i=>!tem(i));if(falta.length)out.push(falta[Math.random()*falta.length|0]);
+    while(out.length<n){const r=Math.random(),rar=k.n==='Tavinho'?(r<.15?2:r<.6?1:0):k.n==='Juninho'?(r<.06?2:r<.45?1:0):(r<.03?2:r<.2?1:0);const pool=FIGS.map((f,i)=>i).filter(i=>FIGS[i][2]===rar&&!out.includes(i));if(!pool.length)break;out.push(pool[Math.random()*pool.length|0])}
+    E.of[k.n]=out}salvar()}
+function falaKid(k){k.t=4;k.tx=k.x;k.ty=k.y;k.dir=Math.abs(pl.x-k.x)>Math.abs(pl.y-k.y)?(pl.x<k.x?2:3):(pl.y<k.y?1:0);
+  const msg=evento('falar',k.n);if(msg){balao(msg,4500);return}
+  const a=E.amiz[k.n]||0;modal(`<h3>${k.n}</h3><p>${k.fala.replace(/^[^:]+: /,'')}</p><p style="font-size:14px;opacity:.8">${k.regra}${a>=3?' <b>Vocês são amigos: troca 2 vezes por dia.</b>':''}</p><div class="duas"><button class="btn claro" id="mOk">Tchau!</button><button class="btn verde" id="mTr">Trocar figurinhas</button></div>`);$('mTr').onclick=()=>trocaUI(k)}
+function trocaUI(k){ofertasDia();const max=1+((E.amiz[k.n]||0)>=3?1:0),feitas=E.trocas[k.n]||0;
+  if(feitas>=max){modal(`<h3>${k.n}</h3><p>Já troquei hoje! <b>Amanhã eu trago outras.</b></p><button class="btn claro" id="mOk">Tá bom</button>`);return}
+  const of=E.of[k.n]||[];let esc=null,sel=[];
+  const passo1=()=>{if(!of.length){modal(`<h3>${k.n}</h3><p>Acabaram as minhas figurinhas de troca por hoje!</p><button class="btn claro" id="mOk">Tá bom</button>`);return}
+    modal(`<h3>Troca com ${k.n}</h3><p>${k.regra}</p><p><b>Qual você quer?</b></p><div class="resumo" style="grid-template-columns:repeat(${of.length},minmax(0,1fr))">${of.map((i,j)=>`<button class="opc" data-j="${j}">${figHTML(i)}<small>${tem(i)?'Já tenho':'Falta!'}</small></button>`).join('')}</div><button class="btn claro" id="mOk">Agora não</button>`);
+    document.querySelectorAll('#caixa .opc').forEach(b=>b.onclick=()=>{SOM.tique();esc=of[+b.dataset.j];sel=[];passo2()})};
+  const passo2=()=>{const el=Object.entries(E.rep).filter(([i,n])=>n>0&&k.aceita(+i));
+    if(el.reduce((a,[i,n])=>a+n,0)<k.preco){modal(`<h3>Troca com ${k.n}</h3><p>Você não tem repetidas que ${k.n==='Bia'?'ela':'ele'} aceita. ${k.regra}</p><button class="btn claro" id="mOk">Tá bom</button>`);return}
+    modal(`<h3>Troca com ${k.n}</h3><p>Escolha <b>${k.preco} repetida${k.preco>1?'s':''}</b> pra dar:</p><div class="grade-rep">${el.map(([i,n])=>`<button class="opc" data-i="${i}">${figHTML(+i)}<small>x${n}</small></button>`).join('')}</div><div class="duas"><button class="btn claro" id="mVolta">Voltar</button><button class="btn verde" id="mTroca" disabled>Trocar!</button></div>`);
+    const bs=[...document.querySelectorAll('#caixa .opc')];
+    bs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ja=sel.filter(x=>x===i).length;if(ja<E.rep[i]&&sel.length<k.preco)sel.push(i);else sel=sel.filter(x=>x!==i);bs.forEach(c=>c.classList.toggle('sel',sel.includes(+c.dataset.i)));$('mTroca').disabled=sel.length<k.preco;SOM.tique()});
+    $('mVolta').onclick=passo1;
+    $('mTroca').onclick=()=>{sel.forEach(i=>{E.rep[i]--;if(!E.rep[i])delete E.rep[i]});const nova=!tem(esc);if(nova)E.bolo.push(esc);else E.rep[esc]=(E.rep[esc]||0)+1;
+      E.of[k.n]=of.filter(x=>x!==esc);E.trocas[k.n]=feitas+1;salvar();hud();SOM.nova();vibra(20);
+      modal(`<h3>Troca feita!</h3><div style="width:110px;margin:0 auto 10px">${figHTML(esc)}</div><p>${k.n}: ${k.obrigado}${nova?' <b>Essa é nova pra você!</b> Foi pro bolo de colar.':''}</p><button class="btn verde" id="mOk">Valeu!</button>`);evento('troca')}};
+  passo1()}
+function paga(n){for(const i of Object.keys(E.rep).map(Number).sort((a,b)=>VENDA[FIGS[a][2]]-VENDA[FIGS[b][2]])){while(n>0&&E.rep[i]>0){E.rep[i]--;n--}if(!E.rep[i])delete E.rep[i];if(!n)break}}
+function doceria(){const msg=evento('falar','Rita');if(msg){balao(msg,4500);return}
+  const nr=Object.values(E.rep).reduce((a,b)=>a+b,0);
+  modal(`<h3>Doceria da Dona Rita</h3><p>Aqui se paga com <b>figurinha repetida</b>! Você tem ${nr}. No bolso: ${E.doces} bala${E.doces===1?'':'s'}.</p><div style="display:grid;gap:8px"><button class="btn" id="dBala">Bala de coco · 1 repetida</button><button class="btn rosa" id="dChi">Chiclete com figurinha · 2 repetidas</button><button class="btn claro" id="mOk">Tchau, Dona Rita!</button></div>`);
+  $('dBala').disabled=nr<1;$('dChi').disabled=nr<2;
+  $('dBala').onclick=()=>{paga(1);E.doces++;SOM.moeda();salvar();hud();$('modal').classList.remove('on');evento('doce');balao('Dona Rita: Uma bala de coco fresquinha pra você!')};
+  $('dChi').onclick=()=>{paga(2);const rar=sorteiaRaridade(false),pool=FIGS.map((f,i)=>i).filter(i=>FIGS[i][2]===rar),i=pool[Math.random()*pool.length|0],nova=!tem(i);if(nova)E.bolo.push(i);else E.rep[i]=(E.rep[i]||0)+1;salvar();hud();(nova?SOM.nova:SOM.rep)();
+    modal(`<h3>Chiclete Bolinha!</h3><div style="width:110px;margin:0 auto 10px">${figHTML(i)}</div><p>Dentro do papel veio <b>${FIGS[i][0]}</b>${nova?'. <b>É nova!</b> Foi pro bolo de colar.':'. Essa é repetida.'}</p><button class="btn verde" id="mOk">Legal!</button>`)}}
 let tAnt=performance.now(),tq=0,salvoEm=0;
 function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-tAnt)/1000));tAnt=ts;tq++;if(tq%180===0)piscar=8;if(piscar)piscar--;
   if(telaAtual==='banca')cena(tq);
-  if(telaAtual==='rua'){if(!ocupadoUI()){atualizaPl(dt);atualizaKids(dt);relogio(dt)}camera(dt);alvo();desenhaMundo(tq);if(ts-salvoEm>3000){salvoEm=ts;E.px=pl.x;E.py=pl.y;salvar()}}
+  if(telaAtual==='rua'){ATIVOS=[pl,...(ritaAqui()?[rita]:[]),...(kidsAqui()?KIDS:[])];if(!ocupadoUI()){atualizaPl(dt);if(kidsAqui())atualizaKids(dt);atualizaBola(dt);pipaT=Math.max(0,pipaT-dt);relogio(dt)}camera(dt);alvo();desenhaMundo(tq);if(ts-salvoEm>3000){salvoEm=ts;E.px=pl.x;E.py=pl.y;salvar()}}
   requestAnimationFrame(loop)}
 
-hud();falaPadrao();ajusta();camera(0,true);requestAnimationFrame(loop);if(E.anunciar.length)setTimeout(anuncia,600);
+gerarMissoes();missHUD();hud();falaPadrao();ajusta();camera(0,true);requestAnimationFrame(loop);if(E.anunciar.length)setTimeout(anuncia,600);
 }
 </script>
 </body>
