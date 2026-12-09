@@ -243,7 +243,7 @@ function curupira(o) {
   for (const [fase, lado] of [[0, -1], [Math.PI, 1]]) { let kn, an;
     if (anda) { const s = Math.sin(ph + fase), up = Math.max(0, Math.cos(ph + fase)); an = [24 * s, -9 - 15 * up]; kn = [(Hq[0] + an[0]) / 2 + 10 + 6 * up, (Hq[1] + an[1]) / 2 - 2 * up]; }
     else if (ag) { an = [lado * 7, -9]; kn = [26 + lado * 5, -72 + lado * 4]; }
-    else if (sent) { an = [36 + lado * 7, -9]; kn = [34 + lado * 3, -50]; }
+    else if (sent) { an = [34 + lado * 12, -9 - (lado < 0 ? 3 : 0)]; kn = [32 + lado * 6, -50]; }
     else { an = [lado * 5, -9]; kn = [6 + lado * 2, -54 + bob * 0.5]; }
     pernas.push([kn, an, lado]); }
   // braços
@@ -256,17 +256,26 @@ function curupira(o) {
   const seg = (a, b, w0, w1, e) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
     g.beginPath(); g.moveTo(a[0] + nx * (w0 / 2 + e), a[1] + ny * (w0 / 2 + e)); g.lineTo(b[0] + nx * (w1 / 2 + e), b[1] + ny * (w1 / 2 + e)); g.lineTo(b[0] - nx * (w1 / 2 + e), b[1] - ny * (w1 / 2 + e)); g.lineTo(a[0] - nx * (w0 / 2 + e), a[1] - ny * (w0 / 2 + e)); g.fill();
     g.beginPath(); g.arc(a[0], a[1], w0 / 2 + e, 0, 6.28); g.fill(); g.beginPath(); g.arc(b[0], b[1], w1 / 2 + e, 0, 6.28); g.fill(); };
-  const pe = (an, e) => {   // calcanhar arredondado na FRENTE (+x), sola e dedos para TRÁS (-x)
-    g.beginPath(); g.moveTo(an[0] - 4, an[1] - 6 - e); g.quadraticCurveTo(an[0] + 11 + e, an[1] - 6, an[0] + 9 + e, an[1] + 4 + e);
-    g.lineTo(an[0] - 20, an[1] + 9 + e); g.quadraticCurveTo(an[0] - 27, an[1] + 9 + e, an[0] - 30 - e, an[1] + 6); g.lineTo(an[0] - 20, an[1] + 1); g.closePath(); g.fill();
-    for (let d = 0; d < 5; d++) { g.beginPath(); g.ellipse(an[0] - 31 - d * 0.8, an[1] + 7.5 - d * 2.9, 5.4 + e - d * 0.5, 2.9 + e, 0.25, 0, 6.28); g.fill(); } };
+  const pe = (an, e) => {   // pé de perfil VIRADO PARA TRÁS: calcanhar arredondado na frente (+x), dedos atrás (-x)
+    const [ax, ay] = an;
+    g.beginPath();
+    g.moveTo(ax + 4 + e, ay - 13);                                               // trás do tornozelo
+    g.bezierCurveTo(ax + 6 + e, ay - 4, ax + 14 + e, ay - 1, ax + 12 + e, ay + 5);    // calcanhar
+    g.quadraticCurveTo(ax + 10, ay + 10 + e, ax + 3, ay + 10 + e);
+    g.quadraticCurveTo(ax - 12, ay + 6.5 + e, ax - 26, ay + 10 + e);             // arco da sola até a planta
+    g.lineTo(ax - 34, ay + 10 + e);
+    g.lineTo(ax - 32, ay - 1 - e);                                                // base dos dedos (em cima)
+    g.quadraticCurveTo(ax - 18, ay - 4 - e, ax - 5 - e, ay - 13);                 // peito do pé até a frente do tornozelo
+    g.closePath(); g.fill();
+    // dedos separados na ponta de trás: dedão embaixo, os outros um pouco acima e menores
+    for (const [dx, dy, rx, ry] of [[-41, 6.5, 8, 4.4], [-37.5, 1.5, 6, 3.4], [-34.5, -2, 5, 3], [-31.5, -4.8, 4.2, 2.6]]) { g.beginPath(); g.ellipse(ax + dx, ay + dy, rx + e, ry + e, 0.12, 0, 6.28); g.fill(); }
+  };
   const tronco = e => {   // tronco de criança: costas curvas, barriguinha
     const ax = Sh[0] - Hq[0], ay = Sh[1] - Hq[1], L = Math.hypot(ax, ay), ux = ax / L, uy = ay / L, vx = -uy, vy = ux;   // v aponta para trás (-x) quando de pé
     const P = (u, v) => [Hq[0] + ux * L * u - vx * v, Hq[1] + uy * L * u - vy * v];
     const pts = [P(-0.08, -15 - e), P(0.35, -19 - e), P(0.72, -16 - e), P(1.02, -12 - e), P(1.08, 4), P(1.0, 14 + e), P(0.72, 16 + e), P(0.38, 20 + e), P(0.06, 15 + e)];
     g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); g.fill();
-    // tanga de fibra
-    g.beginPath(); for (let i = 0; i <= 9; i++) { const q0 = P(-0.02, -13 + i * 2.9); g.lineTo(q0[0], q0[1]); g.lineTo(q0[0] + 1 - i * 0.1, q0[1] + 14 + (i % 2) * 6 + e); } g.lineTo(P(0.05, 13)[0], P(0.05, 13)[1]); g.fill(); };
+  };
   const cabecaF = e => {   // perfil: nuca redonda, testa, sobrancelha, nariz pequeno, lábios, queixo
     g.save(); g.translate(C[0], C[1]); g.rotate(inc * 0.6);
     g.beginPath(); g.moveTo(-2, -25 - e);
@@ -285,6 +294,7 @@ function curupira(o) {
   if (o.rim) for (const [cor, ddx, ddy, al] of o.rim) { g.save(); g.translate(ddx / k * dir, ddy / k); g.globalAlpha *= al; corpo(cor, 0); g.restore(); }
   if (fogo > 0) { g.save(); g.translate(0, -2 / k); g.globalAlpha *= 0.55 * fogo; corpo('#c2451c', 0); g.restore(); }   // borda quente do próprio fogo nos ombros/cabeça
   corpo(SIL, 0);
+  { const pf = pernas.find(p2 => p2[2] === 1)[1]; g.save(); g.fillStyle = '#2f5c50'; g.translate(-1.6, -1.6); pe(pf, 0); g.restore(); g.fillStyle = SIL; pe(pf, 0); }   // contorno do pé da frente (separa os dois pés)
   // JUBA DE FOGO: línguas de chama em 3 camadas (vermelho escuro → laranja → miolo dourado), saindo do couro cabeludo para cima e para trás
   if (fogo > 0) { g.save(); g.translate(C[0], C[1]); g.rotate(inc * 0.6);
     g.save(); g.globalCompositeOperation = 'screen'; const hg = g.createRadialGradient(-8, -34, 0, -8, -34, 120); hg.addColorStop(0, `rgba(255,120,40,${0.5 * fogo})`); hg.addColorStop(0.45, `rgba(255,75,26,${0.16 * fogo})`); hg.addColorStop(1, 'rgba(255,75,26,0)'); g.fillStyle = hg; g.fillRect(-130, -160, 260, 260); g.restore();
