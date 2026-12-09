@@ -68,6 +68,17 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   republicar com publish_files + base_version). Rua com fachada "Mercadinho da Esquina" (nome provisório), entrar,
   vassoura/varrer, caixa/repor, clientes sujam e esvaziam, relógio 7h–22h, loja fecha 20h. Imagens geradas por
   `arte/ferramentas/exportar_demo.py`. Separada do jogo principal; esperando o criador testar.
+- **PRÓXIMA SESSÃO (09/12): começar a ETAPA 1 do PLANO.** O criador testou a demo e achou 3 problemas (corrigir junto):
+  1) menino anda por cima da prateleira baixa (em `OBS`, `[120,84,150,96]` começa baixo demais; o móvel desenhado
+  começa ~y 70; revisar todos os bloqueios); 2) demo sem botão "Tela cheia" (o jogo principal tem);
+  3) não vira a tela no app do Claude: usar tela cheia + `screen.orientation.lock('landscape')`, testar no Android.
+  Etapa 1 = lojinha da família DENTRO do jogo principal (recomendado; confirmar com o criador) com clientes que pegam
+  produto e pagam no balcão, repor/varrer/atender; **regra da fonte** (nada aparece sem origem: cliente só compra se tem
+  produto, prateleira só enche se repõe, estoque custa dinheiro da loja); dinheiro vem do trabalho e de 2–3 serviços
+  no bairro (ex.: entregas); mesada só se ajudou no dia; repetida vale pouco; álbum vira compra com dinheiro ganho.
+  Feedback do criador vem em **lista de incômodos** (corrigir tudo num pedido só). Lições do canal Giroka (Claude +
+  ChatGPT, HTML único): um sistema por vez, mostrar cedo; manter fundo magenta (melhor que "transparente" do GPT);
+  não usar os temas de coleção do BAFO dele (Arraiá, Lendas etc.); não trocar de conta para burlar limite.
 - **Antes:** o criador testa e manda ajustes. Ideias futuras: Patinete, Videogame, bafo, salgadinho com cartinhas,
   ovo surpresa com bonequinhos, álbum 2, festa junina, sons reais. Phaser só se o jogo crescer para vários mapas.
 
