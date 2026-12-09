@@ -699,8 +699,20 @@ function textosTodos(T) {   // caixas de texto para a checagem de leitura
   else { add('cta1', 'VOCÊ SOBREVIVERIA?', 150, 570, 930, 690); if (T > 55.4) add('cta2', 'COMENTA', 280, 710, 800, 850); }
   return o;
 }
+function capa(T) {   // capa do vídeo (?capa=1)
+  mata({ x: 700, y: 1255, z: 2.3 }, T, () => sentado(T, { cabeca: 1, fogo: 1.45, olhos: 1.5 }), { feixes: 0.8 });
+  acabamento();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const sg = g.createLinearGradient(0, 0, 0, 760); sg.addColorStop(0, 'rgba(2,6,5,.9)'); sg.addColorStop(0.55, 'rgba(2,6,5,.75)'); sg.addColorStop(1, 'rgba(2,6,5,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, 760);
+  g.textAlign = 'center'; g.fillStyle = TXT; g.font = '900 86px "Inter Display"'; g.fillText('COMO SOBREVIVER', W / 2, 400);
+  g.fillStyle = VERM; g.font = '900 132px "Inter Display"'; g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 24; g.fillText('AO CURUPIRA', W / 2, 545); g.restore();
+  g.fillStyle = VERM; g.fillRect(W / 2 - 90, 580, 180, 8);
+  g.save(); g.translate(W / 2, 1530); g.rotate(-0.04); g.scale(0.74, 0.74); cartao3Regras(); g.restore();
+  g.textAlign = 'left'; g.fillStyle = TXT; g.globalAlpha = .9; g.font = '700 30px "JetBrains Mono"'; g.fillText('ARQUIVO 02 · CURUPIRA', 150, 300); g.globalAlpha = 1;
+}
 function render(t) {
   const T = t + INI;
+  if (q.get('capa')) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.globalCompositeOperation = 'source-over'; return capa(T); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.globalCompositeOperation = 'source-over';
   if (T < B.cria) gancho(T); else if (T < B.intro) cria(T); else if (T < B.r1) intro(T); else if (T < B.r2) regra1(T); else if (T < B.r3) regra2(T);
   else if (T < B.conseq) regra3(T); else if (T < B.recap) conseq(T); else if (T < B.cta) recap(T); else cta(T);
