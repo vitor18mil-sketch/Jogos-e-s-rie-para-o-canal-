@@ -20,8 +20,12 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   segundos, a criatura em uma frase, 3 regras (uma por cena), o susto final, "Você sobreviveria? Comenta."
 - **Tem narração** (exceção à regra "sem narração"): o criador gera a voz no CapCut Pro, sempre a mesma voz.
 - Regras tiradas da lenda; o que for adaptação nossa é dito na legenda. Nunca apresentar como "história real".
-- Piloto: `episodios/sobreviver-01-corpo-seco.md`, feito com a arte que já existe. Próximos monstros:
-  Curupira, Cuca, Boitatá, Saci, Mula-sem-cabeça.
+- Piloto: `episodios/sobreviver-01-corpo-seco.md`. Ep. 1 Corpo-Seco aprovado (v2, 08/12/2026, `producao/sobreviver-01-corpo-seco/`).
+- Ep. 2 Curupira (09/12/2026, `producao/sobreviver-02-curupira/`): mata atlântica à noite, paleta verde-esmeralda/petróleo,
+  luar menta, cabelo de fogo, pés virados para trás. Sons em `sons/07_curupira_freesound_CC0/`.
+- **Cada episódio tem cenário, paleta e características próprias** (pedido do criador); só cartões/letreiros seguem o padrão da série.
+- Render: `sh producao/render.sh <pasta> stills <t…>` / `video <ini> <dur> <saída>`; som: `sh producao/<pasta>/som.sh` (−14 LUFS).
+- Próximos monstros: Cuca, Boitatá, Saci, Mula-sem-cabeça.
 - Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
 
 ## Como o criador trabalha (SEMPRE lembrar)

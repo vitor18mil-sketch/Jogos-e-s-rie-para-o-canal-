@@ -93,7 +93,7 @@ const TRONCO_CAIDO = [[70, 1640], [420, 1585]];
   { const hz = q.createLinearGradient(0, HOR - 90, 0, HOR + 160); hz.addColorStop(0, 'rgba(26,60,52,0)'); hz.addColorStop(0.36, 'rgba(26,60,52,.85)'); hz.addColorStop(1, 'rgba(26,60,52,0)'); q.fillStyle = hz; q.fillRect(BX, HOR - 90, BW, 250); }   // névoa que esconde a linha do horizonte
   // árvores médias (antes do chão-frente)
   const r = rng(5);
-  for (const [x, yb, w] of [[300, 1268, 64], [780, 1250, 48], [430, 1222, 34], [690, 1214, 30], [160, 1236, 44], [990, 1228, 40], [-120, 1300, 90], [1180, 1290, 80]]) tronco(q, x, yb, w, '#0b1a15', '#3d7064', 100 + x, 0.9);
+  for (const [x, yb, w] of [[300, 1268, 64], [780, 1250, 48], [430, 1222, 34], [690, 1214, 30], [160, 1236, 44], [990, 1228, 40], [-120, 1300, 90], [1180, 1290, 80]]) tronco(q, x, yb, w, '#0b1a15', '#3d7064', 100 + x, 0.35);
   palmeira(q, 540, 1232, 560, '#0c1c17', 7); palmeira(q, 860, 1240, 470, '#0c1c17', 8);
   // folhiço: milhares de folhas pequenas no chão (cor de folha morta com luar)
   for (let i = 0; i < 5200; i++) { const y = HOR + Math.pow(r(), 0.8) * (H - HOR), x = BX + r() * BW, p = prof(y), cs = ['#1b2a20', '#22301f', '#2a2a1c', '#162319', '#30362a'];
@@ -101,8 +101,8 @@ const TRONCO_CAIDO = [[70, 1640], [420, 1585]];
   q.globalAlpha = 1;
   // trilha de lama (mais escura e lisa), com borda irregular
   q.fillStyle = '#0c120f'; q.beginPath();
-  for (let s = 0; s <= 1.0001; s += 0.01) { const [x, y] = TRILHA(s), w = larg(y); q.lineTo(x - w / 2 + 10 * Math.sin(s * 40), y); }
-  for (let s = 1; s >= 0; s -= 0.01) { const [x, y] = TRILHA(s), w = larg(y); q.lineTo(x + w / 2 + 10 * Math.sin(s * 37 + 2), y); } q.fill();
+  for (let s = 0; s <= 1.0001; s += 0.01) { const [x, y] = TRILHA(s), w = larg(y); q.lineTo(x - w / 2 + w * 0.035 * Math.sin(s * 40), y); }
+  for (let s = 1; s >= 0; s -= 0.01) { const [x, y] = TRILHA(s), w = larg(y); q.lineTo(x + w / 2 + w * 0.035 * Math.sin(s * 37 + 2), y); } q.fill();
   // marcas de lama e brilho úmido
   for (let i = 0; i < 260; i++) { const s = r(), [x, y] = TRILHA(s), w = larg(y), p = prof(y); q.fillStyle = r() < 0.5 ? '#141c17' : '#070b09'; q.beginPath(); q.ellipse(x + (r() - .5) * w * 0.8, y, (8 + r() * 26) * p, (2 + r() * 4) * p, 0, 0, 6.28); q.fill(); }
   // poças que refletem o luar
@@ -364,19 +364,25 @@ function luzLamp(x, y, chao, f, R = 380) {   // a lamparina ilumina o chão e o 
   lg = g.createRadialGradient(x, y, 0, x, y, R * 0.6); lg.addColorStop(0, `rgba(255,196,107,${0.38 * f})`); lg.addColorStop(1, 'rgba(255,196,107,0)'); g.fillStyle = lg; g.fillRect(x - R, y - R, 2 * R, 2 * R);
   g.restore();
 }
-function veado(x, y, k, dir, T, filhote = false, cab = 0) {   // veada (e filhote): silhueta com borda de luar
+function veado(x, y, k, dir, T, filhote = false, alerta = 0) {   // veada (ou filhote) de perfil, olhando para +x; alerta: ergue a cabeça
   g.save(); g.translate(x, y); g.scale(k * dir, k);
-  const des = (cor, ox, oy) => { g.save(); g.translate(ox, oy); g.fillStyle = cor; g.strokeStyle = cor; g.lineCap = 'round';
-    g.beginPath(); g.ellipse(0, -120, 70, 34, 0, 0, 6.28); g.fill();
-    g.lineWidth = 9; for (const [lx, sw] of [[-48, 0], [-34, 1], [40, 2], [54, 3]]) { const a = 0.08 * Math.sin(T * 1.5 + sw); g.beginPath(); g.moveTo(lx, -110); g.lineTo(lx + Math.sin(a) * 40, -60); g.lineTo(lx + 4, 0); g.stroke(); }
-    const ca = -0.3 * cab + 0.05 * Math.sin(T * 0.8); g.save(); g.translate(56, -138); g.rotate(-0.9 + ca); g.lineWidth = 20; g.beginPath(); g.moveTo(0, 0); g.lineTo(58, 0); g.stroke(); g.translate(64, 0); g.rotate(1.2 - ca);
-    g.beginPath(); g.ellipse(14, 0, 28, 14, 0, 0, 6.28); g.fill(); g.beginPath(); g.ellipse(-4, -14, 7, 16, -0.6, 0, 6.28); g.fill(); g.restore();
-    g.beginPath(); g.ellipse(-70, -134, 9, 14, 0.8, 0, 6.28); g.fill(); g.restore(); };
-  des('#3a6b5d', -3, -2); des(SIL, 0, 0);
-  if (filhote) { g.fillStyle = '#4a7a6a'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(-40 + i * 12, -128 + (i % 2) * 10, 3.5, 0, 6.28); g.fill(); } }
+  const resp = 1.5 * Math.sin(T * 1.6), cab = -0.55 + 0.55 * alerta + 0.05 * Math.sin(T * 0.7);   // cabeça baixa (pastando) → erguida
+  const perna = (pts, w0, w1) => { g.lineCap = 'round'; for (let i = 0; i < pts.length - 1; i++) { g.lineWidth = mix(w0, w1, i / (pts.length - 1)); g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[i + 1][0], pts[i + 1][1]); g.stroke(); } };
+  const forma = (cor, ox, oy) => { g.save(); g.translate(ox, oy); g.fillStyle = cor; g.strokeStyle = cor;
+    perna([[-58, -118], [-70, -66], [-62, -30], [-60, 0]], 14, 5); perna([[-44, -116], [-50, -64], [-44, -30], [-42, 0]], 12, 5);   // traseiras (jarrete para trás)
+    perna([[48, -112], [52, -60], [50, 0]], 11, 5); perna([[62, -112], [66, -58], [68, 0]], 11, 5);                                    // dianteiras
+    g.beginPath(); g.moveTo(70, -150 + resp); g.bezierCurveTo(30, -164 + resp, -40, -162 + resp, -78, -146); g.bezierCurveTo(-92, -136, -90, -112, -72, -106);   // dorso e garupa
+    g.bezierCurveTo(-30, -98, 30, -100, 62, -108); g.bezierCurveTo(80, -114, 84, -136, 70, -150 + resp); g.fill();                        // barriga e peito
+    g.beginPath(); g.ellipse(-86, -140, 7, 12, 0.6, 0, 6.28); g.fill();                                                                     // rabinho
+    g.save(); g.translate(64, -144 + resp); g.rotate(cab);                                                                                 // pescoço + cabeça
+    g.beginPath(); g.moveTo(-14, 10); g.quadraticCurveTo(0, -50, 12, -86); g.lineTo(30, -82); g.quadraticCurveTo(22, -40, 18, 14); g.fill();
+    g.translate(22, -86); g.beginPath(); g.moveTo(-10, -6); g.bezierCurveTo(4, -18, 26, -10, 44, 6); g.quadraticCurveTo(46, 12, 38, 14); g.bezierCurveTo(22, 14, 2, 14, -8, 8); g.fill();   // cabeça com focinho
+    g.beginPath(); g.ellipse(-4, -20, 6, 17, -0.5, 0, 6.28); g.fill(); g.beginPath(); g.ellipse(6, -22, 5, 15, -0.25, 0, 6.28); g.fill();   // orelhas grandes
+    g.restore(); g.restore(); };
+  forma('#3f7a6a', -2.5, -2); forma(SIL, 0, 0);
+  if (filhote) { g.fillStyle = '#1e3a31'; const r = rng(3); for (let i = 0; i < 11; i++) { g.beginPath(); g.arc(-60 + r() * 110, -150 + r() * 34, 3 + r() * 2, 0, 6.28); g.fill(); } }   // pintas do filhote (discretas)
   g.restore();
 }
-
 // ================= A CENA =================
 // cam = {x, y, z}; atores() desenha personagens no plano do meio; opts: { lamp:{x,y,chao,f}, vaga, feixes, peg (0..1 quantas pegadas), pegBrilho, cogu, cipoNo }
 function mata(cam, T, atores, opts = {}) {
@@ -388,7 +394,7 @@ function mata(cam, T, atores, opts = {}) {
     feixes(T, opts.feixes ?? 1);
     // pegadas
     const np = Math.round((opts.peg ?? 1) * PEG.length);
-    for (let i = 0; i < np; i++) { const [px, py, p] = PEG[i]; pegada(px, py, p * 2.1, 0.1 * (i % 2 ? 1 : -1), '#050806');
+    for (let i = 0; i < np; i++) { const [px, py, p] = PEG[i]; pegada(px, py - 1.5 * p, p * 2.3, 0.1 * (i % 2 ? 1 : -1), '#3a5f53'); pegada(px, py, p * 2.3, 0.1 * (i % 2 ? 1 : -1), '#030504');
       if (opts.pegBrilho) { g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = opts.pegBrilho * (0.6 + 0.4 * Math.sin(T * 3 + i)); pegada(px, py - 1, p * 2.1, 0.1 * (i % 2 ? 1 : -1), '#3c6e60'); g.restore(); } }
     cogumelos(T, opts.cogu ?? 1);
     if (opts.lamp) luzLamp(opts.lamp.x, opts.lamp.y, opts.lamp.chao, opts.lamp.f, opts.lamp.R);
@@ -409,15 +415,6 @@ function acabamento() {
 const RIM = [['#3f7a6a', -2.5, -1.5, 1]];
 const fl = T => 1 + 0.1 * noise(T * 7) + 0.04 * Math.sin(T * 23);
 
-// ================= VITRINE (aprovação do visual) =================
-function vitrine(T) {
-  const s = Math.floor(T), t = T - s;
-  const C1 = [690, 1520], K1 = 1.65;
-  if (s === 0) mata({ x: 540, y: 960, z: 1 }, T, () => { manchaLuar(C1[0] - 10, C1[1] - 120, 260, 0.22); sombraPes(C1[0] + 20, C1[1], K1); raizAssento(C1[0] - 10, C1[1] - 2, K1 * 0.9); curupira({ x: C1[0], y: C1[1], k: K1, dir: -1, pose: 'sentado', T, rim: RIM }); });
-  else if (s === 1) mata({ x: 700, y: 1330, z: 2.4 }, T, () => { manchaLuar(C1[0] - 10, C1[1] - 120, 260, 0.22); raizAssento(C1[0] - 10, C1[1] - 2, K1 * 0.9); curupira({ x: C1[0], y: C1[1], k: K1, dir: -1, pose: 'sentado', T, rim: RIM, cabeca: 1 }); });
-  else if (s === 2) { const f = fl(T); mata({ x: 540, y: 1000, z: 1.05 }, T, () => { sombraPes(500, 1640, 1.05); const lp = cacador({ x: 500, y: 1640, k: 1.05, dir: 1, pose: 'anda', passo: 0.2, T, rim: [['#3f7a6a', -2.5, -1.5, 1], [LAMP, 3, -1, 0.5]] }); lamparina(lp[0], lp[1], f, 1.05); }, { lamp: { x: 580, y: 1540, chao: 1650, f }, pegBrilho: 0.5 }); }
-  else mata({ x: 560, y: 1700, z: 3.0 }, T, () => { sombraPes(560, 1790, 1.6); curupira({ x: 560, y: 1790, k: 1.6, dir: 1, pose: 'anda', passo: 0.1 + t * 0.4, T, rim: RIM }); }, { peg: 0.3 });
-}
 function raizF(pts, w0, w1, cor, borda) {   // raiz cheia que afina de w0 a w1, com borda de luar em cima
   const L = [], R = [], n = pts.length;
   for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1, w = mix(w0, w1, i / (n - 1)) * (1 + 0.12 * Math.sin(i * 1.9));
@@ -435,12 +432,271 @@ function raizAssento(x, y, k) {   // raiz grossa que sai da sumaúma, faz um arc
 function manchaLuar(x, y, R, a) { g.save(); g.globalCompositeOperation = 'screen'; const m = g.createRadialGradient(x, y, 0, x, y, R); m.addColorStop(0, `rgba(120,200,175,${a})`); m.addColorStop(1, 'rgba(120,200,175,0)'); g.fillStyle = m; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.restore(); }
 function sombraPes(x, y, k) { g.save(); g.fillStyle = 'rgba(2,5,4,.6)'; g.beginPath(); g.ellipse(x, y + 2, 46 * k, 9 * k, 0, 0, 6.28); g.fill(); g.restore(); }
 
+// ================= TEMPOS (tempo do vídeo; a voz entra em V = 0.3 s; ver narracao_palavras.txt) =================
+const B = { gancho: 0, cria: 3.56, pes: 6.84, rosto: 9.04, intro: 11.82, r1: 15.26, r2: 24.0, r3: 31.68, conseq: 43.6, recap: 48.5, cta: 53.62 };
+const kAt = y => prof(y) * 1.25;
+const C1 = [690, 1520], K1 = 1.65;                          // o Curupira sentado na raiz (plano aberto)
+const sentado = (T, o = {}) => { manchaLuar(C1[0] - 10, C1[1] - 120, 260, 0.22); sombraPes(C1[0] + 20, C1[1], K1); raizAssento(C1[0] - 10, C1[1] - 2, K1 * 0.9);
+  curupira({ x: C1[0], y: C1[1], k: K1, dir: -1, pose: 'sentado', T, rim: RIM, ...o }); };
+const RIM_L = [['#3f7a6a', -2.5, -1.5, 1], [LAMP, 3, -1, 0.5]];
+function preto(a) { if (a <= 0) return; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(0,0,0,${clamp(a)})`; g.fillRect(0, 0, W, H); }
+function escurece(a) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(2,6,5,${a})`; g.fillRect(0, 0, W, H); }
+function olhosBrasa(x, y, s, a, abre = 1) {   // par de olhos de brasa
+  if (a <= 0.01) return; for (const dx of [-9 * s, 9 * s]) { g.save(); g.globalCompositeOperation = 'screen'; const eg = g.createRadialGradient(x + dx, y, 0, x + dx, y, 22 * s); eg.addColorStop(0, `rgba(255,170,70,${0.75 * a})`); eg.addColorStop(1, 'rgba(255,80,30,0)'); g.fillStyle = eg; g.fillRect(x + dx - 22 * s, y - 22 * s, 44 * s, 44 * s); g.restore();
+    g.fillStyle = `rgba(255,226,160,${a})`; g.beginPath(); g.ellipse(x + dx, y, 4 * s, 2.6 * s * abre, 0, 0, 6.28); g.fill(); }
+}
+function pegadaLado(x, y, s, dirDedos, cor) { pegadaLado0(x, y - 1.6, s, dirDedos, '#3a5f53'); pegadaLado0(x, y, s, dirDedos, '#030504'); }
+function pegadaLado0(x, y, s, dirDedos, cor) {   // pegada vista de lado no chão: dedos para dirDedos (-1 esquerda, 1 direita)
+  g.save(); g.translate(x, y); g.scale(s * dirDedos, s * 0.4); g.fillStyle = cor;
+  g.beginPath(); g.ellipse(-4, 0, 16, 10, 0, 0, 6.28); g.fill(); g.beginPath(); g.ellipse(10, 0, 6, 8, 0, 0, 6.28); g.fill();
+  for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(24, -9 + k * 4.5, k === 4 ? 4.4 : 3, 0, 6.28); g.fill(); } g.restore();
+}
+
+// ---------- GANCHO (0 – 3.56): rente à lama, seguindo as pegadas; olhos piscam no fim da trilha ----------
+function gancho(T) {
+  const t = T, f = fl(T);
+  mata({ x: 560 + 10 * t, y: 1600 - 55 * t, z: 2.3 + 0.05 * t }, T, () => {
+    const pis = t > 1.6 && t < 2.6 ? (t < 1.8 ? lin(t, 1.6, 1.8) : t < 2.25 ? 1 : 1 - lin(t, 2.25, 2.45)) : 0;
+    olhosBrasa(588, 1268, 0.55, pis, t > 2.0 && t < 2.08 ? 0.1 : 1);
+  }, { lamp: { x: 560, y: 1800, chao: 1840, f: f * 0.9, R: 460 }, pegBrilho: 0.35 + 0.2 * Math.sin(T * 2) });
+}
+// ---------- O CURUPIRA (3.56 – 11.82) ----------
+function cria(T) {
+  if (T < B.pes) { const t = T - B.cria, fogo = 0.25 + 0.75 * ease(lin(T, 3.6, 4.3));
+    mata({ x: 560 + 60 * ease(lin(t, 0, 3.3)), y: 1000 + 120 * ease(lin(t, 0, 3.3)), z: 1.0 + 0.18 * ease(lin(t, 0, 3.3)) }, T, () => sentado(T, { fogo }));
+    preto(1 - lin(T, B.cria, B.cria + 0.25)); return; }
+  if (T < B.rosto) {   // pés virados para trás, andando, deixando pegadas ao contrário
+    const t = T - B.pes, x = 420 + 80 * t, y = 1790, k = 1.7;
+    mata({ x: 430 + 80 * t, y: 1745, z: 4.0 }, T, () => {
+      manchaLuar(x - 60, y - 40, 420, 0.22); for (let i = 0; i < 10; i++) { const px = x - 50 - i * 58; if (px < 250) break; pegadaLado(px, y + 6 + (i % 2) * 8, 1.0, -1); }   // os dedos apontam para trás (para de onde ele veio)
+      sombraPes(x, y, k); curupira({ x, y, k, dir: 1, pose: 'anda', passo: t * 0.9, T, rim: RIM }); }, { peg: 0 });
+    return; }
+  const t = T - B.rosto, cab = ease(lin(T, 9.3, 9.75)), fogo = 1 + 0.35 * ease(lin(T, 10.6, 11.2)) * (1 - lin(T, 11.5, 11.8));
+  mata({ x: 690 - 10 * t, y: 1290 + 6 * t, z: 2.6 + 0.12 * t }, T, () => sentado(T, { cabeca: cab, fogo, olhos: 1 + 0.4 * lin(T, 9.5, 9.9) }));
+}
+// ---------- ENTRADA (11.82 – 15.26): o caçador entra na mata ----------
+function intro(T) {
+  const t = T - B.intro, x = 300 + 70 * t, y = 1640, k = kAt(y), f = fl(T);
+  mata({ x: 540 + 20 * t, y: 1020, z: 1.05 }, T, () => { sombraPes(x, y, k); const lp = cacador({ x, y, k, dir: 1, pose: 'anda', passo: t * 0.85, T, rim: RIM_L }); lamparina(lp[0], lp[1], f, k); luzLamp(lp[0], lp[1], y + 10, f, 380); }, { pegBrilho: 0.25 });
+}
+// ---------- REGRA 1 (15.26 – 24.0) ----------
+function regra1(T) {
+  const f = fl(T);
+  if (T < 17.85) { const t = T - B.r1, x = 470, y = 1650, k = kAt(y);   // ele para e baixa a lamparina para ver as pegadas
+    mata({ x: 520, y: 1420, z: 1.55 + 0.03 * t }, T, () => { sombraPes(x, y, k); const lp = cacador({ x, y, k, dir: 1, pose: 'parado', T, rim: RIM_L }); lamparina(lp[0], lp[1], f, k); luzLamp(lp[0], lp[1], y + 10, f * 0.75, 380); }, { pegBrilho: 0.5, feixes: 0.7 });
+    return; }
+  if (T < 19.62) { const t = T - 17.85;   // "elas apontam para frente": a câmera sobe pela trilha seguindo as pegadas
+    mata({ x: 560, y: 1640 - 170 * ease(lin(t, 0, 1.77)), z: 2.4 }, T, () => {}, { pegBrilho: 0.75 + 0.25 * Math.sin(T * 4), lamp: { x: 470, y: 1720, chao: 1760, f: f * 0.8, R: 520 } });
+    return; }
+  if (T < 21.4) { const t = T - 19.62;   // "mas ele foi para o outro lado": o caçador some para dentro; o Curupira passa na frente, ao contrário
+    const hx = 600, hy = 1330 - 18 * t, hk = kAt(1330) * (1 - 0.04 * t), cx = 160 + 250 * t, cy = 1660, ck = 1.5;
+    mata({ x: 540, y: 1180, z: 1.25 }, T, () => {
+      const lp = cacador({ x: hx, y: hy, k: hk, dir: 1, pose: 'anda', passo: t * 0.8, T, rim: RIM_L }); lamparina(lp[0], lp[1], f, hk); luzLamp(lp[0], lp[1], hy + 6, f * 0.8, 240);
+      for (let i = 1; i < 6; i++) pegadaLado(cx - 60 - i * 58, cy + 6 + (i % 2) * 7, 0.85, -1);
+      sombraPes(cx, cy, ck); curupira({ x: cx, y: cy, k: ck, dir: 1, pose: 'anda', passo: t * 1.1, T, rim: RIM });
+    }, { pegBrilho: 0.4 });
+    return; }
+  const t = T - 21.4, lf = f * (1 - ease(lin(T, 22.4, 23.5)));   // "e quem segue não volta": a lamparina some na névoa
+  mata({ x: 590, y: 1220, z: 1.6 + 0.12 * t }, T, () => {
+    const hy = 1265 - 10 * t, hk = kAt(1265) * 0.95; const lp = cacador({ x: 598 + 4 * t, y: hy, k: hk, dir: 1, pose: 'anda', passo: t * 0.7, T, alfa: 1 - 0.7 * lin(T, 22.4, 23.5), rim: [['#3f7a6a', -2, -1, 0.6]] });
+    lamparina(lp[0], lp[1], lf, hk); luzLamp(lp[0], lp[1], hy + 4, lf * 0.7, 160);
+  }, { depois: () => { nevoa(T, 1250, 0.25 * lin(T, 21.6, 23.2), 10, 0.8, 21); nevoa(T, 1300, 0.2 * lin(T, 21.8, 23.4), -8, 0.9, 22); } });
+}
+// ---------- REGRA 2 (24.0 – 31.68) ----------
+const OLHOS = (() => { const r = rng(61), o = []; for (let i = 0; i < 22; i++) o.push([60 + r() * 960, 300 + r() * 1150, 0.5 + r() * 0.9, 29.85 + r() * 0.9]); return o; })();
+function regra2(T) {
+  const f = fl(T);
+  if (T < 27.1) { const t = T - B.r2, x = 360 + 40 * t, y = 1660, k = kAt(y);
+    mata({ x: 520, y: 1300, z: 1.3 }, T, () => { sombraPes(x, y, k); const lp = cacador({ x, y, k, dir: 1, pose: 'anda', passo: t * 0.5, T, rim: RIM_L }); lamparina(lp[0], lp[1], f, k); luzLamp(lp[0], lp[1], y + 10, f * 0.75, 340); }, { feixes: 0.7 });
+    return; }
+  if (T < 29.75) { const t = T - 27.1;   // a mira na veada com o filhote
+    mata({ x: 560 + 25 * t, y: 1380, z: 1.25 + 0.05 * t }, T, () => {
+      manchaLuar(760, 1380, 300, 0.25);
+      veado(780, 1480, 0.95, -1, T, false, ease(lin(T, 28.4, 28.9))); veado(900, 1488, 0.55, -1, T + 1.3, true, 0.3);
+      const x = 330, y = 1760, k = 1.3; sombraPes(x, y, k); cacador({ x, y, k, dir: 1, pose: 'mira', T, rim: RIM_L, treme: 0.3 }); lamparina(x - 70, y - 40, f, k * 0.9); luzLamp(x - 70, y - 20, y, f, 300);
+    });
+    return; }
+  // "ele vê tudo": a mata inteira abre os olhos
+  mata({ x: 540, y: 960, z: 1.02 }, T, () => {}, { feixes: 0.6, vaga: 0.2, cogu: 0.6 });
+  escurece(0.08);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [x, y, s, t0] of OLHOS) olhosBrasa(x, y, s, ease(lin(T, t0, t0 + 0.25)) * (0.75 + 0.25 * noise(T * 3 + x)), T > t0 + 0.8 && T < t0 + 0.88 ? 0.1 : 1);
+}
+// ---------- REGRA 3 (31.68 – 43.6) ----------
+const NO = [648, 1477];   // o nó no cipó (plano do Curupira)
+function cipoDoNo(T, x0, y1, aperto) {   // cipó que desce do alto até o chão, com o nó
+  const pts = []; for (let i = 0; i <= 24; i++) { const s = i / 24; pts.push([x0 + 6 * Math.sin(s * 3 + 1) + 3 * Math.sin(T * 0.8) * s, -40 + (y1 + 40) * s]); }
+  g.lineCap = 'round'; g.strokeStyle = '#5c9c88'; g.lineWidth = 14; g.beginPath(); pts.forEach(p => g.lineTo(p[0] - 2, p[1] - 1)); g.stroke();
+  g.strokeStyle = '#122a22'; g.lineWidth = 11; g.beginPath(); pts.forEach(p => g.lineTo(p[0], p[1])); g.stroke();
+  const ny = NO[1], nx = x0 + 6 * Math.sin(((ny + 40) / (y1 + 40)) * 3 + 1); g.fillStyle = '#5c9c88'; g.beginPath(); g.ellipse(nx - 2, ny - 2, 13 + 8 * aperto, 11 + 4 * aperto, 0.3, 0, 6.28); g.fill(); g.fillStyle = '#1f4237'; g.beginPath(); g.ellipse(nx, ny, 13 + 8 * aperto, 11 + 4 * aperto, 0.3, 0, 6.28); g.fill();
+  g.strokeStyle = '#2f5c50'; g.lineWidth = 2; g.beginPath(); g.ellipse(nx, ny, 13 + 8 * aperto, 11 + 4 * aperto, 0.3, 3.3, 5.4); g.stroke();
+  return [nx, ny];
+}
+function closeNo(T) {   // close: as mãos dão o nó no cipó, apertam e escondem a ponta
+  mata({ x: 300, y: 900, z: 2.6 }, T, () => {}, { feixes: 0.6, vaga: 0.6 }); escurece(0.35);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  manchaLuar(560, 900, 560, 0.3);                                   // luar por trás do cipó
+  luzLamp(640, 1600, 1900, fl(T) * 0.8, 620);                       // a lamparina (fora do quadro, embaixo) esquenta as mãos
+  const u = ease(lin(T, 35.15, 36.7)), aperta = ease(lin(T, 36.8, 37.9)), esconde = ease(lin(T, 38.1, 38.9)), sai = ease(lin(T, 38.9, 39.4));
+  const cx = 520, cy = 930, R = mix(170, 62, aperta), ry = R * 0.5;
+  const vx = y => cx + 16 * Math.sin(y * 0.006 + 1) + 4 * Math.sin(T * 0.7);
+  const vine = (w, c, dx = 0, dy = 0) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); for (let y = -60; y <= H + 60; y += 30) g.lineTo(vx(y) + dx, y + dy); g.stroke(); };
+  const corda = (a0, a1, w, c, dx = 0, dy = 0) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.ellipse(vx(cy) + 14 + dx, cy + dy, R, ry, -0.22, a0, a1); g.stroke(); };
+  const parte = Math.min(1, u * 2), parte2 = clamp(u * 2 - 1);
+  if (parte > 0) { corda(Math.PI, Math.PI + Math.PI * parte, 30, '#0c1d17'); }             // volta por trás do cipó
+  vine(70, '#5c9c88', -4, -2); vine(64, '#16302a');                                        // o cipó, com casca
+  g.strokeStyle = 'rgba(110,170,150,.35)'; g.lineWidth = 3; for (const o of [-20, -4, 14]) { g.beginPath(); for (let y = -60; y <= H + 60; y += 24) g.lineTo(vx(y) + o + 3 * Math.sin(y * 0.05 + o), y); g.stroke(); }
+  if (parte2 > 0) { corda(0, Math.PI * parte2, 34, '#7fc1ab', -2, -3); corda(0, Math.PI * parte2, 30, '#1f4237'); }   // volta da frente (com luz)
+  if (aperta > 0.3) { g.fillStyle = '#7fc1ab'; g.beginPath(); g.ellipse(vx(cy) + 2, cy + 1, 42 + 10 * (1 - aperta), 28, -0.2, 0, 6.28); g.fill(); g.fillStyle = '#1f4237'; g.beginPath(); g.ellipse(vx(cy) + 4, cy + 4, 40 + 10 * (1 - aperta), 26, -0.2, 0, 6.28); g.fill(); g.strokeStyle = '#7fc1ab'; g.lineWidth = 3; g.beginPath(); g.ellipse(vx(cy) + 4, cy + 4, 40 + 10 * (1 - aperta), 26, -0.2, 3.6, 5.6); g.stroke(); }   // o nó apertado
+  // a ponta solta: sai do nó, é puxada e depois some para dentro
+  const L = (620 + 30 * Math.sin(T * 7) * aperta * (1 - esconde)) * (1 - esconde) * Math.max(0.3, u), ang = 0.55 - 0.25 * aperta, px = vx(cy) + R * 0.85, py = cy + ry * 0.6, tip = [px + Math.cos(ang) * L, py + Math.sin(ang) * L];
+  if (L > 4) { g.lineCap = 'round'; g.strokeStyle = '#7fc1ab'; g.lineWidth = 32; g.beginPath(); g.moveTo(px - 1, py - 3); g.lineTo(tip[0] - 1, tip[1] - 3); g.stroke(); g.strokeStyle = '#1f4237'; g.lineWidth = 28; g.beginPath(); g.moveTo(px, py); g.lineTo(tip[0], tip[1]); g.stroke(); }
+}
+function regra3(T) {
+  const f = fl(T);
+  if (T < 35.0) { const t = T - B.r3, x = 540, y = 1640, k = kAt(y), viraD = T < 33.2 ? 1 : T < 33.95 ? -1 : 1;   // perdido, virando para os lados
+    mata({ x: 540, y: 1360, z: 1.45 + 0.04 * t }, T, () => { sombraPes(x, y, k); const lp = cacador({ x, y, k, dir: viraD, pose: 'parado', T, treme: 0.6 * lin(T, 33.0, 33.6), rim: RIM_L }); lamparina(lp[0], lp[1], f, k); luzLamp(lp[0], lp[1], y + 10, f * 0.7, 320); },
+      { feixes: 0.6, depois: () => { nevoa(T, 1420, 0.12, 16, 1.1, 31); nevoa(T, 1560, 0.1, -12, 1.2, 32); } });
+    return; }
+  if (T < 39.55) return closeNo(T);
+  if (T < 42.7) { const t = T - 39.55, x = 560, y = 1600, k = 1.5;   // o Curupira não resiste: agacha e desata
+    mata({ x: 600 - 10 * t, y: 1420, z: 1.9 + 0.08 * t }, T, () => { manchaLuar(620, 1440, 240, 0.18); cipoDoNo(T, 640, 1600, 1 - lin(T, 41.4, 42.6));
+      sombraPes(x, y, k); curupira({ x, y, k, dir: 1, pose: 'agacha', mao: 1, T, rim: RIM, cabeca: 0 }); });
+    return; }
+  const t = T - 42.7, x = 760 - 430 * t, y = 1700, k = kAt(y) * 1.05;   // "e você corre"
+  mata({ x: 560, y: 1150, z: 1.1 }, T, () => {
+    cipoDoNo(T, 640, 1600, 0.3); sombraPes(560, 1600, 1.0); curupira({ x: 560, y: 1600, k: 1.0, dir: 1, pose: 'agacha', mao: 1, T, rim: RIM });
+    sombraPes(x, y, k); const lp = cacador({ x, y, k, dir: -1, pose: 'anda', passo: t * 2.4, T, rim: RIM_L }); lamparina(lp[0], lp[1], f, k, 0.4 * Math.sin(T * 15)); luzLamp(lp[0], lp[1], y + 10, f, 360);
+  });
+}
+// ---------- CONSEQUÊNCIA (43.6 – 48.5): andar em círculos, para sempre ----------
+function conseq(T) {
+  const t = T - B.conseq, f = fl(T);
+  mata({ x: 540, y: 1080, z: 1.08 }, T, () => {
+    for (let c = 0; c < 3; c++) { const fase = ((t * 0.42 + c * 0.333) % 1), x = -80 + fase * 1240, y = 1690 - c * 70, k = kAt(y), a = [1, 0.6, 0.35][c] * Math.min(1, Math.sin(fase * Math.PI) * 2.5);   // a mesma passagem se repete, cada vez mais apagada
+      g.save(); g.globalAlpha = a; sombraPes(x, y, k); const lp = cacador({ x, y, k, dir: 1, pose: 'anda', passo: t * 0.9 + c * 0.3, T, rim: [['#3f7a6a', -2.5, -1.5, 0.8]] }); lamparina(lp[0], lp[1], f * 0.7, k); luzLamp(lp[0], lp[1], y + 10, f * 0.45 * a, 300); g.restore(); }
+  }, { depois: () => nevoa(T, 1500, 0.2, 9, 1.2, 41) });
+  escurece(0.22 * lin(T, 44.0, 44.4) * (1 - lin(T, 46.9, 47.3)));
+  preto(1 - lin(T, B.conseq, B.conseq + 0.3));
+}
+// ---------- RECAP (48.5 – 53.62) ----------
+function recap(T) {
+  mata({ x: 540, y: 960, z: 1.02 }, T, () => sentado(T, { fogo: 0.6, olhos: 0.7 }), { feixes: 0.7 });
+  escurece(0.62); preto(1 - lin(T, B.recap, B.recap + 0.35));
+}
+// ---------- CTA (53.62 – 57): ele pisca e some em faíscas ----------
+function cta(T) {
+  const pisca = T > 54.8 && T < 55.05 ? 0.1 : 1, some = 1 - ease(lin(T, 55.7, 56.6));
+  mata({ x: 600 + 8 * (T - 53.62), y: 1100, z: 1.2 + 0.02 * (T - 53.62) }, T, () => {
+    if (some > 0.01) sentado(T, { abre: pisca, alfa: some, fogo: some });
+    const r = rng(5); g.save(); g.globalCompositeOperation = 'screen';
+    if (T > 55.6) for (let i = 0; i < 40; i++) { const life = clamp((T - 55.6) / (0.6 + r() * 0.8)), sx = C1[0] - 40 + r() * 80 + (r() - .5) * 160 * life, sy = C1[1] - 200 - r() * 60 - 260 * life;
+      g.fillStyle = `rgba(255,${150 + (r() * 90 | 0)},60,${(1 - life) * 0.9})`; g.beginPath(); g.arc(sx, sy, 3 * (1 - life) + 0.6, 0, 6.28); g.fill(); }
+    g.restore();
+  });
+  preto(0.55 * (1 - lin(T, B.cta, B.cta + 0.35)));
+}
+
+// ================= TEXTOS (padrão aprovado da série) =================
+function papel(w, h) {
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-w / 2 + 14, -h / 2 + 18, w, h);
+  g.fillStyle = PAPEL; g.beginPath();
+  const nx = Math.round(w / 21), ny = Math.round(h / 21);
+  for (let i = 0; i <= nx; i++) g.lineTo(-w / 2 + i * w / nx, -h / 2 + (i % 2) * 7);
+  for (let i = 0; i <= ny; i++) g.lineTo(w / 2 - (i % 2) * 7, -h / 2 + i * h / ny);
+  for (let i = 0; i <= nx; i++) g.lineTo(w / 2 - i * w / nx, h / 2 - (i % 2) * 7);
+  for (let i = 0; i <= ny; i++) g.lineTo(-w / 2 + (i % 2) * 7, h / 2 - i * h / ny);
+  g.fill();
+  g.strokeStyle = VERM; g.lineWidth = 10; g.strokeRect(-w / 2 + 30, -h / 2 + 30, w - 60, h - 60); g.lineWidth = 3; g.strokeRect(-w / 2 + 48, -h / 2 + 48, w - 96, h - 96);
+}
+function batida(t, t0, t1, cx, cy, esc, desenho) {
+  const e = lin(t, t0, t0 + 0.12), sai = t1 ? lin(t, t1, t1 + 0.18) : 0; if (e <= 0 || sai >= 1) return;
+  const s = (1 + 0.35 * (1 - ease(e))) * (1 - 0.25 * ease(sai)), rot = -0.035 * (1 - ease(e)) - 0.012, tr = t < t0 + 0.35 ? 6 * (1 - lin(t, t0 + 0.12, t0 + 0.35)) * Math.sin(t * 140) : 0;
+  g.save(); g.globalAlpha = 1 - sai; g.translate(cx + tr, cy); g.rotate(rot); g.scale(s * esc, s * esc); desenho(); g.restore();
+}
+function cartaoRegra(n, l1, l2a, l2b) {
+  const w = 860, h = 470; papel(w, h);
+  g.textAlign = 'left'; g.fillStyle = VERM; g.font = '900 150px "Inter Display"'; g.fillText(n, -w / 2 + 80, -h / 2 + 200);
+  g.fillStyle = NOITE2; g.font = '800 40px "Inter Display"'; g.fillText('REGRA', -w / 2 + 180, -h / 2 + 125);
+  g.font = '900 74px "Inter Display"'; g.fillText(l1, -w / 2 + 80, -h / 2 + 300); g.fillText(l2a, -w / 2 + 80, -h / 2 + 380);
+  g.fillStyle = VERM; g.fillText(l2b, -w / 2 + 80 + g.measureText(l2a).width, -h / 2 + 380);
+  g.save(); g.translate(w / 2 - 170, -h / 2 + 120); g.rotate(0.18); g.strokeStyle = VERM; g.fillStyle = VERM; g.globalAlpha *= 0.85;
+  g.lineWidth = 6; g.strokeRect(-115, -40, 230, 80); g.font = '900 46px "Inter Display"'; g.textAlign = 'center'; g.fillText('PERIGO', 0, 16); g.restore();
+}
+function cartao3Regras() {
+  papel(760, 330); g.textAlign = 'left'; g.font = '900 220px "Inter Display"'; const w3 = g.measureText('3').width;
+  g.font = '900 112px "Inter Display"'; const wr = g.measureText('REGRAS').width, x0 = -(w3 + 26 + wr) / 2;
+  g.fillStyle = NOITE2; g.fillText('REGRAS', x0 + w3 + 26, 40); g.fillStyle = VERM; g.font = '900 220px "Inter Display"'; g.fillText('3', x0, 78);
+}
+function cartaoEscuro() {
+  const w = 860, h = 380; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(-w / 2 + 14, -h / 2 + 18, w, h); g.fillStyle = '#16121a'; g.fillRect(-w / 2, -h / 2, w, h);
+  g.strokeStyle = VERM; g.lineWidth = 10; g.strokeRect(-w / 2 + 26, -h / 2 + 26, w - 52, h - 52); g.lineWidth = 3; g.strokeRect(-w / 2 + 44, -h / 2 + 44, w - 88, h - 88);
+  g.textAlign = 'center'; g.fillStyle = TXT; g.font = '800 46px "Inter Display"'; g.fillText('SE QUEBRAR UMA REGRA', 0, -50);
+  g.fillStyle = VERM; g.font = '900 70px "Inter Display"'; g.fillText('VOCÊ ANDA', 0, 40); g.fillText('EM CÍRCULOS', 0, 115);
+}
+function cartaoMini(n, txt) {
+  const w = 820, h = 150; papel(w, h); g.textAlign = 'left'; g.fillStyle = VERM; g.font = '900 96px "Inter Display"'; g.fillText(n, -w / 2 + 70, 34);
+  let tam = 60; g.font = `900 ${tam}px "Inter Display"`; while (g.measureText(txt).width > 600 && tam > 30) { tam -= 2; g.font = `900 ${tam}px "Inter Display"`; }
+  g.fillStyle = NOITE2; g.fillText(txt, -w / 2 + 160, tam * 0.36);
+}
+function legenda(t, t0, t1, txt, cor = TXT, tam = 72, y = 1450) {
+  const a = lin(t, t0, t0 + 0.12) * (1 - lin(t, t1, t1 + 0.2)); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.font = `900 ${tam}px "Inter Display"`; g.textAlign = 'center';
+  const w = g.measureText(txt).width; g.fillStyle = 'rgba(3,8,6,.7)'; g.fillRect(W / 2 - w / 2 - 34, y - tam - 6, w + 68, tam + 40);
+  g.fillStyle = cor; g.fillText(txt, W / 2, y + (1 - ease(lin(t, t0, t0 + 0.2))) * 14); g.restore();
+}
+function textoGrande(T, t0, t1, txt, cor, tam, y) {
+  const a = lin(T, t0, t0 + 0.15) * (t1 ? 1 - lin(T, t1, t1 + 0.2) : 1); if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `900 ${tam}px "Inter Display"`; g.textAlign = 'center';
+  const w = g.measureText(txt).width; g.fillStyle = 'rgba(3,8,6,.55)'; g.fillRect(W / 2 - w / 2 - 30, y - tam * 0.92, w + 60, tam * 1.25);
+  g.fillStyle = cor; g.fillText(txt, W / 2, y + 12 * (1 - ease(lin(T, t0, t0 + 0.25)))); g.restore();
+}
+function cabecalho() {
+  g.textAlign = 'left'; g.fillStyle = TXT; g.globalAlpha = .9; g.font = '700 30px "JetBrains Mono"'; g.fillText('ARQUIVO 02 · CURUPIRA', 150, 300);
+  g.fillStyle = VERM; g.fillRect(150, 316, 120, 6); g.globalAlpha = 1;
+}
+function textos(T) {
+  if (T < B.cria) { textoGrande(T, 0.25, 3.3, 'SE ACHAR PEGADAS', TXT, 70, 640); textoGrande(T, 2.55, 3.3, 'NÃO SIGA.', VERM, 120, 800); return; }
+  if (T < B.intro) { cabecalho(); textoGrande(T, 3.95, 6.7, 'CURUPIRA', TXT, 110, 700); legenda(T, 5.4, 6.7, 'O GUARDIÃO DA MATA');
+    legenda(T, 7.0, 8.95, 'PÉS VIRADOS PARA TRÁS', TXT, 72, 640); legenda(T, 9.6, B.intro - 0.25, 'ELE NÃO PERDOA', VERM, 80); return; }
+  if (T < B.r1) { cabecalho(); batida(T, 13.98, B.r1 - 0.2, W / 2, 640, 1, cartao3Regras); return; }
+  if (T < B.r2) { batida(T, B.r1, 17.6, W / 2, 610, 0.88, () => cartaoRegra('1', 'NUNCA SIGA', 'AS ', 'PEGADAS.')); if (T > 17.8) cabecalho();
+    legenda(T, 18.1, 19.55, 'ELAS APONTAM PRA FRENTE...'); legenda(T, 19.95, 21.3, 'ELE FOI PRO OUTRO LADO', VERM, 66, 640); legenda(T, 21.6, B.r2 - 0.25, 'QUEM SEGUE NÃO VOLTA', TXT, 72); return; }
+  if (T < B.r3) { batida(T, B.r2, 26.85, W / 2, 610, 0.88, () => cartaoRegra('2', 'NÃO CACE MAIS', 'DO QUE ', 'PRECISA.')); if (T > 27.05 && T < 29.75) cabecalho();
+    legenda(T, 27.5, 29.6, 'NUNCA FÊMEA COM FILHOTE', TXT, 62, 640); textoGrande(T, 30.0, B.r3 - 0.2, 'ELE VÊ TUDO', VERM, 110, 1000); return; }
+  if (T < B.conseq) { batida(T, B.r3, 34.4, W / 2, 610, 0.88, () => cartaoRegra('3', 'DÊ UM NÓ', 'NO ', 'CIPÓ.')); if (T > 34.6) cabecalho();
+    legenda(T, 36.4, 39.3, 'E ESCONDA A PONTA', TXT, 72, 1560); legenda(T, 39.75, 42.5, 'ELE NÃO RESISTE', VERM, 80); legenda(T, 42.85, B.conseq - 0.2, 'CORRE!', TXT, 96); return; }
+  if (T < B.recap) { batida(T, 43.98, 46.9, W / 2, 620, 0.88, cartaoEscuro); legenda(T, 47.8, B.recap - 0.2, 'PARA SEMPRE', VERM, 84); return; }
+  if (T < B.cta) { const sai = 1 - lin(T, 53.25, 53.55); if (sai <= 0) return; g.save(); g.globalAlpha = sai;
+    batida(T, 49.06, 0, W / 2, 660, 0.9, () => cartaoMini('1', 'NÃO SIGA AS PEGADAS'));
+    batida(T, 50.62, 0, W / 2, 860, 0.9, () => cartaoMini('2', 'NÃO CACE DEMAIS'));
+    batida(T, 52.24, 0, W / 2, 1060, 0.9, () => cartaoMini('3', 'DÊ O NÓ NO CIPÓ')); g.restore(); return; }
+  textoGrande(T, 53.62, 0, 'VOCÊ SOBREVIVERIA?', TXT, 80, 660);
+  textoGrande(T, 55.4, 0, 'COMENTA', VERM, 110, 820);
+}
+function textosTodos(T) {   // caixas de texto para a checagem de leitura
+  const o = [], add = (id, text, x0, y0, x1, y1) => o.push({ id, text, x0, y0, x1, y1 });
+  if (T < B.cria) { if (T > 0.25) add('g1', 'SE ACHAR PEGADAS', 150, 560, 930, 680); if (T > 2.55) add('g2', 'NÃO SIGA.', 200, 690, 880, 840); }
+  else if (T < B.intro) { if (T < 6.8) add('n', 'CURUPIRA', 200, 590, 880, 740); if (T > 5.4 && T < 6.8) add('l', 'O GUARDIÃO DA MATA', 150, 1370, 930, 1490); if (T > 7 && T < 9) add('l2', 'PÉS VIRADOS PARA TRÁS', 150, 560, 930, 680); if (T > 9.6) add('l3', 'ELE NÃO PERDOA', 150, 1360, 930, 1490); }
+  else if (T < B.r1) { if (T > 13.98) add('3r', '3 REGRAS', 160, 475, 920, 805); }
+  else if (T < B.r2) { if (T < 17.7) add('c1', 'REGRA 1 NUNCA SIGA AS PEGADAS. PERIGO', 162, 403, 918, 817); if (T > 18.1 && T < 19.6) add('a', 'ELAS APONTAM PRA FRENTE...', 150, 1370, 930, 1490); if (T > 19.95 && T < 21.4) add('b', 'ELE FOI PRO OUTRO LADO', 150, 560, 930, 680); if (T > 21.6) add('c', 'QUEM SEGUE NÃO VOLTA', 150, 1370, 930, 1490); }
+  else if (T < B.r3) { if (T < 26.95) add('c2', 'REGRA 2 NÃO CACE MAIS DO QUE PRECISA. PERIGO', 162, 403, 918, 817); if (T > 27.5 && T < 29.7) add('f', 'NUNCA FÊMEA COM FILHOTE', 150, 570, 930, 680); if (T > 30) add('v', 'ELE VÊ TUDO', 180, 890, 900, 1040); }
+  else if (T < B.conseq) { if (T < 34.5) add('c3', 'REGRA 3 DÊ UM NÓ NO CIPÓ. PERIGO', 162, 403, 918, 817); if (T > 36.4 && T < 39.4) add('p', 'E ESCONDA A PONTA', 150, 1480, 930, 1600); if (T > 39.75 && T < 42.6) add('r', 'ELE NÃO RESISTE', 150, 1360, 930, 1490); if (T > 42.85) add('co', 'CORRE!', 300, 1340, 780, 1490); }
+  else if (T < B.recap) { if (T > 43.98 && T < 47) add('ce', 'SE QUEBRAR UMA REGRA VOCÊ ANDA EM CÍRCULOS', 162, 450, 918, 790); if (T > 47.8) add('ps', 'PARA SEMPRE', 150, 1360, 930, 1490); }
+  else if (T < B.cta) { if (T > 49.06) add('m1', '1 NÃO SIGA AS PEGADAS', 170, 590, 910, 730); if (T > 50.62) add('m2', '2 NÃO CACE DEMAIS', 170, 790, 910, 930); if (T > 52.24) add('m3', '3 DÊ O NÓ NO CIPÓ', 170, 990, 910, 1130); }
+  else { add('cta1', 'VOCÊ SOBREVIVERIA?', 150, 570, 930, 690); if (T > 55.4) add('cta2', 'COMENTA', 280, 710, 800, 850); }
+  return o;
+}
 function render(t) {
   const T = t + INI;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.globalCompositeOperation = 'source-over';
-  vitrine(T);
+  if (T < B.cria) gancho(T); else if (T < B.intro) cria(T); else if (T < B.r1) intro(T); else if (T < B.r2) regra1(T); else if (T < B.r3) regra2(T);
+  else if (T < B.conseq) regra3(T); else if (T < B.recap) conseq(T); else if (T < B.cta) recap(T); else cta(T);
   acabamento();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  textos(T);
+  const fim = lin(T, TOTAL - 0.6, TOTAL - 0.05); if (fim > 0) { g.fillStyle = `rgba(0,0,0,${fim})`; g.fillRect(0, 0, W, H); }
 }
-window.DUR = DUR; window.render = render; window.TEXTS = () => [];
+window.DUR = DUR; window.render = render;
+window.TEXTS = t => textosTodos(t + INI);
 document.fonts.ready.then(() => { render(0); window.READY = true; });
 </script></body></html>
