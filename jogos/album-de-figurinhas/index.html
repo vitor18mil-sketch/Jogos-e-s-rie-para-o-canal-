@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Álbum de Figurinhas</title>
-<meta name="claude:search" content="Jogo de colecionar figurinhas em pixel art: compre pacotinhos na banca, rasgue com o dedo, revele figurinhas comuns, raras e brilhantes, cole no álbum e junte pedaços de cartelas para ganhar prêmios como bola e bicicleta. Ande por um bairro brasileiro com banca, doceria e praça, com o dia passando do amanhecer à noite. Visual de fim de tarde num bairro de infância, funciona com o celular em pé ou deitado. Parecido com álbuns de figurinhas e jogos de coleção.">
+<meta name="claude:search" content="Jogo em pixel art de uma criança num bairro brasileiro: ajude no mercadinho da família atendendo clientes, repondo a prateleira e varrendo, faça bicos como entregar pão e regar plantas, e gaste o que ganhou em pacotinhos de figurinhas para colar no álbum. Bairro com banca, doceria e praça, dia passando do amanhecer à noite, celular em pé ou deitado. Lembra jogos de vida tranquila no estilo fazendinha e álbuns de figurinhas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -123,8 +123,9 @@ main{position:relative;overflow:hidden}
 /* MODAL / TOAST */
 .modal{position:fixed;inset:0;background:rgba(20,10,30,.8);display:none;place-items:center;z-index:20;padding:20px}
 .modal.on{display:grid}
-.caixa{background:var(--papel);border:3px solid var(--borda);border-radius:16px;padding:20px;max-width:380px;text-align:center;box-shadow:0 6px 0 var(--borda)}
-.caixa h3{font-family:"Pixelify Sans",monospace;font-size:30px;line-height:1.05;margin:0 0 8px}
+.caixa{background:var(--papel);border:3px solid var(--borda);border-radius:16px;padding:20px;max-width:380px;text-align:center;box-shadow:0 6px 0 var(--borda);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+@media (orientation:landscape) and (max-height:500px){.caixa{max-width:560px;padding:12px 16px}.caixa h3{font-size:24px}.caixa p{margin-bottom:8px;font-size:15px}.bicos,.miss{gap:4px;margin-bottom:8px}}
+#caixa>.btn,#caixa>.duas{width:100%}.caixa h3{font-family:"Pixelify Sans",monospace;font-size:30px;line-height:1.05;margin:0 0 8px}
 .caixa p{margin:0 0 14px}
 #toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.25s;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -146,6 +147,9 @@ main{position:relative;overflow:hidden}
 .balao b{color:var(--verde2)}
 .pilula{position:absolute;left:10px;top:10px;z-index:2;background:var(--papel);border:3px solid var(--borda);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--borda)}
 .extras{position:absolute;right:112px;bottom:30px;display:flex;gap:8px}
+#rua.naLoja .balao{top:auto;bottom:160px}
+.lojaInfo{position:absolute;left:10px;top:58px;z-index:2;background:rgba(20,10,30,.72);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;line-height:1.35;pointer-events:none}.lojaInfo[hidden]{display:none}.lojaInfo b{color:var(--ouro)}
+.bicos{display:grid;gap:6px;text-align:left;margin-bottom:14px}.bicos div{background:#fff7e6;border:2px dashed var(--borda);border-radius:10px;padding:6px 10px;display:grid;gap:1px}.bicos div.ok{background:#e4f7d8;border-style:solid}.bicos span{font-size:13px;opacity:.8}.caixa h4{margin:4px 0 6px;font-family:'Pixelify Sans',monospace;font-size:20px;text-align:left}
 .redondo{width:56px;height:56px;border-radius:50%;background:var(--papel);border:3px solid var(--borda);box-shadow:0 3px 0 var(--borda);font-weight:800;font-size:13px}.redondo.on{background:#7ed36f}.redondo[hidden]{display:none}
 .miss{display:grid;gap:8px;text-align:left;margin-bottom:14px}.miss div{background:#fff;border:2px solid var(--borda);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.miss div.ok{background:#e4f7d8}.miss span{font-size:13px;opacity:.8}
 .opc{display:grid;gap:4px;padding:0;text-align:center}.opc small{font-size:12px;font-weight:800}.opc.sel .fig{outline:3px solid #2f8a4e;outline-offset:2px}
@@ -195,6 +199,8 @@ main{position:relative;overflow:hidden}
   #rua{inset:4px 6px}
   #banca,#album,#quarto{padding-top:44px}
   .pilula{top:44px;padding:4px 10px;font-size:13px}
+  #rua.naLoja .balao{top:82px;bottom:auto}
+  .lojaInfo{top:auto;bottom:10px;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;white-space:nowrap}
   .balao{top:82px;left:120px;right:120px}
   .joy{width:110px;height:110px;left:18px;bottom:12px}
   .acao{bottom:16px;width:76px;height:76px}
@@ -215,6 +221,7 @@ main{position:relative;overflow:hidden}
     <section class="tela on" id="rua">
       <canvas id="mundo" width="200" height="300"></canvas>
       <button class="pilula" id="bMiss">Missões 0/3</button>
+      <div class="lojaInfo" id="lojaInfo" hidden></div>
       <div class="balao" id="balao"></div>
       <div class="extras"><button class="redondo" id="bBike" hidden>Bike</button><button class="redondo" id="bPipa" hidden>Pipa</button></div>
       <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
@@ -327,16 +334,17 @@ const pos=(C,k)=>[(k%C.n)/(C.n-1)*100,Math.floor(k/C.n)/(C.n-1)*100];
 const arteStyle=(C,k)=>{const[a,b]=pos(C,k);return `background-image:url(${C.img});background-size:${C.n*100}% ${C.n*100}%;background-position:${a}% ${b}%`};
 
 /* ---------- ESTADO ---------- */
-const CHAVE='album-figurinhas-v1',PRECO=4,MESADA=10,FIGS_POR_PACOTE=4;
-const RAR_NOME=['Comum','Rara','Especial'],VENDA=[1,2,5];
-let E={moedas:MESADA,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false,pecas:{bola:[],bike:[]},azar:{bola:0,bike:0},repPecas:0,itens:{},anunciar:[],px:96,py:214,min:420,chamou:false,doces:0,amiz:{},missoes:[],missDia:0,of:{},ofDia:0,trocas:{},deBike:false};
+const CHAVE='album-figurinhas-v1',PRECO=5,FIGS_POR_PACOTE=4;
+const RAR_NOME=['Comum','Rara','Especial'],VENDA=[.5,1,3],SEMANA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+let E={moedas:10,dia:1,gratisUsado:false,coladas:[],bolo:[],rep:{},semEspecial:0,completo:false,pecas:{bola:[],bike:[]},azar:{bola:0,bike:0},repPecas:0,itens:{},anunciar:[],px:52,py:214,min:420,chamou:false,doces:0,amiz:{},missoes:[],missDia:0,of:{},ofDia:0,trocas:{},deBike:false};
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&Array.isArray(s.coladas))E=Object.assign(E,s)}catch(_){}
 E.pecas=Object.assign({bola:[],bike:[],pipa:[]},E.pecas);E.azar=Object.assign({bola:0,bike:0,pipa:0},E.azar);
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(_){}}
 const $=id=>document.getElementById(id);
 const tem=i=>E.coladas.includes(i)||E.bolo.includes(i);
 const nRep=()=>Object.values(E.rep).reduce((a,b)=>a+b,0)+E.repPecas;
-const valorRep=()=>Object.entries(E.rep).reduce((a,[i,n])=>a+n*VENDA[FIGS[i][2]],0)+E.repPecas*2;
+const valorRep=()=>Math.floor(Object.entries(E.rep).reduce((a,[i,n])=>a+n*VENDA[FIGS[i][2]],0)+E.repPecas);
+const nComunsRep=()=>Object.entries(E.rep).reduce((a,[i,n])=>a+(FIGS[i][2]===0?n:0),0);
 
 /* ---------- SOM (sintetizado) ---------- */
 let AC=null;
@@ -363,30 +371,31 @@ function pecaHTML(id,k){const C=cartDe(id);return `<div class="fig peca"><span c
 const cartaHTML=c=>c.peca?pecaHTML(c.peca.c,c.peca.k):figHTML(c.i);
 const rarDe=c=>c.peca?(c.peca.k===cartDe(c.peca.c).dif?2:1):FIGS[c.i][2];
 function hud(){
-  $('moedas').textContent=E.moedas;$('dia').textContent=E.dia;horaHUD();$('total').textContent=E.coladas.length;
+  $('moedas').textContent=E.moedas;$('dia').textContent=E.dia+' · '+SEMANA[E.dia%7];horaHUD();$('total').textContent=E.coladas.length;
   $('badge').textContent=E.bolo.length||'';
-  const gratis=!E.gratisUsado;
-  $('bComprar').innerHTML=gratis?'Pegar pacotinho grátis <small>(1 por dia)</small>':`Comprar pacotinho <small>· ${PRECO}</small> <i class="moeda"></i>`;
+  const gratis=!E.gratisUsado&&E.dia===1;
+  $('bComprar').innerHTML=gratis?'Pegar pacotinho grátis <small>(presente de boas-vindas)</small>':`Comprar pacotinho <small>· ${PRECO}</small> <i class="moeda"></i>`;
   $('bComprar').disabled=!gratis&&E.moedas<PRECO;
-  const n=nRep();$('bVender').innerHTML=n?`Vender ${n} repetida${n>1?'s':''} <small>· +${valorRep()}</small> <i class="moeda"></i>`:'Sem repetidas para vender';
-  $('bVender').disabled=!n;
+  const n=nRep()-nComunsRep()%2;$('bVender').innerHTML=n&&valorRep()?`Vender ${n} repetida${n>1?'s':''} <small>· +${valorRep()}</small> <i class="moeda"></i>`:nRep()?'Comum só se vende de 2 em 2':'Sem repetidas para vender';
+  $('bVender').disabled=!n||!valorRep();
   if($('bBike')){$('bBike').hidden=!E.itens.bike;$('bPipa').hidden=!E.itens.pipa;$('bBike').classList.toggle('on',!!E.deBike)}
 }
 function fala(t){$('fala').innerHTML='Seu Zé: '+t}
 function falaPadrao(){
   if(E.completo)fala('<b>Parabéns, campeão!</b> O álbum novo chega na próxima remessa.');
   else if(E.pecas.bike.length===8&&!E.itens.bike)fala('Só falta o <b>pedal</b> da bicicleta? Essa peça é danada de rara, mas uma hora sai!');
-  else if(!E.gratisUsado)fala('<b>Bom dia!</b> O primeiro pacotinho do dia é por minha conta.');
+  else if(!E.gratisUsado&&E.dia===1)fala('<b>Seja bem-vindo!</b> O primeiro pacotinho é por minha conta.');
   else if(E.moedas>=PRECO)fala(`Mais um? <b>${PRECO} moedas</b> o pacotinho. Saiu lote novo hoje!`);
-  else if(nRep())fala('Sem moedas? <b>Compro suas repetidas</b>, aí dá pra levar mais um.');
-  else fala('Acabou a mesada, né? <b>Amanhã tem mais.</b> Vai dormir cedo!');
+  else if(valorRep())fala('Sem moedas? <b>Compro suas repetidas</b>, mas pago pouco: comum é meia moeda.');
+  else fala('Sem moedas? <b>Ajuda na lojinha da sua família</b> e faz uns bicos pelo bairro!');
 }
 let telaAtual='rua';const horaTxt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60/10)*10).padStart(2,'0');function horaHUD(){$('hora').textContent=horaTxt(E.min)}
 function mostra(t){telaAtual=t;document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('on',b.dataset.t===(t==='album'?'album':'rua')));if(t==='album')desenhaAlbum();if(t==='banca')falaPadrao();if(t==='rua')ajusta();if(t==='quarto'){quarto();desenhaCartelas()}}
 document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{SOM.tique();mostra(b.dataset.t)});
 $('bCheia').onclick=()=>{const d=document,el=d.documentElement;
   if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
-  else{const f=el.requestFullscreen||el.webkitRequestFullscreen;try{const r=f&&f.call(el,{navigationUI:'hide'});if(!f)throw 0;if(r&&r.catch)r.catch(()=>toast('O navegador não deixou abrir em tela cheia aqui.'))}catch(_){toast('O navegador não deixou abrir em tela cheia aqui.')}}};
+  else{const f=el.requestFullscreen||el.webkitRequestFullscreen,gira=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(_){}},nao=()=>toast('Aqui não deu pra abrir em tela cheia. Abra o link no navegador do celular (Chrome).');try{const r=f&&f.call(el,{navigationUI:'hide'});if(!f)throw 0;if(r&&r.then)r.then(gira,nao);else setTimeout(gira,300)}catch(_){nao()}}};
+addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)try{screen.orientation.unlock()}catch(_){}});
 $('bAlbum').onclick=()=>{SOM.tique();mostra('album')};
 
 /* ---------- CENA DA BANCA (pixel art no canvas) ---------- */
@@ -454,7 +463,7 @@ function rolaPeca(){
 /* ---------- ABRIR PACOTINHO ---------- */
 $('bComprar').onclick=()=>{
   ac();
-  if(E.gratisUsado){if(E.moedas<PRECO)return;E.moedas-=PRECO;pula($('cMoedas'))}else E.gratisUsado=true;
+  if(E.gratisUsado||E.dia!==1){if(E.moedas<PRECO)return;E.moedas-=PRECO;pula($('cMoedas'))}else E.gratisUsado=true;
   const cartas=sorteiaPacote();salvar();hud();falaPadrao();abrePacote(cartas);evento('pacote');
 };
 function abrePacote(cartas){
@@ -550,19 +559,22 @@ function cola(i,origem){
 $('bColarTudo').onclick=async()=>{const fila=[...E.bolo];for(const i of fila){const o=$('bolo').querySelector(`[data-i="${i}"]`);if(o)await cola(i,o)}};
 function checaCompleto(){
   if(E.completo||E.coladas.length<FIGS.length)return;
-  E.completo=true;E.moedas+=50;salvar();hud();SOM.especial();setTimeout(SOM.especial,500);vibra([60,60,60,60,200]);
-  modal(`<h3>Álbum completo!</h3><p>Você colou as 24 figurinhas de <b>Memórias da Infância</b>. O Seu Zé te deu <b>50 moedas</b> de prêmio.</p><p>O álbum 2, <b>Bonequinhos</b>, chega na próxima versão do jogo.</p><button class="btn verde" id="mOk">Que demais!</button>`);
+  E.completo=true;E.moedas+=30;salvar();hud();SOM.especial();setTimeout(SOM.especial,500);vibra([60,60,60,60,200]);
+  modal(`<h3>Álbum completo!</h3><p>Você colou as 24 figurinhas de <b>Memórias da Infância</b>. O Seu Zé te deu <b>30 moedas</b> de prêmio.</p><p>O álbum 2, <b>Bonequinhos</b>, chega na próxima versão do jogo.</p><button class="btn verde" id="mOk">Que demais!</button>`);
 }
 function modal(h){$('caixa').innerHTML=h;$('modal').classList.add('on');const ok=$('mOk');if(ok)ok.onclick=()=>$('modal').classList.remove('on')}
 
 /* ---------- VENDER / DORMIR ---------- */
-$('bVender').onclick=()=>{const v=valorRep(),n=nRep();if(!n)return;E.moedas+=v;E.rep={};E.repPecas=0;salvar();SOM.moeda();pula($('cMoedas'));hud();fala(`Fechado! ${n} repetida${n>1?'s':''} por <b>${v} moedas</b>.`);setTimeout(falaPadrao,2600)};
+$('bVender').onclick=()=>{const v=valorRep();if(!v)return;const sobra=nComunsRep()%2;let fica=null;if(sobra)fica=+Object.keys(E.rep).find(i=>FIGS[i][2]===0&&E.rep[i]>0);const n=nRep()-sobra;E.moedas+=v;E.rep={};if(fica!==null)E.rep[fica]=1;E.repPecas=0;salvar();SOM.moeda();pula($('cMoedas'));hud();fala(`Fechado! ${n} repetida${n>1?'s':''} por <b>${v} moeda${v>1?'s':''}</b>.`+(sobra?' Uma comum ficou com você: compro de 2 em 2.':''));setTimeout(falaPadrao,3200)};
 $('bDormir').onclick=()=>{
-  ac();modal(`<h3>Dormir agora?</h3><p>O dia acaba aqui. Amanhã às 7h tem <b>mesada nova (${MESADA} moedas)</b> e mais um pacotinho grátis na banca.</p><div class="duas"><button class="btn claro" id="mNao">Ainda não</button><button class="btn rosa" id="mSim">Dormir</button></div>`);
+  ac();if(E.min<1080){modal(`<h3>Ainda é dia!</h3><p>Sua mãe disse que cama só <b>depois das 18h</b>. Tem coisa pra fazer: a lojinha, os bicos do bairro, a praça...</p><button class="btn verde" id="mOk">Tá bom!</button>`);return}
+  modal(`<h3>Dormir agora?</h3><p>O dia acaba aqui. À noite seu pai faz as contas da lojinha e te paga a <b>comissão</b> do dia.</p><div class="duas"><button class="btn claro" id="mNao">Ainda não</button><button class="btn rosa" id="mSim">Dormir</button></div>`);
   $('mNao').onclick=()=>$('modal').classList.remove('on');
   $('mSim').onclick=()=>{$('modal').classList.remove('on');novoDia()};
 };
-function novoDia(){E.dia++;E.deBike=false;setTimeout(gerarMissoes,0);E.moedas+=MESADA;E.gratisUsado=false;E.min=420;E.chamou=false;E.px=pl.x=96;E.py=pl.y=214;pl.dir=0;salvar();SOM.moeda();hud();falaPadrao();mostra('rua');pula($('cMoedas'));toast(`Dia ${E.dia}, 7h: +${MESADA} moedas de mesada!`)}
+function novoDia(){if(local==='loja')saiLoja(true);const r=fechaContas();E.dia++;E.deBike=false;setTimeout(gerarMissoes,0);E.min=420;E.chamou=false;E.px=pl.x=52;E.py=pl.y=214;pl.dir=0;
+  let mes=0;if(E.dia%7===6){let d=0;for(let k=E.dia-6;k<E.dia;k++)if(E.loja.ajudou[k])d++;mes=Math.min(10,d*2);E.moedas+=mes;E.loja.ajudou={}}
+  salvar();SOM.moeda();hud();falaPadrao();mostra('rua');pula($('cMoedas'));resumoDia(r,mes)}
 $('bSairB').onclick=()=>{SOM.tique();mostra('rua')};$('bSairQ').onclick=()=>{SOM.tique();mostra('rua')};
 
 /* ---------- QUARTO ---------- */
@@ -619,15 +631,15 @@ function posteSpr(){const c=tela(10,36),x=c.getContext('2d');P(x,'#2b1d14',4,5,2
 function bancoSpr(){const c=tela(24,12),x=c.getContext('2d');P(x,'#2b1d14',0,0,24,8);P(x,'#c98b5a',1,1,22,2);P(x,'#c98b5a',1,4,22,3);P(x,'#2b1d14',2,8,2,4);P(x,'#2b1d14',20,8,2,4);return{c}}
 const OBJ=[],SOL=[],LUZES=[];
 function poe(sp,x,y,col){const o={s:sp.c,x,y,k:y+sp.c.height,jan:(sp.jan||[]).map(([a,b,w,h])=>[x+a,y+b,w,h])};OBJ.push(o);if(col)SOL.push(col);o.jan.forEach(j=>LUZES.push({x:j[0]+6,y:j[1]+12,r:20}));return o}
-poe(casa(96,104,'#9ec3e6','#c4553a'),48,96,[48,140,96,60]);
-poe(casa(80,88,'#e6c07a','#a8552e'),160,112,[160,150,80,50]);
+poe(casa(96,104,'#9ec3e6','#c4553a'),4,96,[4,140,96,60]);
+const merc={s:tela(139,100),x:108,y:104,k:204,jan:[]};OBJ.push(merc);SOL.push([108,160,139,30]);LUZES.push({x:200,y:150,r:40});
 poe(casa(96,96,'#ffc2d4','#b84a6e',true),352,104,[352,144,96,56]);
 poe(casa(96,104,'#b8e0b0','#8e3b2e'),464,96,[464,140,96,60]);
 poe(bancaSpr(),352,300,[352,310,56,38]);
 poe(casa(104,104,'#e7a2a2','#a8552e'),448,320,[448,364,104,60]);
 poe(casa(80,80,'#d9c3f0','#8e3b2e'),352,392,[352,428,80,44]);
 const arv=arvSpr();[[6,40],[214,40],[336,36],[536,30],[6,292],[218,292],[6,436],[218,436],[536,440]].forEach(([x,y])=>poe(arv,x,y,[x+10,y+32,12,6]));
-const pst=posteSpr();[[258,180],[324,180],[258,250],[324,250],[110,180],[470,180],[110,250],[470,250]].forEach(([x,y])=>{poe(pst,x,y,[x+3,y+31,4,4]);LUZES.push({x:x+5,y:y+26,r:46})});
+const pst=posteSpr();[[258,180],[324,180],[258,250],[324,250],[94,180],[470,180],[110,250],[470,250]].forEach(([x,y])=>{poe(pst,x,y,[x+3,y+31,4,4]);LUZES.push({x:x+5,y:y+26,r:46})});
 const bnc=bancoSpr();[[64,424],[168,424],[64,326],[168,326]].forEach(([x,y])=>poe(bnc,x,y,[x,y+2,24,9]));
 SOL.push([100,368,56,24]);
 // gente
@@ -644,6 +656,10 @@ Object.assign(KIDS[0],{regra:'Troca justa: 1 repetida por 1 figurinha.',preco:1,
 Object.assign(KIDS[1],{regra:'Pede 2 repetidas por 1 figurinha dele, mas costuma ter raras.',preco:2,aceita:()=>true,obrigado:'Negócio fechado, parceiro!'});
 Object.assign(KIDS[2],{regra:'Só aceita figurinha da Copa (1 por 1), e às vezes tem especial.',preco:1,aceita:i=>FIGS[i][1]===2,obrigado:'Valeu! Mais uma pra minha coleção da Copa.'});
 const bola={x:128,y:446,vx:0,vy:0,ult:null,o:{}};let pipaT=0;
+// vizinhos que pedem bicos (portas das casas) e vasos da Dona Cida
+let local='rua';
+const CASAS={nonato:{n:'Seu Nonato',x:512,y:206},lurdes:{n:'Dona Lurdes',x:400,y:476},cida:{n:'Dona Cida',x:500,y:430}};
+const VASOS=[[458,442],[472,442],[516,442],[530,442]];VASOS.forEach(([x,y])=>SOL.push([x-3,y-3,7,3]));
 function pessoa(c,x,y,dir,fr,o){
   const L=o.alt||0,b=(fr===1||fr===3)?-1:0,l1=fr===1?1:0,l2=fr===3?1:0,sw=fr===1?1:fr===3?-1:0,k='#2b1d14',hy=y-19-L+b;
   P(c,'rgba(0,0,0,.25)',x-5,y-1,10,2);
@@ -678,15 +694,20 @@ let tBalao;function balao(h,ms=3800){const b=$('balao');b.innerHTML=h;b.classLis
 const sai=()=>{E.px=pl.x;E.py=pl.y;salvar()};
 const PONTOS=[
  {x:380,y:356,txt:'Banca do Seu Zé',f:()=>{if(E.min>=1200)balao('A banca está fechada. <b>O Seu Zé abre às 7h!</b>');else{sai();mostra('banca');evento('banca')}}},
- {x:96,y:208,txt:'Entrar em casa',f:()=>{sai();mostra('quarto')}},
+ {x:52,y:208,txt:'Entrar em casa',f:()=>{sai();mostra('quarto')}},
+ {x:198,y:198,txt:()=>lojaAberta()?'Entrar no mercadinho':'Mercadinho (fechado)',f:()=>{if(lojaAberta())entraLoja();else balao('O mercadinho da sua família <b>abre às 7h e fecha às 20h</b>.')}},
+ ...Object.keys(CASAS).map(id=>({x:CASAS[id].x,y:CASAS[id].y,vis:()=>portaTxt(id)!==null,txt:()=>portaTxt(id),f:()=>porta(id)})),
+ ...VASOS.map((v,i)=>({x:v[0],y:v[1],vis:()=>E.serv.cida===1&&!E.serv.regados.includes(i),txt:'Regar',f:()=>rega(i)})),
  {x:128,y:396,txt:'Olhar a fonte',f:()=>balao('A água da fonte está geladinha. Tem umas moedas brilhando no fundo... <b>mas pegar é feio!</b>')},
- {g:rita,vis:ritaAqui,txt:'Doceria da Dona Rita',f:()=>doceria()},
+ {g:rita,vis:ritaAqui,txt:()=>encPara('rita')?'Entregar encomenda':'Doceria da Dona Rita',f:()=>{if(encPara('rita'))entregaEnc('rita');else doceria()}},
  {x:400,y:206,vis:()=>!ritaAqui(),txt:'Doceria',f:()=>balao('A doceria está fechada. <b>A Dona Rita abre às 8h.</b>')},
  {g:bola,vis:()=>!!E.itens.bola,txt:'Chutar a bola',f:()=>{const d=[[0,1],[0,-1],[-1,0],[1,0]][pl.dir];chuta(d[0],d[1],180,'pl')}},
  ...KIDS.map(k=>({g:k,vis:kidsAqui,txt:'Falar com '+k.n,f:()=>falaKid(k)}))];
 let alvoAtual=null;
-function alvo(){let m=null,md=24;const lista=PONTOS.filter(p=>!p.vis||p.vis()).concat(E.missoes.filter(q=>q.x!=null&&!q.ok&&q.p===0).map(q=>({x:q.x,y:q.y,txt:q.id==='perdida'?'Pegar figurinha':'Pegar bolinha',f:()=>{SOM.nova();evento('pegar',q.id)}})));for(const p of lista){const x=p.g?p.g.x:p.x,y=p.g?p.g.y:p.y,d=Math.hypot(x-pl.x,(y-pl.y)*1.3);if(d<md){md=d;m=p}}
-  if(m!==alvoAtual){alvoAtual=m;if(m&&alvoAtual&&$('acaoTxt').textContent===m.txt)return;$('acaoTxt').textContent=m?m.txt:'';$('bAcao').disabled=!m}}
+function alvo(){let m=null,md=24;
+  if(local==='loja')m=lj.acao||fade>0?null:alvoLoja();
+  else{const lista=PONTOS.filter(p=>!p.vis||p.vis()).concat(E.missoes.filter(q=>q.x!=null&&!q.ok&&q.p===0).map(q=>({x:q.x,y:q.y,txt:q.id==='perdida'?'Pegar figurinha':'Pegar bolinha',f:()=>{SOM.nova();evento('pegar',q.id)}})));for(const p of lista){const x=p.g?p.g.x:p.x,y=p.g?p.g.y:p.y,d=Math.hypot(x-pl.x,(y-pl.y)*1.3);if(d<md){md=d;m=p}}}
+  alvoAtual=m;const t=m?(typeof m.txt==='function'?m.txt():m.txt):'';if($('acaoTxt').textContent!==t)$('acaoTxt').textContent=t;$('bAcao').disabled=!m}
 function acao(){if(alvoAtual){ac();SOM.tique();alvoAtual.f()}}
 $('bAcao').onclick=acao;
 // atualização
@@ -724,7 +745,12 @@ function desenhaMundo(t){
   const L=[];
   for(const o of OBJ){if(o.x-cx>VW||o.x+o.s.width-cx<0||o.y-cy>VH||o.k-cy<0)continue;L.push({k:o.k,d:()=>{mx.drawImage(o.s,o.x-cx,o.y-cy);if(noite)o.jan.forEach(j=>P(mx,'#ffd66b',j[0]-cx,j[1]-cy,j[2],j[3]))}})}
   L.push({k:395,d:()=>fonte(t,cx,cy)});
-  for(const g of ATIVOS)L.push({k:g.y,d:()=>{const x=Math.round(g.x)-cx,y=Math.round(g.y)-cy;if(g===pl&&E.deBike){bikeMini(mx,x,y,g.dir);pessoa(mx,x,y-3,g.dir,0,g.o)}else pessoa(mx,x,y,g.dir,g.anda>0?Math.floor(g.anda*8)%4:0,g.o)}});
+  if(IMG_OK)merc.s=E.min>=1200&&E.min<1320?I.fachada_noite:I.fachada_aberta;
+  VASOS.forEach(([vx,vy],i)=>L.push({k:vy,d:()=>{const x=vx-cx,y=vy-cy,seca=cidaHoje()&&E.serv.cida<2&&!E.serv.regados.includes(i);
+    P(mx,'rgba(0,0,0,.25)',x-4,y-1,9,2);P(mx,'#2b1d14',x-4,y-6,9,6);P(mx,'#c4553a',x-3,y-5,7,4);P(mx,'#e07a52',x-3,y-5,7,1);
+    if(seca){P(mx,'#8a7a3a',x-3,y-9,2,3);P(mx,'#a08a4a',x,y-10,1,4);P(mx,'#8a7a3a',x+2,y-9,2,3)}
+    else{P(mx,'#1f6e3a',x-4,y-12,9,6);P(mx,'#3fae52',x-3,y-12,7,5);P(mx,'#7ed36f',x-2,y-12,2,2);P(mx,['#ff6f91','#ffd23f','#fff','#8e5bd6'][i],x+1,y-11,2,2)}}}));
+  for(const g of ATIVOS)L.push({k:g.y,d:()=>{const x=Math.round(g.x)-cx,y=Math.round(g.y)-cy;if(g===pl&&E.deBike){bikeMini(mx,x,y,g.dir);pessoa(mx,x,y-3,g.dir,0,g.o)}else pessoa(mx,x,y,g.dir,g.anda>0?Math.floor(g.anda*8)%4:0,g.o);if(g===pl)naMao(x,y)}});
   if(E.itens.bola)L.push({k:bola.y,d:()=>{const x=Math.round(bola.x)-cx,y=Math.round(bola.y)-cy;P(mx,'rgba(0,0,0,.25)',x-2,y,5,1);P(mx,'#2b1d14',x-2,y-5,5,5);P(mx,'#fff',x-1,y-4,3,3);P(mx,'#2b1d14',x,y-3,1,1)}});
   L.sort((a,b)=>a.k-b.k).forEach(e=>e.d());
   if(E.min>=480&&E.min<1080)for(let i=0;i<4;i++){const x=40+i*55+Math.sin(t/50+i*2)*26-cx,y=320+(i%2)*90+Math.cos(t/37+i)*14-cy,f=(t>>3)%2;P(mx,['#fff','#ffd23f','#ff8fb1','#6ad1e3'][i],(x|0)-f,y|0,1+f*2,1);P(mx,'#2b1d14',x|0,(y|0)+1)}
@@ -750,10 +776,10 @@ function atualizaBola(dt){if(!E.itens.bola)return;const b=bola,nx=b.x+b.vx*dt,ny
 $('bBike').onclick=()=>{E.deBike=!E.deBike;SOM.tique();hud();salvar()};
 $('bPipa').onclick=()=>{ac();if(!ehPraca(pl.x,pl.y-4)||E.min<480||E.min>=1080)balao('Pipa só dá pra soltar <b>na praça, de dia</b>, longe dos fios dos postes!');else{pipaT=25;SOM.nova();if(kidsAqui())balao(`${KIDS[Math.random()*3|0].n}: Que pipa bonita! <b>Cuidado com o fio!</b>`)}};
 /* ---------- MISSÕES ---------- */
-const MISS={jornal:{t:'Levar o jornal do Seu Zé pra Dona Rita',r:4,n:2},bala:{t:'Comprar uma bala na doceria e dar pro Juninho',r:3,n:2},
- perdida:{t:'Achar a figurinha que a Bia perdeu',r:5,n:2},gude:{t:'Achar a bolinha de gude do Tavinho',r:4,n:2},
- oi:{t:'Dar um oi pra Bia, o Juninho e o Tavinho',r:2,n:3},pacote:{t:'Abrir um pacotinho de figurinhas',r:2,n:1},
- colar:{t:'Colar 3 figurinhas no álbum',r:3,n:3},troca:{t:'Fazer uma troca com alguém da praça',r:3,n:1}};
+const MISS={jornal:{t:'Levar o jornal do Seu Zé pra Dona Rita',r:2,n:2},bala:{t:'Comprar uma bala na doceria e dar pro Juninho',r:2,n:2},
+ perdida:{t:'Achar a figurinha que a Bia perdeu',r:3,n:2},gude:{t:'Achar a bolinha de gude do Tavinho',r:3,n:2},
+ oi:{t:'Dar um oi pra Bia, o Juninho e o Tavinho',r:1,n:3},pacote:{t:'Abrir um pacotinho de figurinhas',r:1,n:1},
+ colar:{t:'Colar 3 figurinhas no álbum',r:2,n:3},troca:{t:'Fazer uma troca com alguém da praça',r:2,n:1}};
 const ESCONDE=[[30,84],[250,130],[566,215],[566,300],[428,300],[300,470],[20,250],[200,30]];
 function gerarMissoes(){if(E.missDia===E.dia)return;E.missDia=E.dia;const sp=[...ESCONDE].sort(()=>Math.random()-.5);
   E.missoes=Object.keys(MISS).sort(()=>Math.random()-.5).slice(0,3).map((id,j)=>{const m={id,p:0};if(id==='perdida'||id==='gude'){m.x=sp[j][0];m.y=sp[j][1]}return m});salvar();missHUD()}
@@ -769,7 +795,7 @@ function evento(tipo,d){let msg='',mud=0;
     if(m.p>=MISS[id].n){m.ok=true;mud=1;E.moedas+=MISS[id].r;const r=MISS[id].r;setTimeout(()=>{toast(`Missão cumprida! +${r} moedas`);SOM.moeda();pula($('cMoedas'));hud()},msg?900:300)}}
   if(mud||msg){salvar();hud();missHUD()}return msg}
 function dica(m){const D={jornal:['Passe na banca do Seu Zé.','Leve o jornal pra Dona Rita, na doceria.'],bala:['Compre uma bala na doceria.','Dê a bala pro Juninho, na praça.'],perdida:['Procure um brilho pelo bairro...','Devolva a figurinha pra Bia, na praça.'],gude:['Procure um brilho pelo bairro...','Devolva a bolinha pro Tavinho, na praça.'],oi:[`Já falou com: ${(m.q||[]).join(', ')||'ninguém'}`]}[m.id];return D?D[Math.min(m.p,D.length-1)]:`${m.p} de ${MISS[m.id].n}`}
-$('bMiss').onclick=()=>{ac();SOM.tique();modal(`<h3>Missões de hoje</h3><div class="miss">${E.missoes.map(m=>`<div class="${m.ok?'ok':''}"><b>${m.ok?'✓ ':''}${MISS[m.id].t}</b><span>${m.ok?'Feita!':dica(m)} · +${MISS[m.id].r} moedas</span></div>`).join('')}</div><button class="btn verde" id="mOk">Bora!</button>`)};
+$('bMiss').onclick=()=>{ac();SOM.tique();servDia();modal(`<h3>Hoje</h3><h4>Bicos e lojinha</h4><div class="bicos">${bicosHTML()}</div><h4>Missões</h4><div class="miss">${E.missoes.map(m=>`<div class="${m.ok?'ok':''}"><b>${m.ok?'✓ ':''}${MISS[m.id].t}</b><span>${m.ok?'Feita!':dica(m)} · +${MISS[m.id].r} moedas</span></div>`).join('')}</div><button class="btn verde" id="mOk">Bora!</button>`)};
 /* ---------- TROCAS E DOCERIA ---------- */
 function ofertasDia(){if(E.ofDia===E.dia)return;E.ofDia=E.dia;E.trocas={};
   for(const k of KIDS){const n=3+((E.amiz[k.n]||0)>=3?1:0),out=[],falta=FIGS.map((f,i)=>i).filter(i=>!tem(i));if(falta.length)out.push(falta[Math.random()*falta.length|0]);
@@ -802,13 +828,175 @@ function doceria(){const msg=evento('falar','Rita');if(msg){balao(msg,4500);retu
   $('dBala').onclick=()=>{paga(1);E.doces++;SOM.moeda();salvar();hud();$('modal').classList.remove('on');evento('doce');balao('Dona Rita: Uma bala de coco fresquinha pra você!')};
   $('dChi').onclick=()=>{paga(2);const rar=sorteiaRaridade(false),pool=FIGS.map((f,i)=>i).filter(i=>FIGS[i][2]===rar),i=pool[Math.random()*pool.length|0],nova=!tem(i);if(nova)E.bolo.push(i);else E.rep[i]=(E.rep[i]||0)+1;salvar();hud();(nova?SOM.nova:SOM.rep)();
     modal(`<h3>Chiclete Bolinha!</h3><div style="width:110px;margin:0 auto 10px">${figHTML(i)}</div><p>Dentro do papel veio <b>${FIGS[i][0]}</b>${nova?'. <b>É nova!</b> Foi pro bolo de colar.':'. Essa é repetida.'}</p><button class="btn verde" id="mOk">Legal!</button>`)}}
+/* ---------- LOJINHA DA FAMÍLIA (etapa 1) ---------- */
+// Regra da fonte: nada aparece do nada. Cliente só leva o que está na prateleira; a prateleira só enche
+// com caixa do estoque; o estoque é comprado no atacado com o dinheiro do caixa da loja; sua comissão sai do caixa.
+const LW=196,LH=186,PRAT_MAX=8,PRECO_UN=2,CUSTO_CX=10,UN_CX=8,EST_MAX=56;
+E.loja=Object.assign({prat:6,est:32,caixa:30,suj:[[110,132],[146,112]],vend:0,perd:0,atend:0,repos:0,prox:440,ajudou:{},capricho:false},E.loja||{});
+E.serv=Object.assign({dia:0},E.serv||{});
+const lojaAberta=()=>E.min>=420&&E.min<1200;
+const paoHoje=()=>E.dia%7!==0,cidaHoje=()=>[1,3,5].includes(E.dia%7),encHoje=()=>E.dia%7!==0;
+const PAO_CASAS=['nonato','lurdes','cida'],ENC_DEST=['rita','nonato','lurdes'],nomeDe=id=>id==='rita'?'Dona Rita':CASAS[id].n,praDe=id=>(id==='nonato'?'pro ':'pra ')+nomeDe(id),COM=4;
+function servDia(){if(E.serv.dia===E.dia)return;E.serv={dia:E.dia,pao:0,paoEnt:[],cida:0,regados:[],enc:0,dest:ENC_DEST[E.dia%3]}}
+servDia();
+const encPara=id=>E.serv.enc===1&&E.serv.dest===id;
+// imagens da loja (arte do criador, pixelizada)
+const I={};let IMG_OK=false;
+const NOMES_IMG=['loja','pb_cheia','pb_vazia','caixa','caixa1','caixa4','vassoura','balcao','pote1','banquinho','fruteira','saco_branco','saco_azul','saco_vermelho','fachada_aberta','fachada_noite','k_vf_0','k_vf_1','k_vc_0','k_vc_1','k_repor_0'];
+const DIRS=['frente','costas','dir','esq'];
+for(const k of DIRS)for(let i=0;i<4;i++)NOMES_IMG.push(`k_${k}_${i}`,`k_cx_${k}_${i}`);
+// clientes: o mesmo menino com outras roupas e cabelo (troca de cor por tom)
+const VARS=[[[226,61,61],[58,58,68],[42,26,20]],[[63,174,82],[138,90,60],[176,122,58]],[[142,91,214],[47,102,179],[27,27,27]],[[106,209,227],[232,224,208],[90,48,32]],[[255,143,177],[74,79,87],[60,34,24]]];
+function recolor(im,v){const c=tela(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,dd=M-m;if(!dd)continue;
+    const sat=l>.5?dd/(2-M-m):dd/(M+m);let h=M===r?((g-b)/dd)%6:M===g?(b-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360;
+    let k=-1;if(h>=38&&h<=62&&sat>.45&&l>.3)k=0;else if(h>=190&&h<=230&&sat>.1)k=1;else if(h>=5&&h<=35&&l<.33&&sat>.25)k=2;if(k<0)continue;
+    const f=l/[.55,.40,.27][k],t=v[k];a[i]=Math.min(255,t[0]*f);a[i+1]=Math.min(255,t[1]*f);a[i+2]=Math.min(255,t[2]*f)}
+  x.putImageData(d,0,0);return c}
+let CLI=[];
+(()=>{let falta=NOMES_IMG.length;NOMES_IMG.forEach(n=>{const im=new Image();im.onload=()=>{I[n]=im;if(!--falta){IMG_OK=true;CLI=VARS.map(v=>{const o={};for(const k of DIRS)for(let i=0;i<4;i++)o[k+i]=recolor(I[`k_${k}_${i}`],v);return o})}};im.onerror=()=>console.warn('faltou imagem',n);im.src='img/'+n+'.png'})})();
+// planta da loja: bloqueios no chão (x0,y0,x1,y1) e móveis que passam na frente de quem está atrás
+const OBS=[[16,40,40,58],[46,40,95,58],[102,44,119,57],[128,44,139,57],[54,88,97,114],[80,74,94,84],[118,80,152,98],[166,98,183,118],[140,58,172,74],[16,126,44,150],[44,98,56,112]];
+const FRENTE=[['banquinho',80,84],['balcao',54,114],['fruteira',166,118],['saco_branco',16,142],['saco_azul',30,144],['saco_vermelho',23,150]];
+const SUJ_LUG=[[110,132],[70,152],[146,112],[40,108],[125,156],[160,142],[110,72],[30,90],[86,128],[60,70],[150,160],[36,170]];
+const lj={x:98,y:166,dir:'costas',passo:0,anda:false,mao:null,cx:0,acao:null,acaoT:0};
+let clientes=[],fade=0,lojaMsgT=0;
+function livreL(x,y){if(x<18||x>178||y<60)return false;if(y>168)return x>88&&x<108&&y<190;
+  for(const o of OBS)if(x+5>o[0]&&x-5<o[2]&&y>o[1]&&y-4<o[3])return false;return true}
+const pertoL=(x,y,r)=>Math.hypot(lj.x-x,lj.y-y)<r;
+function entraLoja(){if(!IMG_OK){toast('Carregando a lojinha...');return}sai();local='loja';fade=1;Object.assign(lj,{x:98,y:166,dir:'costas',mao:null,cx:0,acao:null});clientes=[];SOM.tique();
+  const L=E.loja;balao(L.prat===0?'Mãe: <b>A prateleira esvaziou!</b> Pega uma caixa no estoque, ali no canto.':L.suj.length>2?'Mãe: <b>Que chão sujo!</b> A vassoura está do lado do balcão.':'Mãe: Oi, filho! <b>Atende o balcão pra mim?</b> Vou arrumar os fundos.',4200)}
+function saiLoja(silencio){const L=E.loja;if(lj.mao==='caixa'){L.est+=lj.cx;lj.cx=0}lj.mao=null;
+  for(const c of clientes)if(c.q&&(c.fase==='espera'||c.fase==='vai')){L.caixa+=c.q*PRECO_UN;L.vend+=c.q}
+  clientes=[];local='rua';pl.x=198;pl.y=206;pl.dir=0;camera(0,true);fade=1;salvar();if(!silencio)SOM.tique()}
+function msgL(t,ms=2600){balao(t,ms)}
+// clientes
+const FILA=k=>[78+k*14,126+k*6];
+function spawnCliente(){const v=Math.random()*CLI.length|0;
+  clientes.push({x:98,y:188,v,dir:'costas',anda:0,fase:'entra',rota:[[98,150],[128+(Math.random()*14|0),108]],q:Math.random()<.4?2:1,t:0,esp:0});
+  if(Math.random()<.35)sujaUm()}
+function sujaUm(){const L=E.loja;if(L.suj.length>=6)return;const l=SUJ_LUG.filter(c=>!L.suj.some(s=>s[0]===c[0]&&s[1]===c[1]));L.suj.push(l[Math.random()*l.length|0])}
+function vende(q,voce){const L=E.loja;L.caixa+=q*PRECO_UN;L.vend+=q;if(voce){L.atend++;if(L.atend>=3)L.ajudou[E.dia]=1}}
+function clienteFora(){const L=E.loja,q=Math.random()<.4?2:1,t=Math.min(q,L.prat);if(!t)L.perd++;else{L.prat-=t;vende(t,false)}if(Math.random()<.35)sujaUm()}
+function lojaTempo(dm,dt){servDia();const L=E.loja;
+  if(E.serv.pao===1&&E.min>=600){E.serv.pao=2;toast('10h: os pães que sobraram voltaram pra padaria.')}
+  if(E.min>=1200&&!L.fechou){L.fechou=1;L.capricho=L.suj.length===0&&L.prat>0;if(local==='loja'){msgL('Mãe: <b>20h, hora de fechar!</b> Obrigada pela ajuda, filho.');saiLoja()}}
+  if(!lojaAberta()||dm<=0)return;
+  if(E.min>=L.prox){L.prox=E.min+(12+Math.random()*14)*(1+.12*L.suj.length);
+    if(local==='loja'){if(clientes.length<3)spawnCliente()}else clienteFora()}}
+function anda(c,dt,v){const [tx,ty]=c.rota[0],dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);if(d<1){c.x=tx;c.y=ty;c.rota.shift();return}
+  const s=Math.min(d,v*dt);c.x+=dx/d*s;c.y+=dy/d*s;c.anda+=dt;c.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'esq':'dir'):(dy<0?'costas':'frente')}
+function atualizaLoja(dt){const L=E.loja;fade=Math.max(0,fade-dt*3);
+  for(const c of clientes){if(c.rota.length){anda(c,dt,30);continue}c.anda=0;
+    if(c.fase==='entra'){c.fase='pega';c.t=1;c.dir='costas'}
+    else if(c.fase==='pega'){c.t-=dt;if(c.t<=0){const t=Math.min(c.q,L.prat);
+      if(!t){L.perd++;c.q=0;c.fase='sai';c.rota=[[98,150],[98,192]];msgL('Cliente: <b>Ué, acabou?</b> Volto outro dia...',2400)}
+      else{L.prat-=t;c.q=t;c.fase='vai';const k=clientes.filter(o=>o!==c&&(o.fase==='vai'||o.fase==='espera')).length;c.fila=k;c.rota=[[112,134],FILA(k)]}}}
+    else if(c.fase==='vai'){c.fase='espera';c.dir='costas';c.esp=0}
+    else if(c.fase==='espera'){c.esp+=dt*2;if(c.esp>50){vende(c.q,false);c.q=0;c.fase='sai';c.rota=[[98,150],[98,192]];msgL('Mãe: <b>Deixa que eu atendo!</b> Fica de olho no balcão, filho.',2400)}}
+    else if(c.fase==='sai'){c.morto=1}}
+  clientes=clientes.filter(c=>!c.morto);
+  if(lj.acao){lj.acaoT-=dt;lj.anda=false;if(lj.acaoT<=0)fimAcaoL();return}
+  if(fade>.5)return;
+  let vx=joy.x,vy=joy.y;if(K.l)vx=-1;if(K.r)vx=1;if(K.u)vy=-1;if(K.d)vy=1;const m=Math.hypot(vx,vy);lj.anda=m>.18;
+  if(lj.anda){if(m>1){vx/=m;vy/=m}const v=46*dt,nx=lj.x+vx*v,ny=lj.y+vy*v;if(livreL(nx,lj.y))lj.x=nx;if(livreL(lj.x,ny))lj.y=ny;
+    lj.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?'esq':'dir'):(vy<0?'costas':'frente');lj.pt=(lj.pt||0)+dt;if(lj.pt>.13){lj.pt=0;lj.passo++}
+    if(lj.y>172)saiLoja()}}
+function fimAcaoL(){const a=lj.acao,L=E.loja;lj.acao=null;
+  if(a.tipo==='varrer'){L.suj.splice(a.i,1);SOM.tique();msgL(L.suj.length?`Limpinho! Faltam ${L.suj.length} sujeira${L.suj.length>1?'s':''}.`:'<b>Loja toda limpa!</b> Chão limpo atrai mais cliente.')}
+  if(a.tipo==='repor'){const n=Math.min(lj.cx,PRAT_MAX-L.prat);L.prat+=n;lj.cx-=n;L.repos++;L.ajudou[E.dia]=1;SOM.plec();
+    if(!lj.cx)lj.mao=null;msgL(`Prateleira com ${L.prat}/${PRAT_MAX}.`+(lj.cx?` Sobraram ${lj.cx} na caixa: devolva no estoque.`:''))}
+  salvar()}
+function atende(c){const v=c.q*PRECO_UN;vende(c.q,true);c.q=0;c.fase='sai';c.rota=[[98,150],[98,192]];SOM.moeda();vibra(10);
+  const L=E.loja;msgL(`Cliente: Obrigado! <b>+${v} no caixa</b> · Você já atendeu ${L.atend} hoje.`,1800);salvar()}
+function alvoLoja(){const L=E.loja,p=lj,serv=E.serv;
+  if(p.y>158&&p.x>84&&p.x<112)return{x:98,y:178,txt:'Sair',f:()=>saiLoja()};
+  if(p.mao==='vassoura'){const i=L.suj.findIndex(([sx,sy])=>Math.hypot(p.x-sx-3,p.y-sy)<15);if(i>=0)return{x:L.suj[i][0]+3,y:L.suj[i][1],txt:'Varrer',f:()=>{p.acao={tipo:'varrer',i};p.acaoT=1.1;SOM.tique()}}}
+  if(pertoL(46,118,13)){if(!p.mao)return{x:50,y:112,txt:'Pegar vassoura',f:()=>{p.mao='vassoura';msgL(L.suj.length?'Pegou a vassoura. <b>Procure a sujeira no chão!</b>':'O chão já está limpo, mas pode ficar com ela.')}};
+    if(p.mao==='vassoura')return{x:50,y:112,txt:'Guardar vassoura',f:()=>{p.mao=null}}}
+  if(pertoL(76,124,20)||pertoL(70,82,16)){const c=clientes.filter(c=>c.fase==='espera').sort((a,b)=>a.fila-b.fila)[0];
+    if(c)return{x:c.x,y:c.y-4,txt:'Atender',f:()=>atende(c)};
+    if(!p.mao&&paoHoje()&&serv.pao===0&&E.min<600)return{x:84,y:94,txt:'Pegar os pães',f:()=>{serv.pao=1;salvar();SOM.nova();modal(`<h3>Pão da manhã</h3><p>Chegaram os pães da padaria. Leve <b>um saquinho</b> em cada casa até as <b>10h</b>: ${PAO_CASAS.map(nomeDe).join(', ')}.</p><p>Cada freguês paga o pão pro caixa da loja e te dá <b>1 moeda</b> pela entrega.</p><button class="btn verde" id="mOk">Partiu!</button>`)}};
+    if(!p.mao&&encHoje()&&serv.enc===0&&E.min>=660&&E.min<1080)return{x:62,y:94,txt:'Montar encomenda',f:()=>{if(L.prat<3){msgL(`A encomenda da ${nomeDe(serv.dest)} leva <b>3 produtos da prateleira</b>. Reponha primeiro!`);return}
+      L.prat-=3;serv.enc=1;salvar();SOM.nova();modal(`<h3>Encomenda</h3><p>Você pegou 3 produtos da prateleira e montou a sacola. Leve <b>${praDe(serv.dest)}</b>${serv.dest==='rita'?' na doceria':''} até as 18h.</p><p>O pagamento (6) vai pro caixa e você ganha <b>1 moeda</b> de gorjeta.</p><button class="btn verde" id="mOk">Vou levar!</button>`)}}}
+  if(pertoL(156,80,16)){if(!p.mao)return{x:156,y:66,txt:L.est?'Pegar caixa':'Estoque vazio',f:()=>{if(!L.est){msgL('Acabou o estoque! <b>Seu pai compra mais no atacado à noite</b>, se tiver dinheiro no caixa.');return}const n=Math.min(UN_CX,L.est);L.est-=n;p.cx=n;p.mao='caixa';msgL(`Pegou uma caixa com ${n} produtos. <b>Leve até a prateleira baixa.</b>`)}};
+    if(p.mao==='caixa')return{x:156,y:66,txt:'Devolver caixa',f:()=>{L.est+=p.cx;p.cx=0;p.mao=null}}}
+  if(pertoL(135,106,18)&&p.mao==='caixa'){if(L.prat<PRAT_MAX)return{x:135,y:76,txt:'Repor',f:()=>{p.acao={tipo:'repor'};p.acaoT=1;p.dir='costas'}};return{x:135,y:76,txt:'Já está cheia',f:()=>msgL('A prateleira já está cheia. Devolva a caixa no estoque.')}}
+  return null}
+// desenho
+function sprL(){if(lj.acao){if(lj.acao.tipo==='repor')return I.k_repor_0;return I[(lj.dir==='costas'?'k_vc_':'k_vf_')+(Math.floor(lj.acaoT*6)%2)]}
+  return I[`k_${lj.mao==='caixa'?'cx_':''}${lj.dir}_${lj.anda?lj.passo%4:1}`]}
+const sombraL=(x,y)=>{mx.fillStyle='rgba(40,20,30,.32)';mx.beginPath();mx.ellipse(x,y,6,2,0,0,7);mx.fill()};
+function desenhaLoja(t){const L=E.loja,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const ox=VW>=LW?Math.floor((VW-LW)/2):-Math.round(cl(lj.x-VW/2,0,LW-VW)),oy=VH>=LH?Math.floor((VH-LH)/2):-Math.round(cl(lj.y-16-VH/2,0,LH-VH));
+  mx.fillStyle='#120b09';mx.fillRect(0,0,VW,VH);mx.save();mx.translate(ox,oy);mx.drawImage(I.loja,0,0);
+  for(const [x,y] of L.suj){P(mx,'rgba(96,60,34,.75)',x-1,y,8,3);P(mx,'rgba(96,60,34,.75)',x+1,y-2,4,6);P(mx,'rgba(60,36,20,.85)',x+2,y,2,2);P(mx,'rgba(60,36,20,.85)',x+6,y-1,1,1)}
+  const D=[];
+  for(const [n,x,yb] of FRENTE)D.push({k:yb,d:()=>{mx.drawImage(I[n],x,yb-I[n].height);if(n==='balcao'){mx.drawImage(I.pote1,x+2,yb-I[n].height-9);
+    if(paoHoje()&&E.serv.pao===0&&E.min<600)mx.drawImage(I.saco_branco,x+28,yb-I[n].height-5);if(encHoje()&&E.serv.enc===0&&E.min>=660&&E.min<1080)mx.drawImage(I.saco_vermelho,x+12,yb-I[n].height-10)}}});
+  D.push({k:98,d:()=>{const v=I.pb_vazia,c=I.pb_cheia,w=Math.round(c.width*L.prat/PRAT_MAX);P(mx,'rgba(60,20,40,.28)',122,96,30,3);mx.drawImage(v,120,96-v.height);if(w)mx.drawImage(c,0,0,w,c.height,120,96-c.height,w,c.height)}});
+  D.push({k:74,d:()=>{if(L.est>0)mx.drawImage(I.caixa,150,70-I.caixa.height);if(L.est>UN_CX)mx.drawImage(I.caixa1,140,72-I.caixa1.height);if(L.est>UN_CX*3)mx.drawImage(I.caixa4,162,74-I.caixa4.height)}});
+  if(lj.mao!=='vassoura')D.push({k:111,d:()=>mx.drawImage(I.vassoura,46,110-I.vassoura.height)});
+  for(const c of clientes)D.push({k:c.y,d:()=>{const im=CLI[c.v][c.dir+(c.anda?Math.floor(c.anda*7.5)%4:1)];sombraL(c.x,c.y);mx.drawImage(im,Math.round(c.x-im.width/2),Math.round(c.y-im.height));
+    if(c.fase==='espera'&&(t>>4)%2){P(mx,'#2b1d14',Math.round(c.x)-2,Math.round(c.y)-44,5,8);P(mx,'#ffd23f',Math.round(c.x)-1,Math.round(c.y)-43,3,3);P(mx,'#ffd23f',Math.round(c.x)-1,Math.round(c.y)-39,3,1)}}});
+  D.push({k:lj.y,d:()=>{const im=sprL();sombraL(lj.x,lj.y);mx.drawImage(im,Math.round(lj.x-im.width/2),Math.round(lj.y-im.height));if(lj.mao==='vassoura'&&!lj.acao)mx.drawImage(I.vassoura,Math.round(lj.x+(lj.dir==='esq'?-12:4)),Math.round(lj.y-30))}});
+  D.sort((a,b)=>a.k-b.k).forEach(e=>e.d());
+  if(!L.prat&&(t>>5)%2){P(mx,'#ffd23f',134,60,3,6);P(mx,'#ffd23f',134,68,3,2)}
+  if(alvoAtual){const x=Math.round(alvoAtual.x),y=Math.round(alvoAtual.y)-12+(Math.sin(t/8)*2|0);P(mx,'#2b1d14',x-4,y-1,9,5);P(mx,'#fff',x-3,y,7,1);P(mx,'#fff',x-2,y+1,5,1);P(mx,'#fff',x-1,y+2,3,1);P(mx,'#2b1d14',x,y+4,1,1)}
+  if(E.min>=1110){mx.fillStyle='rgba(20,20,60,.18)';mx.fillRect(0,0,LW,LH)}
+  mx.restore();if(fade>0){mx.fillStyle=`rgba(0,0,0,${Math.min(1,fade)})`;mx.fillRect(0,0,VW,VH)}}
+function lojaHUD(){const L=E.loja,h=`Prateleira <b>${L.prat}/${PRAT_MAX}</b> · Estoque <b>${L.est}</b><br>Caixa da loja <b>${L.caixa}</b> · Atendeu <b>${L.atend}</b> (comissão ${Math.floor(L.atend/COM)})`;if($('lojaInfo').innerHTML!==h)$('lojaInfo').innerHTML=h}
+// item na mão do menino lá fora
+function naMao(x,y){const s=E.serv;if(s.pao===1){P(mx,'#2b1d14',x+4,y-11,5,6);P(mx,'#fff',x+5,y-10,3,4);P(mx,'#e0b07a',x+5,y-12,3,1)}
+  else if(s.enc===1){P(mx,'#2b1d14',x+4,y-11,5,6);P(mx,'#e23d3d',x+5,y-10,3,4)}
+  if(s.cida===1){P(mx,'#2b1d14',x-9,y-11,5,5);P(mx,'#3a7bd5',x-8,y-10,3,3);P(mx,'#3a7bd5',x-10,y-11,2,1)}}
+// bicos no bairro
+function portaTxt(id){const s=E.serv;servDia();
+  if(s.pao===1&&PAO_CASAS.includes(id)&&!s.paoEnt.includes(id))return 'Entregar pão';
+  if(encPara(id))return 'Entregar encomenda';
+  if(id==='cida'){if(s.cida===1)return s.regados.length>=VASOS.length?'Devolver regador':'Dona Cida';return E.min>=480&&E.min<1080?'Bater na Dona Cida':null}
+  return null}
+function porta(id){const s=E.serv,L=E.loja;
+  if(s.pao===1&&PAO_CASAS.includes(id)&&!s.paoEnt.includes(id)){s.paoEnt.push(id);L.caixa+=2;E.moedas+=1;SOM.moeda();pula($('cMoedas'));
+    balao(`${nomeDe(id)}: Pãozinho quentinho! <b>Toma 1 moeda pela entrega.</b>`+(s.paoEnt.length===PAO_CASAS.length?' (Entregou todos!)':` (Faltam ${PAO_CASAS.length-s.paoEnt.length})`));if(s.paoEnt.length===PAO_CASAS.length)s.pao=2;salvar();hud();return}
+  if(encPara(id)){entregaEnc(id);return}
+  if(id==='cida'){if(s.cida===1){if(s.regados.length>=VASOS.length){s.cida=2;E.moedas+=2;SOM.moeda();pula($('cMoedas'));salvar();hud();balao('Dona Cida: Minhas plantinhas agradecem! <b>Toma 2 moedas.</b> Volta no próximo dia de regar!',4200)}
+      else balao(`Dona Cida: Faltam ${VASOS.length-s.regados.length} vaso${VASOS.length-s.regados.length>1?'s':''}. <b>Os que estão murchos, na frente de casa!</b>`);return}
+    if(s.cida===2){balao('Dona Cida: Hoje já está tudo regado. <b>Obrigada, meu bem!</b>');return}
+    if(!cidaHoje()){const prox=[1,3,5].map(d=>SEMANA[d]).join(', ');balao(`Dona Cida: As plantas estão regadas hoje. <b>Eu preciso de ajuda ${prox}.</b>`);return}
+    modal(`<h3>Dona Cida</h3><p>Oi, meu bem! Minhas costas estão doendo. Você <b>rega os meus 4 vasos</b> aqui da frente? Te pago <b>2 moedas</b>.</p><div class="duas"><button class="btn claro" id="mOk">Agora não</button><button class="btn verde" id="mSim">Pode deixar!</button></div>`);
+    $('mSim').onclick=()=>{s.cida=1;salvar();$('modal').classList.remove('on');SOM.nova();balao('Dona Cida: O regador já está cheio. <b>Rega os vasos murchos!</b>')}}}
+function rega(i){const s=E.serv;if(s.regados.includes(i))return;s.regados.push(i);salvar();tom(700,.08,'sine',.08);ruido(.4,.12,1200);
+  if(s.regados.length>=VASOS.length)balao('Todos regados! <b>Devolva o regador pra Dona Cida.</b>');}
+function entregaEnc(id){const s=E.serv,L=E.loja;s.enc=2;L.caixa+=6;L.vend+=3;E.moedas+=1;SOM.moeda();pula($('cMoedas'));salvar();hud();
+  balao(`${nomeDe(id)}: Ah, minha encomenda! <b>O dinheiro vai pro caixa, e toma 1 de gorjeta.</b>`,4200)}
+function bicosHTML(){servDia();const s=E.serv,L=E.loja,d=E.dia%7,linha=(ok,t,sub)=>`<div class="${ok?'ok':''}"><b>${ok?'✓ ':''}${t}</b><span>${sub}</span></div>`;
+  return linha(L.atend>=3,`Lojinha: atendeu ${L.atend} cliente${L.atend===1?'':'s'} hoje`,`Comissão: 1 moeda a cada 4 atendidos (paga à noite). Ajudar 3 dias na semana garante mesada no sábado.`)+
+   (paoHoje()?linha(s.pao===2&&s.paoEnt.length===3,'Pão da manhã (até 10h)',s.pao===0?(E.min<600?'Pegue os pães no balcão do mercadinho.':'Hoje já passou da hora.'):s.pao===1?`Entregue em: ${PAO_CASAS.filter(c=>!s.paoEnt.includes(c)).map(nomeDe).join(', ')} · +1 cada`:`Entregou ${s.paoEnt.length} de 3.`):'')+
+   (cidaHoje()?linha(s.cida===2,'Regar as plantas da Dona Cida (8h–18h)',s.cida===0?'Bata na porta dela, perto da banca. +2':s.cida===1?`Regados ${s.regados.length} de ${VASOS.length}`:'Feito!'):linha(false,'Plantas da Dona Cida','Só seg, qua e sex.'))+
+   (encHoje()?linha(s.enc===2,`Encomenda ${praDe(s.dest)} (11h–18h)`,s.enc===0?'Monte a sacola no balcão (usa 3 produtos da prateleira). +1':s.enc===1?'Leve a sacola!':'Entregue!'):'')}
+// contas da noite
+function fechaContas(){const L=E.loja,com=Math.min(L.caixa,Math.floor(L.atend/COM)+(L.capricho&&L.atend>0?1:0));L.caixa-=com;E.moedas+=com;
+  const cx=Math.max(0,Math.min(Math.floor((EST_MAX-L.est)/UN_CX),Math.floor(L.caixa/CUSTO_CX)));L.est+=cx*UN_CX;L.caixa-=cx*CUSTO_CX;
+  const r={vend:L.vend,perd:L.perd,atend:L.atend,com,cx,capricho:L.capricho&&L.atend>0,caixa:L.caixa};
+  Object.assign(L,{vend:0,perd:0,atend:0,repos:0,prox:440,fechou:0,capricho:false});lj.mao=null;return r}
+function resumoDia(r,mes){const dia=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][E.dia%7];
+  modal(`<h3>Bom dia! ${dia}</h3><p style="text-align:left">Ontem a lojinha vendeu <b>${r.vend} produto${r.vend===1?'':'s'}</b>.`+(r.perd?` ${r.perd} cliente${r.perd>1?'s':''} saiu sem nada: <b>a prateleira estava vazia</b>.`:'')+
+   `</p><p style="text-align:left">Você atendeu <b>${r.atend}</b>: comissão de <b>${r.com} moeda${r.com===1?'':'s'}</b>`+(r.capricho?' (com +1 pelo capricho: loja limpa e prateleira com produto).':'.')+
+   `</p><p style="text-align:left">Seu pai comprou <b>${r.cx} caixa${r.cx===1?'':'s'}</b> no atacado (${r.cx*CUSTO_CX} do caixa). Sobrou <b>${r.caixa}</b> no caixa da loja.</p>`+
+   (mes?`<p><b>Sábado: mesada de ${mes} moedas</b> pela ajuda na semana!</p>`:E.dia%7===6?'<p>Sábado sem mesada: precisa ajudar na lojinha durante a semana (atender 3 clientes ou repor).</p>':'')+
+   `<button class="btn verde" id="mOk">Bora!</button>`)}
+if(/[?&]teste/.test(location.search))window.T={E,pl,lj,get clientes(){return clientes},entraLoja,saiLoja,novoDia,porta,rega,acao,get alvo(){return alvoAtual}};
 let tAnt=performance.now(),tq=0,salvoEm=0;
 function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-tAnt)/1000));tAnt=ts;tq++;if(tq%180===0)piscar=8;if(piscar)piscar--;
   if(telaAtual==='banca')cena(tq);
-  if(telaAtual==='rua'){ATIVOS=[pl,...(ritaAqui()?[rita]:[]),...(kidsAqui()?KIDS:[])];if(!ocupadoUI()){atualizaPl(dt);if(kidsAqui())atualizaKids(dt);atualizaBola(dt);pipaT=Math.max(0,pipaT-dt);relogio(dt)}camera(dt);alvo();desenhaMundo(tq);if(ts-salvoEm>3000){salvoEm=ts;E.px=pl.x;E.py=pl.y;salvar()}}
+  if(telaAtual==='rua'){ATIVOS=[pl,...(ritaAqui()?[rita]:[]),...(kidsAqui()?KIDS:[])];$('lojaInfo').hidden=local!=='loja';$('rua').classList.toggle('naLoja',local==='loja');
+    if(local==='loja'){if(!ocupadoUI()){const m0=E.min;relogio(dt);lojaTempo(E.min-m0,dt);atualizaLoja(dt)}alvo();desenhaLoja(tq);lojaHUD()}
+    else{if(!ocupadoUI()){atualizaPl(dt);if(kidsAqui())atualizaKids(dt);atualizaBola(dt);pipaT=Math.max(0,pipaT-dt);const m0=E.min;relogio(dt);lojaTempo(E.min-m0,dt)}camera(dt);alvo();desenhaMundo(tq);if(ts-salvoEm>3000){salvoEm=ts;E.px=pl.x;E.py=pl.y;salvar()}}}
   requestAnimationFrame(loop)}
 
-gerarMissoes();missHUD();hud();falaPadrao();ajusta();camera(0,true);requestAnimationFrame(loop);if(E.anunciar.length)setTimeout(anuncia,600);
+if(!livre(pl.x,pl.y,pl)){pl.x=E.px=52;pl.y=E.py=214}
+gerarMissoes();missHUD();hud();falaPadrao();ajusta();camera(0,true);requestAnimationFrame(loop);if(!E.novLoja){E.novLoja=1;salvar();setTimeout(()=>modal(`<h3>Novidade: a lojinha!</h3><p>Sua família tem um <b>mercadinho</b> do lado da sua casa. Ajude: <b>atenda</b> no balcão, <b>reponha</b> a prateleira com caixas do estoque e <b>varra</b> o chão.</p><p>A cada 4 clientes que você atende, ganha 1 moeda de comissão (paga à noite). No bairro tem <b>bicos</b>: pão de manhã, plantas da Dona Cida e encomendas.</p><p style="font-size:14px;opacity:.8">A mesada agora é só no sábado, para quem ajudou na semana. O pacotinho custa 5.</p><button class="btn verde" id="mOk">Bora trabalhar!</button>`),700)}if(E.anunciar.length)setTimeout(anuncia,600);
 }
 </script>
 </body>

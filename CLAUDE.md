@@ -68,7 +68,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   republicar com publish_files + base_version). Rua com fachada "Mercadinho da Esquina" (nome provisório), entrar,
   vassoura/varrer, caixa/repor, clientes sujam e esvaziam, relógio 7h–22h, loja fecha 20h. Imagens geradas por
   `arte/ferramentas/exportar_demo.py`. Separada do jogo principal; esperando o criador testar.
-- **PRÓXIMA SESSÃO (09/12): começar a ETAPA 1 do PLANO.** O criador testou a demo e achou 3 problemas (corrigir junto):
+- **ETAPA 1 FEITA (09/12/2026), versão publicada 1796823740-7a78** no link do jogo principal (agora multi-arquivo:
+  `index.html` + `img/`; republicar com publish_files listando todos). Detalhes e números em `PLANO.md`
+  ("Etapa 1 feita"). **Próximo:** o criador testa e manda a lista de incômodos; depois Etapa 2 (colecionáveis).
+  A pasta `demo-lojinha/` ficou só como referência (não é mais atualizada).
+- (antigo) **PRÓXIMA SESSÃO (09/12): começar a ETAPA 1 do PLANO.** O criador testou a demo e achou 3 problemas (corrigir junto):
   1) menino anda por cima da prateleira baixa (em `OBS`, `[120,84,150,96]` começa baixo demais; o móvel desenhado
   começa ~y 70; revisar todos os bloqueios); 2) demo sem botão "Tela cheia" (o jogo principal tem);
   3) não vira a tela no app do Claude: usar tela cheia + `screen.orientation.lock('landscape')`, testar no Android.
