@@ -1,8 +1,12 @@
-"""Sprites em pixel art (desenhados por código) do mito de Izanagi e Izanami, para o teste do estilo 2D.
+"""Sprites em pixel art (desenhados por código) do mito de Izanagi e Izanami, estilo 2D (HD-2D).
 
-Roupas inspiradas no Japão antigo (período Kofun): túnica branca de mangas largas, hakama amarrada
-abaixo do joelho, cabelo em "mizura" (dois laços ao lado das orelhas), contas magatama, espada reta.
+Roupas inspiradas no Japão antigo (período Kofun, haniwa): túnica branca (kinu) de mangas largas,
+hakama amarrada abaixo do joelho, cabelo em "mizura" (dois laços ao lado das orelhas), contas magatama,
+espada reta. Kojiki: Izanagi quebra um dente do pente preso no laço ESQUERDO do cabelo e o acende.
+Izanami em Yomi: sentada, curvada, o cabelo cobrindo o rosto. Sem gore; a decomposição é só sugerida.
+
 Uso: python3 tirinhas/ferramentas/sprites_yomi.py  -> tirinhas/sprites/*.png
+Escala: Izanagi 40x72 px (= 1,9 m no palco); Izanami sentada 44x52.
 """
 import os
 from PIL import Image, ImageDraw
@@ -10,109 +14,216 @@ from PIL import Image, ImageDraw
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(AQUI, '..', 'sprites')
 
-PELE = (236, 200, 164); PELES = (204, 160, 128)
-CAB = (26, 22, 28); CORDAO = (220, 214, 200)
-BRANCO = (236, 232, 220); BRANCOS = (196, 190, 178); BRANCOE = (160, 154, 146)
-HAKAMA = (214, 208, 196); HAKAMAS = (170, 164, 154)
-VERMELHO = (150, 44, 40); VERDE = (60, 170, 110); PRETO = (16, 14, 18)
-FERRO = (150, 156, 164)
+CONTORNO = (18, 12, 20)
+PELE, PELES, PELEE = (238, 200, 162), (206, 160, 124), (168, 120, 96)
+CAB, CABL = (28, 22, 30), (58, 50, 66)
+CORDAO = (222, 214, 196)
+BR, BRS, BRE = (238, 234, 222), (204, 198, 186), (160, 152, 144)
+HK, HKS, HKE = (216, 208, 194), (176, 168, 156), (138, 130, 122)
+VERM, VERMS = (158, 46, 40), (110, 30, 30)
+VERDE, VERDEL = (52, 160, 104), (120, 214, 160)
+PRETO = (20, 16, 22)
+FERRO, FERROL = (128, 136, 146), (196, 204, 214)
+MADEIRA = (150, 100, 58)
 
 
-def A(c, a=255):
-    return tuple(c) + (a,)
+def contorno(im):
+    """Contorno escuro de 1 px em volta da silhueta (dá acabamento de sprite)."""
+    px = im.load(); w, h = im.size; marcar = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0 and any(0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] > 0
+                                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                marcar.append((x, y))
+    for x, y in marcar:
+        px[x, y] = CONTORNO + (255,)
+    return im
 
 
-def izanagi(pose='tocha'):
-    """Izanagi em pé, 3/4 para a direita. pose: 'tocha' (braço erguido) ou 'empurra' (braços à frente)."""
-    im = Image.new('RGBA', (30, 54), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    R = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=A(c))
-    # hakama (calça larga) e pernas amarradas
-    d.polygon([(9, 31), (21, 31), (23, 43), (16, 43), (15, 36), (14, 43), (7, 43)], fill=A(HAKAMA))
-    d.polygon([(17, 31), (21, 31), (23, 43), (18, 43)], fill=A(HAKAMAS))
-    R(8, 43, 13, 43, VERMELHO); R(17, 43, 22, 43, VERMELHO)
-    R(9, 44, 12, 49, HAKAMAS); R(18, 44, 21, 49, HAKAMAS)
-    R(8, 50, 13, 52, PRETO); R(17, 50, 23, 52, PRETO)
-    # túnica
-    d.polygon([(9, 16), (21, 16), (22, 32), (8, 32)], fill=A(BRANCO))
-    d.polygon([(17, 16), (21, 16), (22, 32), (18, 32)], fill=A(BRANCOS))
-    d.line([(15, 16), (12, 24)], fill=A(BRANCOE)); d.line([(15, 16), (18, 22)], fill=A(BRANCOE))
-    R(8, 27, 22, 28, VERMELHO)
-    # espada reta na cintura (lado esquerdo da imagem)
-    d.line([(9, 27), (4, 41)], fill=A(FERRO), width=1); R(9, 25, 11, 27, (110, 80, 50))
-    # manga esquerda (pendurada)
-    d.polygon([(9, 17), (5, 19), (3, 30), (8, 31), (9, 24)], fill=A(BRANCO))
-    R(4, 30, 6, 32, PELE)
-    if pose == 'tocha':
-        d.polygon([(20, 17), (24, 17), (27, 6), (25, 4), (22, 10), (21, 16)], fill=A(BRANCOS))
-        R(24, 2, 26, 4, PELE)          # mão erguida segurando o dente do pente
-        R(25, 0, 25, 2, (120, 80, 40))
+class Pincel:
+    def __init__(self, w, h):
+        self.im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.im)
+
+    def r(self, x0, y0, x1, y1, c):
+        self.d.rectangle([x0, y0, x1, y1], fill=c + (255,))
+
+    def p(self, pts, c):
+        self.d.polygon(pts, fill=c + (255,))
+
+    def l(self, pts, c, w=1):
+        self.d.line(pts, fill=c + (255,), width=w)
+
+    def e(self, box, c):
+        self.d.ellipse(box, fill=c + (255,))
+
+    def px(self, x, y, c):
+        self.d.point((x, y), fill=c + (255,))
+
+
+# ------------------------------------------------------------------ Izanagi
+def pernas(P, tons):
+    hk, hks, hke = tons
+    P.p([(10, 46), (30, 46), (32, 60), (21, 60), (20, 52), (19, 60), (8, 60)], hk)   # hakama larga
+    P.p([(24, 46), (30, 46), (32, 60), (25, 60)], hks)
+    P.l([(20, 48), (20, 59)], hke); P.l([(13, 50), (12, 59)], hks); P.l([(27, 50), (28, 59)], hke)
+    P.r(9, 60, 18, 61, VERM); P.r(22, 60, 31, 61, VERM); P.r(9, 61, 18, 61, VERMS); P.r(22, 61, 31, 61, VERMS)
+    P.r(11, 62, 16, 67, BRS); P.r(24, 62, 29, 67, BRS); P.r(15, 62, 16, 67, BRE); P.r(28, 62, 29, 67, BRE)
+    P.r(10, 68, 17, 71, PRETO); P.r(23, 68, 30, 71, PRETO)
+
+
+def tunica(P, tons, frente=True):
+    br, brs, bre = tons
+    P.p([(11, 25), (29, 25), (31, 47), (9, 47)], br)
+    P.p([(24, 25), (29, 25), (31, 47), (25, 47)], brs)
+    if frente:                                       # gola cruzada (esquerda sobre direita)
+        P.l([(17, 25), (23, 36)], bre); P.l([(23, 25), (20, 30)], bre)
+        for i, x in enumerate((14, 16, 18, 20, 22, 24, 26)):     # colar de magatama
+            y = 27 + (1 if i in (0, 6) else 0)
+            P.r(x, y, x + 1, y + 1, VERDE); P.px(x, y, VERDEL)
     else:
-        d.polygon([(20, 17), (24, 18), (29, 22), (28, 25), (22, 22)], fill=A(BRANCOS))
-        R(27, 22, 29, 25, PELE)
-    # pescoço, contas magatama
-    R(13, 13, 17, 16, PELES)
-    for x in (11, 13, 15, 17, 19):
-        R(x, 17, x, 18, VERDE)
-    # cabeça
-    R(10, 4, 20, 13, PELE); R(18, 5, 20, 13, PELES)
-    R(9, 2, 21, 5, CAB); R(9, 5, 10, 8, CAB); R(20, 5, 21, 7, CAB)
-    for (cx, cy) in ((8, 10), (22, 10)):            # mizura: laços de cabelo ao lado das orelhas
-        d.ellipse([cx - 2, cy - 1, cx + 2, cy + 5], fill=A(CAB))
-        R(cx - 1, cy + 1, cx + 1, cy + 1, CORDAO)
-    R(13, 8, 14, 8, PRETO); R(17, 8, 18, 8, PRETO)
-    R(12, 7, 14, 7, CAB); R(16, 7, 18, 7, CAB)
-    R(15, 9, 15, 10, PELES); R(14, 11, 17, 11, (170, 110, 100))
-    return im
+        P.l([(20, 26), (20, 46)], bre); P.l([(14, 30), (13, 45)], brs)
+    P.r(9, 40, 31, 42, VERM); P.r(9, 42, 31, 42, VERMS)          # faixa vermelha
+    P.r(17, 42, 18, 46, VERM)                                    # ponta do laço
 
 
-def izanagi_costas():
-    """Izanagi de costas, braço direito erguido com a chama (para a cena por cima do ombro)."""
-    im = Image.new('RGBA', (30, 54), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    R = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=A(c))
-    d.polygon([(9, 31), (21, 31), (23, 43), (16, 43), (15, 36), (14, 43), (7, 43)], fill=A(HAKAMAS))
-    R(8, 43, 13, 43, VERMELHO); R(17, 43, 22, 43, VERMELHO)
-    R(9, 44, 12, 49, HAKAMAS); R(18, 44, 21, 49, HAKAMAS); R(8, 50, 13, 52, PRETO); R(17, 50, 22, 52, PRETO)
-    d.polygon([(9, 16), (21, 16), (22, 32), (8, 32)], fill=A(BRANCOS))
-    d.line([(15, 17), (15, 31)], fill=A(BRANCOE)); R(8, 27, 22, 28, VERMELHO)
-    d.polygon([(9, 17), (5, 19), (3, 30), (8, 31), (9, 24)], fill=A(BRANCOS)); R(4, 30, 6, 32, PELES)
-    d.polygon([(20, 17), (24, 17), (27, 6), (25, 4), (22, 10), (21, 16)], fill=A(BRANCOE))
-    R(24, 2, 26, 4, PELES); R(25, 0, 25, 2, (120, 80, 40))
-    d.line([(21, 27), (27, 40)], fill=A(FERRO))
-    R(13, 13, 17, 16, PELES)
-    R(10, 2, 20, 13, CAB)                              # nuca: só cabelo
-    for (cx, cy) in ((8, 10), (22, 10)):
-        d.ellipse([cx - 2, cy - 1, cx + 2, cy + 5], fill=A(CAB)); R(cx - 1, cy + 1, cx + 1, cy + 1, CORDAO)
-    return im
+def braco_baixo(P, lado, tons):
+    br, brs, bre = tons
+    if lado == 'e':     # lado esquerdo da imagem
+        P.p([(11, 26), (6, 29), (4, 44), (10, 45), (11, 34)], br); P.l([(6, 31), (5, 43)], brs)
+        P.r(4, 43, 10, 45, brs); P.r(5, 46, 8, 49, PELE); P.r(7, 46, 8, 49, PELES)
+    else:
+        P.p([(29, 26), (34, 29), (36, 44), (30, 45), (29, 34)], brs); P.l([(34, 31), (35, 43)], bre)
+        P.r(30, 43, 36, 45, bre); P.r(32, 46, 35, 49, PELES); P.r(34, 46, 35, 49, PELEE)
 
 
-def izanami_yomi():
-    """Izanami em Yomi: sentada, curvada, o cabelo cobrindo o rosto. Sem gore; a decomposição é sugerida."""
-    im = Image.new('RGBA', (32, 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    R = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=A(c))
-    ROUPA = (84, 76, 92); ROUPAS = (60, 54, 68); PELEM = (140, 150, 132); PELEMS = (104, 112, 98)
-    d.polygon([(4, 39), (8, 24), (14, 18), (22, 18), (27, 26), (30, 39)], fill=A(ROUPA))
-    d.polygon([(20, 18), (27, 26), (30, 39), (22, 39)], fill=A(ROUPAS))
-    for (x, y) in ((9, 31), (15, 35), (24, 30), (12, 26), (26, 36)):   # rasgos/manchas
-        R(x, y, x + 1, y, ROUPAS)
-    R(10, 30, 13, 32, PELEM); R(20, 31, 23, 33, PELEM); R(12, 31, 13, 32, PELEMS)
-    for (x, y) in ((11, 31), (21, 32)):
-        R(x, y, x, y, (70, 76, 64))
-    # cabeça curvada para a frente, cabelo longo caindo sobre o rosto
-    d.ellipse([10, 8, 22, 20], fill=A(CAB))
-    d.polygon([(10, 13), (7, 30), (11, 30), (13, 20)], fill=A(CAB))
-    d.polygon([(22, 13), (25, 31), (21, 30), (19, 20)], fill=A(CAB))
-    d.polygon([(12, 17), (20, 17), (19, 27), (13, 27)], fill=A(CAB))
-    R(15, 18, 15, 25, PELEMS)                       # uma fresta do rosto, sem detalhe
-    R(17, 21, 17, 21, (210, 220, 200))              # um brilho de olho
-    return im
+def braco_ergue(P, lado, tons, chama=True):
+    """Braço dobrado, a mão ao lado do rosto segurando o dente do pente aceso (como uma tocha)."""
+    br, brs, bre = tons
+    if lado == 'd':
+        P.p([(28, 26), (35, 30), (37, 24), (36, 19), (33, 19), (33, 25), (28, 23)], brs)
+        P.l([(35, 29), (36, 21)], bre)
+        P.r(33, 16, 37, 20, PELE); P.r(36, 16, 37, 20, PELES)
+        if chama: P.l([(35, 12), (35, 16)], MADEIRA)
+    else:
+        P.p([(12, 26), (5, 30), (3, 24), (4, 19), (7, 19), (7, 25), (12, 23)], br)
+        P.l([(5, 29), (4, 21)], brs)
+        P.r(3, 16, 7, 20, PELE); P.r(6, 16, 7, 20, PELES)
+        if chama: P.l([(5, 12), (5, 16)], MADEIRA)
+
+
+def braco_pente(P, tons):
+    """De costas: a mão esquerda (lado esquerdo da imagem) sobe até o laço de cabelo esquerdo."""
+    br, brs, bre = tons
+    P.p([(12, 26), (6, 28), (5, 22), (8, 15), (11, 16), (10, 23), (13, 24)], br)
+    P.l([(6, 27), (6, 22)], brs)
+
+
+def mizura(P):
+    for cx in (10, 30):                                # laços de cabelo ao lado das orelhas
+        P.e([cx - 3, 13, cx + 2, 25], CAB); P.e([cx - 2, 15, cx + 1, 23], CABL); P.e([cx - 1, 17, cx, 21], CAB)
+        P.r(cx - 3, 15, cx + 2, 16, CORDAO); P.r(cx - 3, 16, cx + 2, 16, BRS)
+
+
+def cabeca_frente(P, expr='normal'):
+    P.r(17, 21, 23, 25, PELES)                           # pescoço
+    P.r(13, 7, 27, 21, PELE); P.r(24, 8, 27, 21, PELES); P.r(14, 21, 26, 22, PELES)
+    P.r(12, 3, 28, 8, CAB); P.r(12, 8, 13, 13, CAB); P.r(27, 8, 28, 12, CAB); P.r(15, 4, 24, 4, CABL)
+    P.r(19, 3, 21, 9, CAB)                               # risca do meio
+    mizura(P)
+    if expr == 'medo':
+        P.r(15, 10, 17, 10, CAB); P.r(22, 10, 24, 10, CAB)               # sobrancelhas erguidas
+        P.r(15, 12, 17, 14, (250, 248, 240)); P.r(22, 12, 24, 14, (250, 248, 240))
+        P.px(16, 13, PRETO); P.px(23, 13, PRETO)
+        P.r(19, 14, 20, 16, PELES)
+        P.r(18, 18, 21, 20, (70, 30, 34)); P.r(19, 19, 20, 20, (120, 50, 50))   # boca aberta
+    else:
+        P.r(15, 11, 17, 11, CAB); P.r(22, 11, 24, 11, CAB)
+        P.r(15, 13, 17, 13, PRETO); P.r(22, 13, 24, 13, PRETO); P.px(16, 12, (250, 248, 240))
+        P.r(19, 14, 20, 16, PELES); P.r(18, 18, 21, 18, (170, 104, 96))
+
+
+def cabeca_costas(P):
+    P.r(17, 21, 23, 25, PELES)
+    P.e([12, 2, 28, 22], CAB); P.r(14, 12, 26, 21, CAB)
+    P.l([(15, 5), (18, 4), (22, 4), (25, 5)], CABL); P.l([(17, 7), (23, 7)], CABL)   # brilho do cabelo preso
+    mizura(P)
+
+
+def espada(P, lado):
+    if lado == 'd':
+        P.r(28, 38, 30, 41, MADEIRA); P.l([(30, 41), (36, 56)], FERRO, 2); P.l([(31, 41), (36, 54)], FERROL)
+    else:
+        P.r(10, 38, 12, 41, MADEIRA); P.l([(10, 41), (4, 56)], FERRO, 2); P.l([(9, 41), (4, 54)], FERROL)
+
+
+def izanagi(pose):
+    """poses: costas_baixo, costas_pente, costas_ergue (de costas) e frente_medo, frente_ergue (de frente)."""
+    P = Pincel(40, 72)
+    costas = pose.startswith('costas')
+    tunT = (BRS, BRE, BRE) if costas else (BR, BRS, BRE)
+    hkT = (HKS, HKE, HKE) if costas else (HK, HKS, HKE)
+    pernas(P, hkT)
+    tunica(P, tunT, frente=not costas)
+    if costas:
+        espada(P, 'e')
+        braco_baixo(P, 'd', tunT)
+        if pose == 'costas_baixo': braco_baixo(P, 'e', tunT)
+        elif pose == 'costas_pente': braco_pente(P, tunT)
+        else: braco_ergue(P, 'e', tunT)
+        cabeca_costas(P)
+        if pose == 'costas_pente':                      # a mão por cima do laço esquerdo, tirando o pente
+            P.r(7, 12, 11, 16, PELES); P.r(7, 12, 9, 14, PELE)
+            P.l([(9, 11), (12, 8)], MADEIRA); P.l([(10, 11), (13, 8)], CORDAO)
+    else:
+        espada(P, 'd')
+        braco_baixo(P, 'e', tunT)
+        braco_ergue(P, 'd', tunT)
+        cabeca_frente(P, 'medo' if pose == 'frente_medo' else 'normal')
+    return contorno(P.im)
+
+
+# ------------------------------------------------------------------ Izanami em Yomi
+def izanami(variante='a'):
+    """a: cabeça baixa, cabelo cobrindo tudo.  b: a cabeça se ergue um pouco; entre os fios, um olho pálido."""
+    P = Pincel(44, 52)
+    R1, R2, R3 = (106, 98, 116), (82, 74, 92), (56, 50, 64)          # roupa apodrecida (cinza-arroxeado)
+    PM, PMS = (164, 174, 154), (124, 132, 116)                        # pele sem vida (sem ferida, sem sangue)
+    P.p([(3, 51), (8, 40), (36, 40), (41, 51)], CAB)                 # cabelo comprido espalhado no chão
+    P.p([(6, 51), (10, 33), (17, 24), (27, 24), (33, 33), (38, 51)], R1)   # corpo sentado, curvado
+    P.p([(25, 24), (33, 33), (38, 51), (28, 51)], R2)
+    P.p([(6, 51), (10, 44), (16, 51)], R2); P.p([(30, 51), (34, 44), (38, 51)], R3)
+    for x, y, l in ((12, 38, 3), (20, 44, 4), (29, 40, 2), (15, 30, 2), (31, 47, 3), (9, 48, 2)):   # rasgos
+        P.l([(x, y), (x + l, y + 1)], R3)
+    for x in range(7, 38, 3):                                        # barra esfarrapada
+        P.l([(x, 50), (x + 1, 51)], R3)
+    P.r(11, 45, 15, 47, PM); P.r(14, 45, 15, 47, PMS); P.r(29, 45, 33, 47, PMS)   # mãos no chão
+    for x in (11, 13, 29, 31):
+        P.px(x, 48, PMS)
+    cy = 12 - (3 if variante == 'b' else 0)
+    P.e([14, cy, 30, cy + 16], CAB)                                  # cabeça curvada, cabelo sobre o rosto
+    P.p([(14, cy + 7), (9, 40), (15, 40), (18, cy + 12)], CAB)
+    P.p([(30, cy + 7), (35, 41), (29, 40), (26, cy + 12)], CAB)
+    P.p([(17, cy + 10), (27, cy + 10), (26, 36), (18, 36)], CAB)
+    for x in (16, 19, 24, 28):
+        P.l([(x, cy + 6), (x - 1 + (x % 3), 38)], CABL)
+    if variante == 'b':                                              # fresta no cabelo: rosto cinza e um olho
+        P.p([(20, cy + 9), (24, cy + 9), (23, cy + 19), (21, cy + 19)], PMS)
+        P.r(21, cy + 10, 23, cy + 16, PM)
+        P.r(22, cy + 12, 23, cy + 12, (226, 232, 214)); P.px(22, cy + 12, (40, 30, 30))
+        P.l([(21, cy + 9), (21, cy + 19)], CAB)
+    else:
+        P.l([(22, cy + 12), (22, cy + 20)], PMS)
+    return contorno(P.im)
 
 
 def main():
     os.makedirs(SAIDA, exist_ok=True)
-    izanagi('tocha').save(os.path.join(SAIDA, 'izanagi_tocha.png'))
-    izanagi('empurra').save(os.path.join(SAIDA, 'izanagi_empurra.png'))
-    izanagi_costas().save(os.path.join(SAIDA, 'izanagi_costas.png'))
-    izanami_yomi().save(os.path.join(SAIDA, 'izanami_yomi.png'))
+    for f in os.listdir(SAIDA):
+        if f.endswith('.png'): os.remove(os.path.join(SAIDA, f))
+    for pose in ('costas_baixo', 'costas_pente', 'costas_ergue', 'frente_medo', 'frente_ergue'):
+        izanagi(pose).save(os.path.join(SAIDA, f'izanagi_{pose}.png'))
+    izanami('a').save(os.path.join(SAIDA, 'izanami_a.png'))
+    izanami('b').save(os.path.join(SAIDA, 'izanami_b.png'))
     print('ok', sorted(os.listdir(SAIDA)))
 
 
