@@ -1,5 +1,5 @@
 // Abre o palco 3D no Chromium headless e renderiza uma lista de pedidos.
-// Uso: node e-se/palco3d/capturar.mjs pedidos.json pasta_saida
+// Uso: node e-se/palco3d/capturar.mjs pedidos.json pasta_saida [/caminho/da/pagina.html]
 // pedidos.json: [{"nome": "x", "t": 0, "w": 360, "h": 640, "cam": {...}, "estado": {...}}, ...]
 // Cada imagem sai em baixa resolução (w x h); quem monta o vídeo amplia sem suavizar.
 import http from 'node:http';
@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json' };
 
-const [, , arqPedidos, saida] = process.argv;
+const [, , arqPedidos, saida, pagina = '/e-se/palco3d/index.html'] = process.argv;
 const pedidos = JSON.parse(fs.readFileSync(arqPedidos, 'utf8'));
 fs.mkdirSync(saida, { recursive: true });
 
@@ -30,7 +30,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage();
 page.on('console', (m) => { if (m.type() === 'error') console.error('[palco]', m.text()); });
 page.on('pageerror', (e) => console.error('[palco]', e.message));
-await page.goto(`http://127.0.0.1:${porta}/e-se/palco3d/index.html`);
+await page.goto(`http://127.0.0.1:${porta}${pagina}`);
 await page.waitForFunction(() => window.pronto === true, null, { timeout: 60000 });
 
 const t0 = Date.now();

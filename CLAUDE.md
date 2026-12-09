@@ -2,6 +2,7 @@
 
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
+> Série extra do Ecos (mitos/folclore em tirinha de 6 quadros, fiel à fonte, narração no CapCut): `tirinhas/README.md`.
 > Outro projeto neste repositório: o canal de Shorts **"E SE...?"** fica em `e-se/` — contexto e estado em `e-se/CLAUDE.md`.
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
