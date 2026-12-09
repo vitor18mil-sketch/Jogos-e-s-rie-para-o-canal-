@@ -29,9 +29,13 @@ function tronco(q, x, yb, w, cor, borda, seed, sapo = 1) {
   for (let y = -40; y <= yb; y += 40) q.lineTo(x - w / 2 + inc * (y - yb) + 4 * Math.sin(y * 0.01 + seed), y);
   for (let y = yb; y >= -40; y -= 40) q.lineTo(x + w / 2 + inc * (y - yb) + 4 * Math.sin(y * 0.013 + seed), y);
   q.fill();
-  if (sapo) for (const s of [-1, 1, -0.4, 0.5]) {                  // sapopemas: lâminas finas que abrem no chão
-    const L = w * (1.0 + r() * 0.9) * sapo, hgt = w * (0.9 + r() * 0.8) * sapo, x0 = x + s * w * 0.25;
-    q.beginPath(); q.moveTo(x0 - 6, yb - hgt); q.quadraticCurveTo(x0 + s * L * 0.25, yb - hgt * 0.25, x0 + s * L, yb + 6); q.lineTo(x0 + s * L * 0.7, yb + 10); q.quadraticCurveTo(x0 + s * L * 0.1, yb, x0 + 6, yb - hgt * 0.6); q.fill();
+  if (sapo) {
+    const fl2 = w * (0.35 + 0.35 * sapo);   // quanto a base alarga
+    q.save(); q.fillStyle = 'rgba(2,6,4,.55)'; q.beginPath(); q.ellipse(x, yb + 4, w / 2 + fl2 * 1.6, 7 + w * 0.06, 0, 0, 6.28); q.fill(); q.restore();   // sombra no chão
+    q.fillStyle = cor; q.beginPath(); q.moveTo(x - w / 2, yb - w * 0.9); q.quadraticCurveTo(x - w / 2 - 2, yb - w * 0.15, x - w / 2 - fl2, yb + 3);
+    q.lineTo(x + w / 2 + fl2, yb + 3); q.quadraticCurveTo(x + w / 2 + 2, yb - w * 0.15, x + w / 2, yb - w * 0.9); q.fill();
+    for (const sd of [-1, 1, -1, 1]) { const L = w * (0.5 + r() * 0.5) * (0.6 + sapo * 0.5), x0 = x + sd * (w / 2 + fl2 * 0.4), th = w * 0.09 + 2;   // raízes baixas que somem na terra
+      q.beginPath(); q.moveTo(x0 - sd * th * 2, yb - th * 1.6); q.quadraticCurveTo(x0 + sd * L * 0.45, yb - th * 1.4, x0 + sd * L, yb + 4); q.quadraticCurveTo(x0 + sd * L * 0.4, yb + 2, x0 - sd * th * 2, yb + 3); q.fill(); }
   }
   if (borda) {
     const xs = y => x + inc * (y - yb);
@@ -90,7 +94,6 @@ const TRONCO_CAIDO = [[70, 1640], [420, 1585]];
   // chão: terra escura com tom de folha
   const cg = q.createLinearGradient(0, HOR, 0, H); cg.addColorStop(0, '#14231d'); cg.addColorStop(0.3, '#101b16'); cg.addColorStop(1, '#0a110d');
   q.fillStyle = cg; q.fillRect(BX, HOR - 4, BW, H - HOR + 10);
-  { const hz = q.createLinearGradient(0, HOR - 90, 0, HOR + 160); hz.addColorStop(0, 'rgba(26,60,52,0)'); hz.addColorStop(0.36, 'rgba(26,60,52,.85)'); hz.addColorStop(1, 'rgba(26,60,52,0)'); q.fillStyle = hz; q.fillRect(BX, HOR - 90, BW, 250); }   // névoa que esconde a linha do horizonte
   // árvores médias (antes do chão-frente)
   const r = rng(5);
   for (const [x, yb, w] of [[300, 1268, 64], [780, 1250, 48], [430, 1222, 34], [690, 1214, 30], [160, 1236, 44], [990, 1228, 40], [-120, 1300, 90], [1180, 1290, 80]]) tronco(q, x, yb, w, '#0b1a15', '#3d7064', 100 + x, 0.35);
@@ -100,7 +103,7 @@ const TRONCO_CAIDO = [[70, 1640], [420, 1585]];
     q.fillStyle = cs[(r() * cs.length) | 0]; q.globalAlpha = 0.55 + r() * 0.45; q.beginPath(); q.ellipse(x, y, (4 + r() * 6) * p, (1.6 + r() * 2.5) * p, r() * 3.14, 0, 6.28); q.fill(); }
   q.globalAlpha = 1;
   // trilha de lama (mais escura e lisa), com borda irregular
-  q.fillStyle = '#0c120f'; q.beginPath();
+  { const tg = q.createLinearGradient(0, HOR, 0, H); tg.addColorStop(0, '#1a3029'); tg.addColorStop(0.18, '#0f1813'); tg.addColorStop(1, '#0c120f'); q.fillStyle = tg; } q.beginPath();
   for (let s = 0; s <= 1.0001; s += 0.01) { const [x, y] = TRILHA(s), w = larg(y); q.lineTo(x - w / 2 + w * 0.035 * Math.sin(s * 40), y); }
   for (let s = 1; s >= 0; s -= 0.01) { const [x, y] = TRILHA(s), w = larg(y); q.lineTo(x + w / 2 + w * 0.035 * Math.sin(s * 37 + 2), y); } q.fill();
   // marcas de lama e brilho úmido
@@ -109,6 +112,7 @@ const TRONCO_CAIDO = [[70, 1640], [420, 1585]];
   for (const [s, dx, rx] of [[0.12, -60, 55], [0.3, 50, 36], [0.55, -10, 26], [0.78, 8, 16]]) { const [x, y] = TRILHA(s), p = prof(y); const pg = q.createRadialGradient(x + dx, y, 0, x + dx, y, rx * p * 1.4);
     pg.addColorStop(0, '#5e9e8d'); pg.addColorStop(0.5, '#25463d'); pg.addColorStop(1, '#0d1612'); q.fillStyle = pg; q.beginPath(); q.ellipse(x + dx, y, rx * p * 1.4, rx * p * 0.32, 0, 0, 6.28); q.fill();
     q.strokeStyle = '#0a100d'; q.lineWidth = 2 * p + 1; q.stroke(); }
+  { const hz = q.createLinearGradient(0, HOR - 90, 0, HOR + 220); hz.addColorStop(0, 'rgba(26,60,52,0)'); hz.addColorStop(0.36, 'rgba(26,60,52,.85)'); hz.addColorStop(1, 'rgba(26,60,52,0)'); q.fillStyle = hz; q.fillRect(BX, HOR - 90, BW, 310); }   // névoa que esconde a linha do horizonte
   // samambaias e bromélias no chão (silhuetas com borda de luar)
   const samambaia = (x, y, s, cor) => { q.strokeStyle = cor; q.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.38, L = 90 * s * (1 - Math.abs(i - 3) * 0.08);
       const pts = curva(x, y, x + Math.cos(a) * L * 0.6, y + Math.sin(a) * L * 0.9, x + Math.cos(a) * L * 1.1, y + Math.sin(a) * L * 0.35 + L * 0.25, 12);
@@ -133,10 +137,14 @@ const TRONCO_CAIDO = [[70, 1640], [420, 1585]];
 }
 // pegadas (desenhadas por cima do chão, podem aparecer e brilhar): dedos apontando para dentro da mata
 const PEG = []; { for (let i = 0; i < 9; i++) { const s = 0.06 + i * 0.075, [x, y] = TRILHA(s); PEG.push([x + (i % 2 ? 14 : -14) * prof(y) * 2, y, prof(y)]); } }
-function pegada(x, y, p, a, cor) {   // a = ângulo da ponta (dedos); pé pequeno de criança
-  g.save(); g.translate(x, y); g.scale(p, p * 0.42); g.rotate(a); g.fillStyle = cor;
-  g.beginPath(); g.ellipse(0, 6, 11, 17, 0, 0, 6.28); g.fill();                       // planta
-  for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(-9 + k * 4.6, -16 - Math.sin(k / 4 * 3.14) * 3 + (k === 0 ? 2 : 0), k === 0 ? 4.4 : 3, 0, 6.28); g.fill(); }
+function pegada(x, y, p, a, cor, brilho = 0) {   // marca de pé pequeno na lama (sola inteira + dedos), achatada pela perspectiva
+  g.save(); g.translate(x, y); g.scale(p, p * 0.5); g.rotate(a);
+  if (brilho > 0) { g.save(); g.globalCompositeOperation = 'screen'; const hg = g.createRadialGradient(0, 0, 0, 0, 0, 34); hg.addColorStop(0, `rgba(120,200,175,${0.35 * brilho})`); hg.addColorStop(1, 'rgba(120,200,175,0)'); g.fillStyle = hg; g.fillRect(-34, -34, 68, 68); g.restore(); }
+  const sola = () => { g.beginPath(); g.moveTo(0, 18); g.bezierCurveTo(-8, 18, -8, 8, -4, 2); g.bezierCurveTo(-2, -3, -10, -6, -8, -11); g.bezierCurveTo(-6, -16, 6, -17, 9, -11);
+    g.bezierCurveTo(11, -5, 7, 2, 6.5, 8); g.bezierCurveTo(6, 16, 4, 18, 0, 18); g.closePath(); };
+  const dedos = [[-6.5, -15.5, 3.3], [-2, -17.6, 2.6], [2.2, -17.8, 2.4], [5.8, -16.4, 2.1], [8.6, -14, 1.9]];
+  g.fillStyle = '#2e4f45'; g.save(); g.translate(0, -1.6); sola(); g.fill(); for (const [tx, ty, r] of dedos) { g.beginPath(); g.arc(tx, ty, r, 0, 6.28); g.fill(); } g.restore();   // borda de luz no fundo da marca
+  g.fillStyle = cor; sola(); g.fill(); for (const [tx, ty, r] of dedos) { g.beginPath(); g.arc(tx, ty, r, 0, 6.28); g.fill(); }
   g.restore();
 }
 
@@ -321,7 +329,7 @@ function curupira(o) {
   return { cab: [x + C[0] * k * dir, y + C[1] * k] };
 }
 
-// O CAÇADOR: chapéu de palha, espingarda, bornal, lamparina na mão. pose 'anda' | 'mira' | 'perdido' | 'no' (amarrando cipó) | 'costas'
+// O CAÇADOR: chapéu de palha, espingarda, lamparina na mão. pose 'anda' | 'mira' | 'perdido' | 'no' (amarrando cipó) | 'costas'
 function cacador(o) {
   const { x, y, k = 1, dir = 1, pose = 'anda', passo = 0, T = 0, alfa = 1, treme = 0 } = o;
   g.save(); g.translate(x + (treme ? Math.sin(T * 40) * treme * 2 : 0), y); g.scale(k * dir, k); g.globalAlpha *= alfa;
@@ -332,7 +340,6 @@ function cacador(o) {
     for (const f of [0, Math.PI]) { const s = anda ? Math.sin(ph + f) : (f ? 0.15 : -0.15), kn = [Q[0] + 20 * s, Q[1] + 76], an = [Q[0] + 38 * s, -Math.max(0, anda ? Math.cos(ph + f) : 0) * 14];
       g.lineWidth = 22 + e; g.beginPath(); g.moveTo(Q[0], Q[1]); g.lineTo(kn[0], kn[1]); g.lineTo(an[0], an[1]); g.stroke(); g.beginPath(); g.ellipse(an[0] + 10, an[1] - 4, 18 + e, 8 + e, 0, 0, 6.28); g.fill(); }
     g.beginPath(); g.moveTo(Q[0] - 26 - e, Q[1] + 8); g.lineTo(P[0] - 32 - e, P[1] - 4); g.quadraticCurveTo(P[0], P[1] - 16 - e, P[0] + 32 + e, P[1] - 2); g.lineTo(Q[0] + 28 + e, Q[1] + 8); g.closePath(); g.fill();
-    g.beginPath(); g.ellipse(Q[0] - 30, Q[1] - 4, 18 + e, 22 + e, 0.3, 0, 6.28); g.fill();               // bornal
     g.lineWidth = 12 + e; g.beginPath(); g.moveTo(P[0], P[1] - 10); g.lineTo(C[0], C[1]); g.stroke();
     g.beginPath(); g.ellipse(C[0], C[1], 22 + e, 25 + e, 0, 0, 6.28); g.fill();
     g.beginPath(); g.ellipse(C[0], C[1] - 18, 50 + e, 9 + e, -0.04, 0, 6.28); g.fill();                  // aba do chapéu de palha
@@ -394,8 +401,7 @@ function mata(cam, T, atores, opts = {}) {
     feixes(T, opts.feixes ?? 1);
     // pegadas
     const np = Math.round((opts.peg ?? 1) * PEG.length);
-    for (let i = 0; i < np; i++) { const [px, py, p] = PEG[i]; pegada(px, py - 1.5 * p, p * 2.3, 0.1 * (i % 2 ? 1 : -1), '#3a5f53'); pegada(px, py, p * 2.3, 0.1 * (i % 2 ? 1 : -1), '#030504');
-      if (opts.pegBrilho) { g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = opts.pegBrilho * (0.6 + 0.4 * Math.sin(T * 3 + i)); pegada(px, py - 1, p * 2.1, 0.1 * (i % 2 ? 1 : -1), '#3c6e60'); g.restore(); } }
+    for (let i = 0; i < np; i++) { const [px, py, p] = PEG[i]; pegada(px, py, p * 1.8, 0.1 * (i % 2 ? 1 : -1), '#050907', opts.pegBrilho ? opts.pegBrilho * (0.7 + 0.3 * Math.sin(T * 3 + i)) : 0); }
     cogumelos(T, opts.cogu ?? 1);
     if (opts.lamp) luzLamp(opts.lamp.x, opts.lamp.y, opts.lamp.chao, opts.lamp.f, opts.lamp.R);
     vagalumes(T, opts.vaga ?? 1);
@@ -429,6 +435,10 @@ function raizAssento(x, y, k) {   // raiz grossa que sai da sumaúma, faz um arc
   g.strokeStyle = '#132a22'; g.lineWidth = 1.6; for (const off of [-8, 6]) { g.beginPath(); curva(250, -118 + off, 60, -66 + off * 0.6, -100, 8, 20).forEach(p => g.lineTo(p[0], p[1])); g.stroke(); }
   g.restore();
 }
+function tufos(x, y, k, T) {   // mato baixo cobrindo os cascos
+  const r = rng(x | 0); g.strokeStyle = '#040a07'; g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { const bx = x + (r() - .5) * 190 * k, h = (10 + r() * 22) * k; g.lineWidth = 2.4 * k + 0.6; g.beginPath(); g.moveTo(bx, y + 4); g.quadraticCurveTo(bx + 3 * Math.sin(T + i), y - h * 0.5, bx + (r() - .5) * 10 * k + 2 * Math.sin(T * 1.3 + i), y + 4 - h); g.stroke(); }
+}
 function manchaLuar(x, y, R, a) { g.save(); g.globalCompositeOperation = 'screen'; const m = g.createRadialGradient(x, y, 0, x, y, R); m.addColorStop(0, `rgba(120,200,175,${a})`); m.addColorStop(1, 'rgba(120,200,175,0)'); g.fillStyle = m; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.restore(); }
 function sombraPes(x, y, k) { g.save(); g.fillStyle = 'rgba(2,5,4,.6)'; g.beginPath(); g.ellipse(x, y + 2, 46 * k, 9 * k, 0, 0, 6.28); g.fill(); g.restore(); }
 
@@ -445,11 +455,12 @@ function olhosBrasa(x, y, s, a, abre = 1) {   // par de olhos de brasa
   if (a <= 0.01) return; for (const dx of [-9 * s, 9 * s]) { g.save(); g.globalCompositeOperation = 'screen'; const eg = g.createRadialGradient(x + dx, y, 0, x + dx, y, 22 * s); eg.addColorStop(0, `rgba(255,170,70,${0.75 * a})`); eg.addColorStop(1, 'rgba(255,80,30,0)'); g.fillStyle = eg; g.fillRect(x + dx - 22 * s, y - 22 * s, 44 * s, 44 * s); g.restore();
     g.fillStyle = `rgba(255,226,160,${a})`; g.beginPath(); g.ellipse(x + dx, y, 4 * s, 2.6 * s * abre, 0, 0, 6.28); g.fill(); }
 }
-function pegadaLado(x, y, s, dirDedos, cor) { pegadaLado0(x, y - 1.6, s, dirDedos, '#3a5f53'); pegadaLado0(x, y, s, dirDedos, '#030504'); }
-function pegadaLado0(x, y, s, dirDedos, cor) {   // pegada vista de lado no chão: dedos para dirDedos (-1 esquerda, 1 direita)
-  g.save(); g.translate(x, y); g.scale(s * dirDedos, s * 0.4); g.fillStyle = cor;
-  g.beginPath(); g.ellipse(-4, 0, 16, 10, 0, 0, 6.28); g.fill(); g.beginPath(); g.ellipse(10, 0, 6, 8, 0, 0, 6.28); g.fill();
-  for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(24, -9 + k * 4.5, k === 4 ? 4.4 : 3, 0, 6.28); g.fill(); } g.restore();
+function pegadaLado(x, y, s, dirDedos) { pegada(x, y, s * 1.5, dirDedos < 0 ? -Math.PI / 2 : Math.PI / 2, '#040806', 0.4); }
+function pegadaLado0(x, y, s, dirDedos, cor) {   // pegada no chão vista de lado (bem achatada); dedos para dirDedos
+  g.save(); g.translate(x, y); g.scale(s * dirDedos, s * 0.38); g.fillStyle = cor;
+  g.beginPath(); g.ellipse(-15, 0, 8, 7, 0, 0, 6.28); g.fill(); g.beginPath(); g.ellipse(-4, 1, 10, 4.5, 0, 0, 6.28); g.fill(); g.beginPath(); g.ellipse(8, 0, 8, 9, 0, 0, 6.28); g.fill();
+  for (const [tx, ty, r] of [[18, -7, 3.6], [20, -2, 2.8], [19.6, 2.6, 2.5], [18.4, 6.6, 2.2], [16, 9.6, 2]]) { g.beginPath(); g.arc(tx, ty, r, 0, 6.28); g.fill(); }
+  g.restore();
 }
 
 // ---------- GANCHO (0 – 3.56): rente à lama, seguindo as pegadas; olhos piscam no fim da trilha ----------
@@ -458,7 +469,7 @@ function gancho(T) {
   mata({ x: 560 + 10 * t, y: 1600 - 55 * t, z: 2.3 + 0.05 * t }, T, () => {
     const pis = t > 1.6 && t < 2.6 ? (t < 1.8 ? lin(t, 1.6, 1.8) : t < 2.25 ? 1 : 1 - lin(t, 2.25, 2.45)) : 0;
     olhosBrasa(588, 1268, 0.55, pis, t > 2.0 && t < 2.08 ? 0.1 : 1);
-  }, { lamp: { x: 560, y: 1800, chao: 1840, f: f * 0.9, R: 460 }, pegBrilho: 0.35 + 0.2 * Math.sin(T * 2) });
+  }, { lamp: { x: 560, y: 1800, chao: 1840, f: f * 0.7, R: 460 }, pegBrilho: 0.35 + 0.2 * Math.sin(T * 2) });
 }
 // ---------- O CURUPIRA (3.56 – 11.82) ----------
 function cria(T) {
@@ -468,7 +479,7 @@ function cria(T) {
   if (T < B.rosto) {   // pés virados para trás, andando, deixando pegadas ao contrário
     const t = T - B.pes, x = 420 + 80 * t, y = 1790, k = 1.7;
     mata({ x: 430 + 80 * t, y: 1745, z: 4.0 }, T, () => {
-      manchaLuar(x - 60, y - 40, 420, 0.22); for (let i = 0; i < 10; i++) { const px = x - 50 - i * 58; if (px < 250) break; pegadaLado(px, y + 6 + (i % 2) * 8, 1.0, -1); }   // os dedos apontam para trás (para de onde ele veio)
+      manchaLuar(x - 60, y - 40, 420, 0.22); for (let i = 0; i < 12; i++) { const px = 300 + i * 64; if (px > x - 30) break; pegadaLado(px, y + 4 + (i % 2) * 10, 1.0, -1); }   // os dedos apontam para trás (para de onde ele veio)
       sombraPes(x, y, k); curupira({ x, y, k, dir: 1, pose: 'anda', passo: t * 0.9, T, rim: RIM }); }, { peg: 0 });
     return; }
   const t = T - B.rosto, cab = ease(lin(T, 9.3, 9.75)), fogo = 1 + 0.35 * ease(lin(T, 10.6, 11.2)) * (1 - lin(T, 11.5, 11.8));
@@ -492,7 +503,7 @@ function regra1(T) {
     const hx = 600, hy = 1330 - 18 * t, hk = kAt(1330) * (1 - 0.04 * t), cx = 160 + 250 * t, cy = 1660, ck = 1.5;
     mata({ x: 540, y: 1180, z: 1.25 }, T, () => {
       const lp = cacador({ x: hx, y: hy, k: hk, dir: 1, pose: 'anda', passo: t * 0.8, T, rim: RIM_L }); lamparina(lp[0], lp[1], f, hk); luzLamp(lp[0], lp[1], hy + 6, f * 0.8, 240);
-      for (let i = 1; i < 6; i++) pegadaLado(cx - 60 - i * 58, cy + 6 + (i % 2) * 7, 0.85, -1);
+      for (let i = 0; i < 12; i++) { const px = 60 + i * 62; if (px > cx - 30) break; pegadaLado(px, cy + 4 + (i % 2) * 9, 0.85, -1); }
       sombraPes(cx, cy, ck); curupira({ x: cx, y: cy, k: ck, dir: 1, pose: 'anda', passo: t * 1.1, T, rim: RIM });
     }, { pegBrilho: 0.4 });
     return; }
@@ -512,7 +523,9 @@ function regra2(T) {
   if (T < 29.75) { const t = T - 27.1;   // a mira na veada com o filhote
     mata({ x: 560 + 25 * t, y: 1380, z: 1.25 + 0.05 * t }, T, () => {
       manchaLuar(760, 1380, 300, 0.25);
-      veado(780, 1480, 0.95, -1, T, false, ease(lin(T, 28.4, 28.9))); veado(900, 1488, 0.55, -1, T + 1.3, true, 0.3);
+      for (const [vx, vy, vk] of [[780, 1530, 0.95], [905, 1540, 0.55]]) { g.save(); g.fillStyle = 'rgba(2,6,4,.6)'; g.beginPath(); g.ellipse(vx, vy + 3, 95 * vk, 10 * vk + 3, 0, 0, 6.28); g.fill(); g.restore(); }
+      veado(780, 1530, 0.95, -1, T, false, ease(lin(T, 28.4, 28.9))); veado(905, 1540, 0.55, -1, T + 1.3, true, 0.3);
+      tufos(780, 1534, 0.95, T); tufos(905, 1544, 0.55, T);
       const x = 330, y = 1760, k = 1.3; sombraPes(x, y, k); cacador({ x, y, k, dir: 1, pose: 'mira', T, rim: RIM_L, treme: 0.3 }); lamparina(x - 70, y - 40, f, k * 0.9); luzLamp(x - 70, y - 20, y, f, 300);
     });
     return; }
