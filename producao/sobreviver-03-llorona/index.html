@@ -478,7 +478,7 @@ function textos(T) {
   legenda(T, 54.8, 99, 'QUAL PAÍS NA PRÓXIMA?', TXT, 52, 1560);
 }
 function capa(T) {   // capa do vídeo (?capa=1)
-  rio({ x: 560, y: 1230, z: 1.55 }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: {} }), semLirio: P0 });
+  rio({ x: 560, y: 1135, z: 1.55 }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: {} }), semLirio: P0 });
   acabamento(); g.setTransform(1, 0, 0, 1, 0, 0);
   const sg = g.createLinearGradient(0, 0, 0, 700); sg.addColorStop(0, 'rgba(2,4,10,.92)'); sg.addColorStop(0.6, 'rgba(2,4,10,.7)'); sg.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, 700);
   g.textAlign = 'center'; g.fillStyle = TXT; g.font = '900 86px "Inter Display"'; g.fillText('COMO SOBREVIVER', W / 2, 400);
