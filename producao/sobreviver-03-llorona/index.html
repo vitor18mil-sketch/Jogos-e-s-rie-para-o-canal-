@@ -180,17 +180,20 @@ function mulher(q, o) {
   q.strokeStyle = 'rgba(150,170,210,.5)'; q.lineWidth = 2; q.beginPath(); q.moveTo(20, -398 + br); q.bezierCurveTo(36, -380, 40, -340, 41, -300); q.stroke();   // brilho de luar no cabelo
   q.restore();
 }
-function desenhaFig(c, o) { const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); mulher(q, o); }
+function desenhaFig(c, o, tinta = 0) { const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.width, c.height); mulher(q, o);
+  if (tinta) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(12,24,48,${tinta})`; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'source-over'; } }   // água escura: reflexo mais escuro e azulado
 // ela na água: o reflexo é desenhado separado, um palmo para o lado e com o próprio ritmo
 function llorona(o) {
   const { x, y, k = 1, T = 0, alfa = 1, refl = {}, agua = true } = o;
   if (agua && (refl.alfa ?? alfa) > 0) {
-    desenhaFig(FIGR, { k, T: T - (refl.atraso ?? 0.6), frente: refl.frente ?? o.frente, inclina: refl.inclina ?? 0, fase: 1.3 });
-    const dx = (refl.dx ?? 55) * k, pr = 470 * k; g.save();
-    for (let d = 0; d < pr; d += 2) { const sy = FO[1] - d - 2; if (sy < 0) break; g.globalAlpha = (refl.alfa ?? alfa) * 0.6 * (1 - d / pr) ** 0.7;
-      const ox = Math.sin(d / k * 0.05 + T * 2) * 2.5 * k + Math.sin(d * 0.21 - T * 3) * 1.2; g.drawImage(FIGR, 0, sy, 1400, 2, x - FO[0] + dx + ox, y + d, 1400, 2); }
+    desenhaFig(FIGR, { k, T, frente: o.frente, inclina: (o.inclina ?? 0) + (refl.inclina ?? 0), fase: 0 }, 0.42);
+    const pr = 440 * k; g.save();
+    for (let d = 0; d < pr; d += 2) { const sy = FO[1] - d - 2; if (sy < 0) break; const fd = d / pr;
+      g.globalAlpha = (refl.alfa ?? alfa) * 0.62 * (1 - fd) ** 0.8 * (0.82 + 0.18 * Math.sin(d / k * 0.33 + T * 3.5));
+      const ox = (Math.sin(d / k * 0.06 + T * 1.8) * 1.6 + Math.sin(d / k * 0.19 - T * 2.7) * 0.9) * k * (0.3 + 1.4 * fd); g.drawImage(FIGR, 0, sy, 1400, 2, x - FO[0] + ox, y + d, 1400, 2); }
     g.restore();
-    g.save(); g.globalAlpha = 0.5 * Math.max(alfa, refl.alfa ?? 0); g.fillStyle = 'rgba(8,14,28,1)'; g.fillRect(x - 200 * k, y, 400 * k, 6 * k); g.restore();
+    g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.5 * Math.max(alfa, refl.alfa ?? 0); g.strokeStyle = 'rgba(190,205,235,1)'; g.lineWidth = 1.5 * k;   // a linha d'água brilhando nos tornozelos
+    g.beginPath(); g.ellipse(x, y + 1, 70 * k, 7 * k, 0, 0, 6.28); g.stroke(); g.restore();
   }
   if (alfa > 0) { desenhaFig(FIG, { ...o, fase: 0 }); g.save(); g.globalAlpha = alfa; g.drawImage(FIG, x - FO[0], y - FO[1]); g.restore(); }
   if (agua) { aneis(T, x, y + 2 * k, k, 3, 0.45, alfa); gotas(T, x, y, k, 7); }
@@ -286,9 +289,10 @@ function rio(cam, T, opts = {}) {
     g.drawImage(ARV1, BX, 0);
     henoVivo(T);
     juncos(T, JUNCOS.filter(j => j[1] < 1500));
-    lirios(T, (x, y) => y < (opts.lirioCorte ?? 1340));
+    const livre = (x, y) => !opts.semLirio || Math.abs(x - opts.semLirio[0]) > 150 || Math.abs(y - opts.semLirio[1]) > 120;
+    lirios(T, (x, y) => y < (opts.lirioCorte ?? 1340) && livre(x, y));
     if (opts.agua) opts.agua();
-    lirios(T, (x, y) => y >= (opts.lirioCorte ?? 1340));
+    lirios(T, (x, y) => y >= (opts.lirioCorte ?? 1340) && livre(x, y));
     nevoa(T, 1380, 0.22, 9, 1.3, 3);
     g.drawImage(BANCO, BX, 0);
     if (opts.lamp) luzLamp(opts.lamp.x, opts.lamp.y, opts.lamp.chao, opts.lamp.f, opts.lamp.R);
@@ -310,10 +314,10 @@ function clarao(a) { if (a <= 0) return; g.setTransform(1, 0, 0, 1, 0, 0); g.fil
 // ================= CENAS (tempos do vídeo = narração + 0,3 s) =================
 const B = { gancho: 0, roleta: 3.0, intro: 8.6, r1: 14.4, r2: 22.4, r3: 29.5, conseq: 35.9, recap: 45.5, cta: 52.1 };
 const P0 = [560, 1340];   // onde ela fica, com água até o tornozelo
-// GANCHO: ela de costas, o reflexo um palmo deslocado; no fim o reflexo inclina a cabeça e ela não
+// GANCHO: ela de costas na água, com o reflexo espelhado embaixo dos pés
 function gancho(T) {
   const t = T, u = ease(lin(t, 0, 3));
-  rio({ x: 560, y: 1120 + 20 * u, z: 1.3 + 0.16 * u }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: { inclina: 0.1 * ease(lin(t, 1.9, 2.6)) } }) });
+  rio({ x: 560, y: 1120 + 20 * u, z: 1.3 + 0.16 * u }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: {} }), semLirio: P0 });
   preto(1 - lin(T, 0, 0.25)); preto(lin(T, 2.75, 3.0));
 }
 // ROLETA: tempo da vinheta casado com a fala ("México" em 4,44 s; "La Llorona" em 7,84 s)
@@ -367,7 +371,7 @@ function regra3(T) {
         sombraPes(540, 1835, 0.95); const m = homem({ x: 540, y: 1835, k: 0.95, pose: 'frente', passo: (T - 31.3) * 0.9, T, rim: RIM_L }); lamparina(m[0], m[1], f, 0.95); } }); return; }
   // só a água: o reflexo dela de frente, o cabelo cobrindo... e começa a erguer a cabeça
   const u = lin(T, 32.9, 35.9), sobe = ease(lin(T, 34.6, 35.5));
-  rio({ x: 560, y: 1590 + 20 * u, z: 2.3 + 0.2 * u }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, frente: 1, alfa: 0, refl: { alfa: 1.3, frente: 1, dx: 0, atraso: 0, inclina: -0.06 * sobe } }),
+  rio({ x: 560, y: 1590 + 20 * u, z: 2.3 + 0.2 * u }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, frente: 1, alfa: 0, refl: { alfa: 1.5 }, inclina: 0.06 * sobe }), semLirio: P0,
     lamp: { x: 470, y: 1730, chao: 1700, f: f * 0.8, R: 360 }, depois: () => { aneis(T, 470, 1690, 1, 3, 0.6); } });
   preto(lin(T, 35.55, 35.75));
 }
@@ -382,11 +386,11 @@ function conseq(T) {
   rio({ x: 520, y: 1640, z: 1.65 + 0.15 * u }, T, { lamp: { x: 620, y: 1800, chao: 1820, f: f * 0.55, R: 300 }, margem: () => { lamparina(620, 1790, f * 0.6, 0.85); sombraPes(470, 1832, 1); homem({ x: 470, y: 1832, k: 0.95, pose: 'sentado', T, rim: RIM_L }); } });
   preto(1 - lin(T, 40.2, 40.4));
 }
-function recap(T) { rio({ x: 560, y: 1150, z: 1.25 }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: {} }) }); escurece(0.62); preto(1 - lin(T, B.recap, B.recap + 0.3)); }
+function recap(T) { rio({ x: 560, y: 1150, z: 1.25 }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: {} }), semLirio: P0 }); escurece(0.62); preto(1 - lin(T, B.recap, B.recap + 0.3)); }
 // CTA: ela some; o reflexo fica mais um pouco... e vira a cabeça
 function cta(T) {
   const u = ease(lin(T, B.cta, TOTAL)), some = 1 - ease(lin(T, 54.4, 55.4)), refl = 1 - ease(lin(T, 56.6, 57.6));
-  rio({ x: 560, y: 1130 + 20 * u, z: 1.3 + 0.12 * u }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, alfa: some, refl: { alfa: refl, inclina: 0.14 * ease(lin(T, 55.6, 56.4)) } }) });
+  rio({ x: 560, y: 1130 + 20 * u, z: 1.3 + 0.12 * u }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, alfa: some, refl: { alfa: refl } }), semLirio: P0 });
   preto(1 - lin(T, B.cta, B.cta + 0.3));
 }
 
@@ -474,7 +478,7 @@ function textos(T) {
   legenda(T, 54.8, 99, 'QUAL PAÍS NA PRÓXIMA?', TXT, 52, 1560);
 }
 function capa(T) {   // capa do vídeo (?capa=1)
-  rio({ x: 560, y: 1230, z: 1.55 }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: { inclina: 0.1 } }) });
+  rio({ x: 560, y: 1230, z: 1.55 }, T, { agua: () => llorona({ x: P0[0], y: P0[1], k: 0.95, T, refl: {} }), semLirio: P0 });
   acabamento(); g.setTransform(1, 0, 0, 1, 0, 0);
   const sg = g.createLinearGradient(0, 0, 0, 700); sg.addColorStop(0, 'rgba(2,4,10,.92)'); sg.addColorStop(0.6, 'rgba(2,4,10,.7)'); sg.addColorStop(1, 'rgba(2,4,10,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, 700);
   g.textAlign = 'center'; g.fillStyle = TXT; g.font = '900 86px "Inter Display"'; g.fillText('COMO SOBREVIVER', W / 2, 400);
