@@ -29,6 +29,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   Ordem: gancho (~3 s) → roleta casada com a fala ("A roleta caiu no… [país]. E a lenda de hoje é… [criatura]") → história.
 - Ep. 3 La Llorona (13/12/2026, `producao/sobreviver-03-llorona/`, v2 APROVADA, capa feita): canal/lago à noite com ahuehuetes, azul-obsidiana e prata;
   rosto nunca aparece, nenhuma criança, nenhum afogamento. Som: `python3 producao/sobreviver-03-llorona/som.py`; sons em `sons/08_llorona_freesound_CC0/`.
+- **Estilo "história animada" (DECIDIDO em 14/12/2026 para o próximo vídeo):** personagens humanos detalhados em desenho
+  vetorial (referência: vídeo de relato animado enviado pelo criador; só referência, nada de copiar), animação de recorte:
+  boca pela voz, piscadas, expressões, respiração; planos de câmera lentos; susto curto com tremor; legenda palavra a palavra
+  (palavra falada em amarelo). Teste: `producao/teste-boneco/`. Arte dos personagens e cenários gerada pelo criador no Gemini
+  (imagem base + edições "mude só a boca/olhos"); o Claude escreve os pedidos e anima. A criatura segue sem mostrar o rosto quando a lenda pede.
 - Próximos monstros: Cuca, Boitatá, Saci, Mula-sem-cabeça.
 - Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
 
