@@ -38,12 +38,14 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## Formato 3: terror narrado de regras com monstros da internet (DECIDIDO em 16/12/2026)
 - **Sem roleta.** Histórias narradas ("Se você ouvir…", "Se estiver sozinho em casa…"), com monstros que atraem o público jovem.
-- Pode: Backrooms (conceito coletivo; nada da série do Kane Pixels nem das entidades da wiki), SCP (com crédito CC BY-SA)
+- Pode: Backrooms (conceito coletivo; nada da série do Kane Pixels), **entidades da wiki dos Backrooms** (CC BY-SA 3.0:
+  crédito com autor+link, vídeo vira derivado CC BY-SA, desenhos nossos — nunca as imagens da wiki), SCP (com crédito CC BY-SA)
   e **criaturas originais do canal**. NÃO pode: Siren Head (propriedade do Trevor Henderson) e Momo (escultura de
   Keisuke Aiso + boato de automutilação).
 - Visual: **fita VHS achada** (corredor 3D, câmera na mão, REC, chiado) + **closes animados dos personagens** (selfie).
   **Personagens e criaturas desenhados pelo Claude** (vetor/recorte, detalhados): o criador NÃO quer gerar no Gemini.
-- Teste do cenário: `producao/teste-backrooms/`. Fita 01: `episodios/backrooms-01-fita.md` (Theo, Lucas, o Comprido, o Imitador).
+- Teste do cenário: `producao/teste-backrooms/`. Fita 01: `episodios/backrooms-01-fita.md` (v2: Theo, Lucas, Smilers, Skin-Stealer; falta pegar autores na wiki p/ crédito).
+- Próximas fitas: Partygoers, Hounds. Originais do canal guardados: o Comprido e o Imitador.
 - Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
 
 ## Como o criador trabalha (SEMPRE lembrar)
