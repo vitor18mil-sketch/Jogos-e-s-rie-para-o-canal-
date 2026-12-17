@@ -2,7 +2,16 @@
 
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
-## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
+## FORMATO NOVO (17/12/2026) — vale acima de tudo abaixo
+- **Vídeos longos no YouTube, 5–8 min, um por semana, em dark fantasy com imagens + narração (Muse).**
+  Tudo está em `longos-dark-fantasy/README.md` (leia primeiro). Temas: folclore, SCP, Backrooms, creepypasta original.
+- **Pixel art, sprites e "sem narração" foram CANCELADOS** pelo criador. As seções abaixo sobre isso
+  são só histórico (servem como referência, não como regra). Os shorts das "3 regras" continuam como chamada.
+- Próximo passo: estrutura de cenas do piloto Corpo-Seco em `longos-dark-fantasy/episodios/01-corpo-seco/`,
+  e folha do personagem. **O criador quer tudo feito aqui, sem outra ferramenta de imagem.** Decidir com ele:
+  (A) gerar pela API do Gemini daqui (`ferramentas/gerar_imagens.py`, chave hoje inválida) ou (B) 3D em código com filtro de pintura.
+
+## ESTADO ANTERIOR (formato curto em pixel art — histórico)
 - Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY`, mas em 07/12/2026 a API respondeu
   **API_KEY_INVALID** (a chave salva tem 63 caracteres; a do AI Studio tem 39 e começa com `AIza`).
   Precisa salvar de novo a chave certa antes de gerar. O script já ignora espaços e aspas em volta.
