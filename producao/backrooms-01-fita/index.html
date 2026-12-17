@@ -311,7 +311,26 @@ function final(T) {
   batida(T, 78.5, 0, W / 2, 1110, 1, () => { g.textAlign = 'center'; g.fillStyle = VERM; g.font = '900 120px "Inter Display"'; g.fillText('COMENTA', 0, 0); g.font = '900 150px VT'; g.fillStyle = '#ffd21f'; g.fillText('"FITA 2"', 0, 130); });
 }
 
+// ================= CAPA (?capa=1) =================
+function capa() {
+  const T = 60.3; f.setTransform(1, 0, 0, 1, 0, 0); f.filter = 'none'; f.globalAlpha = 1;
+  luzes(T, 0.75); const cz = -11.2;
+  render3d({ x: -0.3, y: 1.56, z: cz, yaw: yawPara(-0.3, cz, 1.62, -12.3) + 0.06, pitch: 0.1, zoom: 1.0 });
+  ladrao(T, 1.62, -12.3, { sorriso: 1, gota: 0.75, inc: 0.2 });
+  f.fillStyle = 'rgba(0,0,0,.35)'; f.fillRect(0, 0, W, H);
+  [[400, 1130, 0.4, 1], [290, 880, 0.3, 2], [220, 1110, 0.24, 3]].forEach(([x, y, k, i]) => smiler(f, x, y, k, 0.95, 1.3, i));
+  // Theo em primeiro plano, apavorado, olhando para a porta
+  pessoa(f, THEO, { x: 250, y: 1560, k: 0.78, T: 2, medo: 1, panico: 0.7, olhar: [1, 0], vira: 0.35 });
+  const lg = f.createLinearGradient(0, 1300, 0, H); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.55)'); f.fillStyle = lg; f.fillRect(0, 0, W, H);
+  vhs(3.3, 0.1);
+  g.save(); g.font = '64px VT'; g.textBaseline = 'top'; g.fillStyle = '#ff2a1f'; g.beginPath(); g.arc(190, 296, 15, 0, 6.28); g.fill(); g.fillStyle = '#f2f2f2'; g.fillText('REC', 218, 266); g.restore();
+  g.save(); g.textAlign = 'center'; g.lineJoin = 'round';
+  const txt = (t, y, tam, cor) => { g.font = `900 ${tam}px "Inter Display"`; g.lineWidth = tam * 0.2; g.strokeStyle = '#000'; g.strokeText(t, W / 2, y); g.fillStyle = cor; g.fillText(t, W / 2, y); };
+  txt('SE OUVIR SEU NOME', 440, 80, '#ffffff'); txt('NOS BACKROOMS…', 530, 80, '#ffffff'); txt('NÃO RESPONDA', 660, 116, '#ffd21f');
+  g.restore();
+}
 function render(t) {
+  if (q.get('capa')) { capa(); return; }
   const T = t + INI; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
   f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.filter = 'none'; f.globalCompositeOperation = 'source-over';
   lanterna.intensity = 0; plano(T);
