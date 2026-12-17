@@ -9,3 +9,5 @@
 */mapa_paises.js
 !comum/roleta.js
 !comum/mapa_paises.js
+*.lock
+.video_segs-*/
