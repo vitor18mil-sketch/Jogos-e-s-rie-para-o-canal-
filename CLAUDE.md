@@ -46,6 +46,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   **Personagens e criaturas desenhados pelo Claude** (vetor/recorte, detalhados): o criador NÃO quer gerar no Gemini.
 - Teste do cenário: `producao/teste-backrooms/`. Fita 01: `episodios/backrooms-01-fita.md` (v2: Theo, Lucas, Smilers, Skin-Stealer; falta pegar autores na wiki p/ crédito).
 - Próximas fitas: Partygoers, Hounds. Originais do canal guardados: o Comprido e o Imitador.
+- Fita 01 APROVADA (v2, 17/12/2026): `producao/backrooms-01-fita/`, capa, legendas; perfil e banner em `producao/perfil/`.
+- **Vídeo longo (YouTube 16:9, ~10 min) DECIDIDO em 17/12/2026:** "As Fitas do Theo", continuação da Fita 01 em 5 fitas/capítulos
+  (Level 0, Level 1 estacionamento, Level 2 canos, a festa, a saída). Roteiro: `episodios/backrooms-longo-01-fita-completa.md`.
+  Narração em um áudio por capítulo; montar um capítulo por sessão; cada capítulo vira um Short.
 - Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
 
 ## Como o criador trabalha (SEMPRE lembrar)
