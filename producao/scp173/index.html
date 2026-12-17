@@ -1,0 +1,459 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:VT;src:url(fontes/VT323.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// "NÃO PISQUE" — SCP-173 contado por câmera de segurança (76 s, vertical).
+// SCP-173 (texto original de Moto42, SCP Wiki, CC BY-SA 3.0). Estátua, cela e personagens: desenho e modelagem nossos,
+// feitos a partir da descrição do texto (não usamos a foto/escultura famosa).
+import * as THREE from 'three';
+import { W, H, rng, noise, lin, ease, clamp } from './comum.js';
+import { BOCA, PALAVRAS } from './dados.js';
+import { pessoa, RAFA, NINA } from './personagens.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const TOTAL = 76.4, q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL - INI);
+const LW = 540, LH = 960;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const [FR, f] = mk(W, H);
+const MONO = '"JetBrains Mono", "DejaVu Sans Mono", monospace', TXT = '#EAF4F0', VERM = '#E0262B', CIANO = '#7fd8c6';
+const bocaEm = t => { const i = t * 24, a = Math.floor(i), u = i - a; return (BOCA[a] ?? 0) * (1 - u) + (BOCA[a + 1] ?? 0) * u; };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// ================= TEXTURAS =================
+function tx(c, rep = [1, 1]) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return t; }
+function pontos(x, w, h, n, a, R, cores, s0 = 1, s1 = 3) { for (let i = 0; i < n; i++) { x.globalAlpha = a * (0.3 + R() * 0.7); x.fillStyle = cores[(R() * cores.length) | 0]; const s = s0 + R() * (s1 - s0); x.fillRect(R() * w, R() * h, s, s); } x.globalAlpha = 1; }
+function manchas(x, w, h, n, R, cor, r0, r1) { for (let i = 0; i < n; i++) { const cx = R() * w, cy = R() * h, r = r0 + R() * (r1 - r0), gr = x.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, cor); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); } }
+function rachaduras(x, w, h, n, R) { x.strokeStyle = 'rgba(30,30,28,.55)'; x.lineWidth = 1.5;
+  for (let i = 0; i < n; i++) { let px = R() * w, py = R() * h; x.beginPath(); x.moveTo(px, py); for (let j = 0; j < 9; j++) { px += (R() - 0.5) * 40; py += R() * 30; x.lineTo(px, py); } x.stroke(); } }
+// parede: metade de baixo pintada (verde-hospital desbotado), em cima concreto cru com escorridos
+function parede(texto, seed) {
+  const Wd = 1024, Hd = 512, [c, x] = mk(Wd, Hd), R = rng(seed);
+  x.fillStyle = '#7d7f7a'; x.fillRect(0, 0, Wd, Hd); pontos(x, Wd, Hd, 60000, 0.22, R, ['#5d5f5a', '#9a9c95', '#6c6e69']);
+  manchas(x, Wd, Hd, 18, R, 'rgba(40,45,40,.25)', 30, 120);
+  for (let i = 0; i < 26; i++) { const px = R() * Wd, gr = x.createLinearGradient(0, 0, 0, Hd); gr.addColorStop(0, 'rgba(50,48,40,.0)'); gr.addColorStop(0.15, 'rgba(50,48,40,.25)'); gr.addColorStop(0.5 + R() * 0.4, 'rgba(60,55,40,0)'); x.fillStyle = gr; x.fillRect(px, 0, 3 + R() * 14, Hd); }
+  x.strokeStyle = 'rgba(40,40,38,.45)'; x.lineWidth = 2; for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(i * Wd / 4, 0); x.lineTo(i * Wd / 4, Hd); x.stroke(); }   // juntas das placas
+  const yp = Hd * 0.58; x.fillStyle = '#4f6b63'; x.fillRect(0, yp, Wd, Hd - yp); pontos(x, Wd, Hd - yp, 20000, 0.2, R, ['#3c534c', '#6d8a82']);
+  x.save(); x.translate(0, yp); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(120,120,110,${0.3 + R() * 0.4})`; x.beginPath(); x.ellipse(R() * Wd, R() * (Hd - yp), 4 + R() * 26, 2 + R() * 10, 0, 0, 6.28); x.fill(); } x.restore();   // tinta descascada
+  x.fillStyle = '#2b3430'; x.fillRect(0, yp - 6, Wd, 8);
+  x.fillStyle = '#2a2a28'; x.fillRect(0, Hd - 26, Wd, 26);   // rodapé sujo
+  rachaduras(x, Wd, Hd, 6, R);
+  if (texto) texto(x, Wd, Hd, R);
+  return c;
+}
+const estencil = (x, t, px, py, tam, cor, a = 0.8) => { x.save(); x.globalAlpha = a; x.font = `bold ${tam}px ${MONO}`; x.fillStyle = cor; x.textAlign = 'center'; x.fillText(t, px, py); x.restore(); };
+const T_PAR_FUNDO = parede((x, Wd, Hd, R) => {
+  estencil(x, 'CONTENÇÃO 173', Wd * 0.3, Hd * 0.3, 54, '#d9d2b0', 0.75);
+  x.fillStyle = 'rgba(210,180,40,.8)'; for (let i = 0; i < 10; i++) { x.beginPath(); x.moveTo(Wd * 0.05 + i * 48, Hd * 0.37); x.lineTo(Wd * 0.05 + i * 48 + 24, Hd * 0.37); x.lineTo(Wd * 0.05 + i * 48 + 4, Hd * 0.41); x.lineTo(Wd * 0.05 + i * 48 - 20, Hd * 0.41); x.fill(); }
+  // riscado à mão por alguém: tracinhos e "NÃO PISQUE"
+  x.strokeStyle = 'rgba(30,25,20,.75)'; x.lineWidth = 3; for (let i = 0; i < 17; i++) { const px = Wd * 0.68 + (i % 5) * 14 + Math.floor(i / 5) * 90; x.beginPath(); if (i % 5 === 4) { x.moveTo(px - 60, Hd * 0.72); x.lineTo(px + 4, Hd * 0.64); } else { x.moveTo(px, Hd * 0.63); x.lineTo(px + 3, Hd * 0.74); } x.stroke(); }
+  x.save(); x.translate(Wd * 0.78, Hd * 0.86); x.rotate(-0.05); x.font = `bold 44px ${MONO}`; x.strokeStyle = 'rgba(25,20,15,.8)'; x.lineWidth = 2.5; x.strokeText('NÃO PISQUE', 0, 0); x.restore();
+}, 11);
+const T_PAR_LADO = parede((x, Wd, Hd) => estencil(x, 'SUBSOLO 3', Wd * 0.75, Hd * 0.3, 46, '#d9d2b0', 0.6), 12);
+const T_PAR = parede(null, 13);
+function piso() { const S = 1024, [c, x] = mk(S, S), R = rng(21); x.fillStyle = '#6a6b66'; x.fillRect(0, 0, S, S); pontos(x, S, S, 160000, 0.25, R, ['#4f504c', '#85867f', '#5d5e59', '#73746e']);
+  manchas(x, S, S, 30, R, 'rgba(30,32,28,.3)', 30, 160); rachaduras(x, S, S, 10, R);
+  x.strokeStyle = 'rgba(35,35,33,.6)'; x.lineWidth = 3; for (let i = 1; i < 3; i++) { x.beginPath(); x.moveTo(i * S / 3, 0); x.lineTo(i * S / 3, S); x.moveTo(0, i * S / 3); x.lineTo(S, i * S / 3); x.stroke(); }
+  // ralo no meio
+  x.fillStyle = '#2d2e2b'; x.beginPath(); x.arc(S / 2, S / 2 + 40, 34, 0, 6.28); x.fill(); x.strokeStyle = '#4a4b47'; x.lineWidth = 4; for (let i = -24; i <= 24; i += 12) { x.beginPath(); x.moveTo(S / 2 + i, S / 2 + 10); x.lineTo(S / 2 + i, S / 2 + 70); x.stroke(); }
+  return c; }
+function mancha() {   // a mancha marrom-avermelhada (decalque no chão)
+  const S = 512, [c, x] = mk(S, S), R = rng(33); x.clearRect(0, 0, S, S);
+  for (let i = 0; i < 26; i++) { const cx = S / 2 + (R() - 0.5) * 260, cy = S / 2 + (R() - 0.5) * 200, r = 30 + R() * 90, gr = x.createRadialGradient(cx, cy, 2, cx, cy, r);
+    gr.addColorStop(0, 'rgba(70,22,12,.55)'); gr.addColorStop(0.7, 'rgba(80,30,15,.35)'); gr.addColorStop(1, 'rgba(80,30,15,0)'); x.fillStyle = gr; x.fillRect(0, 0, S, S); }
+  x.strokeStyle = 'rgba(60,18,10,.6)'; x.lineWidth = 6; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(S / 2, S / 2); x.quadraticCurveTo(S / 2 + (R() - 0.5) * 300, S / 2 + (R() - 0.5) * 300, S / 2 + (R() - 0.5) * 460, S / 2 + (R() - 0.5) * 460); x.stroke(); }
+  return c; }
+function concreto(seed, spray) {
+  const S = 512, [c, x] = mk(S, S), R = rng(seed); x.fillStyle = '#8b877d'; x.fillRect(0, 0, S, S);
+  pontos(x, S, S, 50000, 0.3, R, ['#6a665d', '#a29e94', '#5a564e', '#b5b0a4'], 1, 4); manchas(x, S, S, 20, R, 'rgba(50,46,40,.35)', 10, 60);
+  for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(40,38,34,.5)'; x.beginPath(); x.arc(R() * S, R() * S, 1 + R() * 4, 0, 6.28); x.fill(); }   // bolhas do concreto
+  rachaduras(x, S, S, 8, R);
+  if (spray) for (let i = 0; i < 9; i++) {   // respingos e escorridos de spray
+    const cor = ['rgba(150,25,30,.75)', 'rgba(40,110,60,.7)', 'rgba(150,25,30,.6)'][i % 3], px = R() * S, py = R() * S * 0.7; x.fillStyle = cor;
+    for (let j = 0; j < 90; j++) { const a = R() * 6.28, r = R() * 22; x.fillRect(px + Math.cos(a) * r, py + Math.sin(a) * r, 2, 2); }
+    x.fillRect(px - 2, py, 4, 40 + R() * 120); }
+  return c; }
+// rosto pintado de spray (centro do rosto em u = 0,25 da esfera)
+function rosto() {
+  const Wt = 1024, Ht = 512, [c, x] = mk(Wt, Ht), R = rng(77); x.drawImage(concreto(70, false), 0, 0, Wt, Ht);
+  const cx = Wt * 0.25, cy = Ht * 0.5;
+  const spray = (fn, cor, blur) => { x.save(); x.shadowColor = cor; x.shadowBlur = blur; x.strokeStyle = cor; x.fillStyle = cor; fn(); x.restore(); };
+  // olhos: dois espirais grandes e tortos (verde), com miolo vermelho
+  for (const s of [-1, 1]) { const ex = cx + s * 46, ey = cy - 26 + (s > 0 ? 6 : 0);
+    spray(() => { x.lineWidth = 9; x.beginPath(); for (let a = 0; a < 15; a += 0.2) { const r = 4 + a * 2.6 + (R() - 0.5) * 2; x.lineTo(ex + Math.cos(a * s) * r, ey + Math.sin(a * s) * r * 0.85); } x.stroke(); }, 'rgba(46,130,72,.95)', 6);
+    spray(() => { x.beginPath(); x.arc(ex + 2, ey, 9, 0, 6.28); x.fill(); }, 'rgba(190,30,34,1)', 8);
+    spray(() => { x.lineWidth = 4; x.beginPath(); x.moveTo(ex - 6, ey + 30); x.lineTo(ex - 8 + (R() - 0.5) * 6, ey + 120 + R() * 60); x.stroke(); }, 'rgba(46,130,72,.85)', 3); }
+  // boca: risco vermelho dentado, de orelha a orelha
+  spray(() => { x.lineWidth = 8; x.beginPath(); x.moveTo(cx - 74, cy + 52); for (let i = 1; i <= 12; i++) x.lineTo(cx - 74 + i * 12.3, cy + 52 + (i % 2 ? 14 : -6) + i * 0.8); x.stroke(); }, 'rgba(190,30,34,.95)', 7);
+  spray(() => { x.lineWidth = 4; for (const px of [-50, -10, 30, 66]) { x.beginPath(); x.moveTo(cx + px, cy + 62); x.lineTo(cx + px + 2, cy + 120 + R() * 90); x.stroke(); } }, 'rgba(170,25,30,.85)', 3);
+  // tinta respingada em volta
+  for (let i = 0; i < 400; i++) { const a = R() * 6.28, r = 60 + R() * 120; x.fillStyle = R() < 0.5 ? 'rgba(46,130,72,.6)' : 'rgba(190,30,34,.55)'; x.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, 2, 2); }
+  return c; }
+const T_PISO = piso(), T_MANCHA = mancha(), T_CONC = concreto(5, true), T_ROSTO = rosto();
+
+// ================= CENA 3D =================
+const ren = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+ren.setSize(LW, LH, false); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 0.68;
+ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#050707'); cena.fog = new THREE.FogExp2('#070909', 0.04);
+const cam = new THREE.PerspectiveCamera(78, LW / LH, 0.05, 60);
+const A = 3.0, M = 3.0;   // altura e meia-largura da cela (6 × 6 m)
+const mP = (t, rep) => new THREE.MeshStandardMaterial({ map: tx(t, rep), roughness: 0.95 });
+const pl = (w, h, m, x, y, z, rx, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.set(rx, ry, 0, 'YXZ'); p.receiveShadow = true; cena.add(p); return p; };
+pl(2 * M, 2 * M, mP(T_PISO, [1, 1]), 0, 0, 0, -Math.PI / 2, 0);
+pl(2 * M, 2 * M, new THREE.MeshStandardMaterial({ color: '#3a3b38', roughness: 1 }), 0, A, 0, Math.PI / 2, 0);
+pl(2 * M, A, mP(T_PAR_FUNDO), 0, A / 2, -M, 0, 0);                          // fundo (z = -3)
+pl(2 * M, A, mP(T_PAR_LADO), M, A / 2, 0, 0, -Math.PI / 2);                 // direita (x = +3)
+pl(2 * M, A, mP(T_PAR), 0, A / 2, M, 0, Math.PI);                            // frente (atrás da câmera)
+// esquerda (x = -3) com a porta entre z = 0,9 e 2,0
+const PZ0 = 0.9, PZ1 = 2.0, PH = 2.2;
+{ const m = mP(T_PAR_LADO); const a = pl(PZ0 + M, A, m, -M, A / 2, (PZ0 - M) / 2, 0, Math.PI / 2); a.material.map = tx(T_PAR_LADO, [(PZ0 + M) / 6, 1]);
+  const b = pl(M - PZ1, A, mP(T_PAR, [(M - PZ1) / 6, 1]), -M, A / 2, (PZ1 + M) / 2, 0, Math.PI / 2);
+  pl(PZ1 - PZ0, A - PH, mP(T_PAR, [0.2, 0.25]), -M, PH + (A - PH) / 2, (PZ0 + PZ1) / 2, 0, Math.PI / 2); }
+// corredor lá fora (escuro, com luz vermelha)
+pl(3, 2.2, new THREE.MeshStandardMaterial({ color: '#2a2422', roughness: 1 }), -M - 1.2, PH / 2, (PZ0 + PZ1) / 2, 0, Math.PI / 2).material.side = THREE.DoubleSide;
+const fora = new THREE.PointLight('#ff3b2a', 0, 4, 1.5); fora.position.set(-M - 0.8, 2.0, (PZ0 + PZ1) / 2); cena.add(fora);
+// porta de aço com dobradiça em z = PZ1
+const portaG = new THREE.Group(); portaG.position.set(-M + 0.04, 0, PZ1); cena.add(portaG);
+{ const [c, x] = mk(256, 512), R = rng(41); x.fillStyle = '#3e4a47'; x.fillRect(0, 0, 256, 512); pontos(x, 256, 512, 9000, 0.3, R, ['#2b3533', '#56625f', '#5a4434']);
+  x.strokeStyle = '#1e2524'; x.lineWidth = 6; x.strokeRect(14, 14, 228, 484); x.fillStyle = '#151a19'; x.fillRect(80, 80, 96, 60); x.strokeStyle = '#6c7672'; x.lineWidth = 3; x.strokeRect(80, 80, 96, 60);
+  for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(80 + i * 32, 80); x.lineTo(80 + i * 32, 140); x.stroke(); }
+  x.fillStyle = '#7a8480'; for (const y of [40, 470]) for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(30 + i * 39, y, 5, 0, 6.28); x.fill(); }
+  estencil(x, '173', 128, 280, 66, '#d9cfa8', 0.85); x.fillStyle = '#9aa29e'; x.fillRect(200, 250, 26, 70);
+  const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, PH, PZ1 - PZ0), new THREE.MeshStandardMaterial({ map: tx(c), roughness: 0.6, metalness: 0.4 })); p.position.set(0, PH / 2, -(PZ1 - PZ0) / 2); p.castShadow = true; portaG.add(p); }
+// faixa de perigo no chão, na frente da porta
+{ const [c, x] = mk(256, 64); x.fillStyle = '#c9a51e'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#1b1b18'; for (let i = -2; i < 12; i++) { x.beginPath(); x.moveTo(i * 32, 64); x.lineTo(i * 32 + 16, 64); x.lineTo(i * 32 + 48, 0); x.lineTo(i * 32 + 32, 0); x.fill(); }
+  const R = rng(4); pontos(x, 256, 64, 2500, 0.5, R, ['#4d4a40', '#6a6a60']); const fx = pl(1.2, 0.18, new THREE.MeshStandardMaterial({ map: tx(c), roughness: 1 }), -M + 0.5, 0.004, (PZ0 + PZ1) / 2, -Math.PI / 2, Math.PI / 2); }
+// a mancha
+const manchaM = pl(1.7, 1.7, new THREE.MeshStandardMaterial({ map: tx(T_MANCHA), transparent: true, roughness: 0.6, depthWrite: false }), 0.15, 0.006, -0.35, -Math.PI / 2, 0.4);
+// lâmpada com grade pendurada no teto
+const LAMP = new THREE.Vector3(0.2, 2.55, -0.3);
+const lampG = new THREE.Group(); lampG.position.copy(LAMP); cena.add(lampG);
+const bulboM = new THREE.MeshBasicMaterial({ color: '#e9fff8' });
+lampG.add(new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), bulboM));
+{ const fio = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, A - LAMP.y), new THREE.MeshBasicMaterial({ color: '#111' })); fio.position.y = (A - LAMP.y) / 2 + 0.06; lampG.add(fio);
+  const grade = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 5, 0, 6.29, 0, 2.2), new THREE.MeshBasicMaterial({ color: '#1a1a1a', wireframe: true })); lampG.add(grade);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.14, 0.08, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#2b2f2d', side: THREE.DoubleSide })); cup.position.y = 0.1; lampG.add(cup); }
+const luz = new THREE.SpotLight('#d6fff4', 0, 12, 1.35, 0.5, 1.1); luz.position.copy(LAMP); luz.target.position.set(LAMP.x, 0, LAMP.z); cena.add(luz); cena.add(luz.target);
+luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -0.0008; luz.shadow.camera.near = 0.2; luz.shadow.camera.far = 8;
+const prea = new THREE.PointLight('#bfe8de', 0, 9, 1.4); prea.position.copy(LAMP).add(new THREE.Vector3(0, -0.2, 0)); cena.add(prea);
+const amb = new THREE.HemisphereLight('#6f8f88', '#1c1f1d', 0.18); cena.add(amb);
+const ir = new THREE.PointLight('#ffffff', 0, 6, 1.2); ir.position.set(2.6, 2.7, 2.6); cena.add(ir);
+const alerta = new THREE.PointLight('#ff2418', 0, 7, 1.3); alerta.position.set(-M + 0.2, 2.6, PZ0 - 0.4); cena.add(alerta);
+const alertaB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.2), new THREE.MeshBasicMaterial({ color: '#3a0808' })); alertaB.position.set(-M + 0.05, 2.65, PZ0 - 0.4); cena.add(alertaB);
+
+// ---------- SCP-173 (modelagem nossa: concreto moldado à mão, vergalhão, rosto de spray) ----------
+function amassa(geo, amp, seed) { const p = geo.attributes.position, mapa = new Map(), R = rng(seed);
+  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`; if (!mapa.has(k)) mapa.set(k, [(R() - 0.5) * amp, (R() - 0.5) * amp, (R() - 0.5) * amp]); const d = mapa.get(k); p.setXYZ(i, p.getX(i) + d[0], p.getY(i) + d[1], p.getZ(i) + d[2]); }
+  geo.computeVertexNormals(); return geo; }
+const mConc = new THREE.MeshStandardMaterial({ map: tx(T_CONC), color: '#d8d4ca', roughness: 1 });
+const mFer = new THREE.MeshStandardMaterial({ color: '#5e3320', roughness: 0.7, metalness: 0.5 });
+const estatua = new THREE.Group(); cena.add(estatua);
+const peca = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.rotation.set(rx, ry, rz); p.castShadow = true; p.receiveShadow = true; estatua.add(p); return p; };
+function vergalhao(pts) { const c = new THREE.CatmullRomCurve3(pts.map(v => new THREE.Vector3(...v))); peca(new THREE.TubeGeometry(c, 10, 0.012, 5), mFer, 0, 0, 0); }
+{ // base irregular, pernas grossas e curtas (quase fundidas)
+  peca(amassa(new THREE.CylinderGeometry(0.34, 0.42, 0.12, 16, 2), 0.04, 1), mConc, 0, 0.06, 0);
+  for (const s of [-1, 1]) peca(amassa(new THREE.CapsuleGeometry(0.11, 0.5, 6, 14), 0.025, 2 + s), mConc, s * 0.12, 0.44, 0.02, 0, 0, s * 0.05);
+  // tronco moldado à mão: quadril, cintura fina, peito, ombros caídos e tortos
+  const perfil = [[0.001, 0.68], [0.17, 0.72], [0.2, 0.8], [0.16, 0.92], [0.2, 1.08], [0.26, 1.26], [0.27, 1.36], [0.2, 1.44], [0.09, 1.48], [0.001, 1.49]].map(([r, y]) => new THREE.Vector2(r, y));
+  const tr = amassa(new THREE.LatheGeometry(perfil, 18), 0.035, 7); tr.scale(1, 1, 0.68); peca(tr, mConc, 0, 0, 0, 0.03, 0, 0.03);
+  peca(amassa(new THREE.CylinderGeometry(0.07, 0.09, 0.14, 12), 0.015, 8), mConc, 0, 1.52, 0);
+  // braços: o esquerdo pendurado até a coxa; o direito quebrado no cotovelo, com vergalhão saindo
+  peca(amassa(new THREE.CapsuleGeometry(0.065, 0.66, 6, 12), 0.02, 9), mConc, -0.32, 1.0, 0.02, 0, 0, 0.12);
+  peca(amassa(new THREE.CapsuleGeometry(0.068, 0.28, 6, 12), 0.02, 10), mConc, 0.31, 1.2, 0.04, 0.1, 0, -0.18);
+  vergalhao([[0.33, 1.02, 0.06], [0.36, 0.88, 0.1], [0.42, 0.76, 0.18], [0.45, 0.68, 0.3]]);
+  vergalhao([[0.3, 1.04, 0.02], [0.31, 0.92, 0.0], [0.28, 0.82, -0.04]]);
+  vergalhao([[-0.12, 1.4, -0.1], [-0.2, 1.55, -0.18], [-0.24, 1.62, -0.32]]);
+  vergalhao([[0.08, 0.86, -0.1], [0.14, 0.76, -0.26], [0.12, 0.68, -0.34]]);
+}
+// cabeça (grupo próprio para virar)
+const cabeca = new THREE.Group(); cabeca.position.set(0, 1.55, 0); estatua.add(cabeca);
+{ const geo = amassa(new THREE.SphereGeometry(1, 28, 20), 0.05, 13); geo.scale(0.21, 0.27, 0.2);
+  const m = new THREE.MeshStandardMaterial({ map: tx(T_ROSTO), color: '#e6e2d8', roughness: 0.95 }); m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping;
+  const h = new THREE.Mesh(geo, m); h.position.y = 0.22; h.castShadow = true; cabeca.add(h); }
+estatua.traverse(o => { if (o.isMesh) o.castShadow = true; });
+let estatuaPos = [-1.85, -2.0], estatuaYaw = 0;
+function poeEstatua(x, z, alvo, inclina = 0, olha = 0) { estatua.position.set(x, 0, z); estatua.rotation.y = Math.atan2(alvo[0] - x, alvo[1] - z); cabeca.rotation.set(-inclina, olha, 0); }
+
+// ---------- funcionários em 3D (vistos de longe pela câmera de segurança) ----------
+function funcionario(pele, cabelo, careca, coque) {
+  const G = new THREE.Group(), mR = new THREE.MeshStandardMaterial({ color: '#ff5a12', emissive: '#2a0c00', roughness: 0.8 }), mPe = new THREE.MeshStandardMaterial({ color: pele, roughness: 0.8 });
+  const add = (geo, m, x, y, z, pai = G) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.castShadow = true; pai.add(p); return p; };
+  const pernas = [-1, 1].map(s => { const q = new THREE.Group(); q.position.set(s * 0.1, 0.86, 0); G.add(q); add(new THREE.CapsuleGeometry(0.075, 0.68, 4, 10), mR, 0, -0.41, 0, q); add(new THREE.BoxGeometry(0.12, 0.08, 0.25), new THREE.MeshStandardMaterial({ color: '#151515' }), 0, -0.82, 0.04, q); return q; });
+  add(new THREE.CapsuleGeometry(0.18, 0.4, 6, 14), mR, 0, 1.17, 0).scale.set(1.05, 1, 0.66);
+  const bracos = [-1, 1].map(s => { const q = new THREE.Group(); q.position.set(s * 0.24, 1.44, 0); G.add(q); add(new THREE.CapsuleGeometry(0.055, 0.5, 4, 8), mR, 0, -0.3, 0, q); add(new THREE.SphereGeometry(0.05, 7, 5), mPe, 0, -0.62, 0, q); return q; });
+  add(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 7), mPe, 0, 1.52, 0);
+  const cab = add(new THREE.SphereGeometry(0.115, 12, 9), mPe, 0, 1.66, 0); cab.scale.set(1, 1.15, 1.05);
+  if (!careca) { const cap = add(new THREE.SphereGeometry(0.122, 12, 8, 0, 6.29, 0, 1.4), new THREE.MeshStandardMaterial({ color: cabelo, roughness: 1 }), 0, 1.68, -0.01); cap.scale.set(1, 1.1, 1.08); }
+  if (coque) add(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: cabelo, roughness: 1 }), 0, 1.78, -0.1);
+  cena.add(G); return { G, pernas, bracos };
+}
+const F = { rafa: funcionario('#a8714c', '#1a120d'), nina: funcionario('#e0b394', '#2a1a12', false, true), caio: funcionario('#c99a7a', '#000', true) };
+// esfregão e balde do Caio
+const esfregao = new THREE.Group(); cena.add(esfregao);
+{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.3, 6), new THREE.MeshStandardMaterial({ color: '#8a8a80', metalness: 0.5, roughness: 0.4 })); c.position.y = 0.65; c.castShadow = true; esfregao.add(c);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.1, 10), new THREE.MeshStandardMaterial({ color: '#b9b3a0', roughness: 1 })); m.position.y = 0.05; m.castShadow = true; esfregao.add(m); }
+const balde = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.32, 12), new THREE.MeshStandardMaterial({ color: '#c9a51e', roughness: 0.6 })); balde.castShadow = true; cena.add(balde);
+// trajetos [t, x, z]
+const TRAJ = {
+  rafa: [[21.1, -3.6, 1.45], [23.0, -1.6, 1.4], [24.0, -0.35, 1.05], [57.3, -0.35, 1.05], [62.5, -1.2, 1.4], [67.9, -2.0, 1.55]],
+  nina: [[21.5, -3.6, 1.45], [23.4, -1.8, 1.2], [24.4, -1.05, 0.0], [57.3, -1.05, 0.0], [62.5, -1.5, 0.65], [67.9, -2.1, 0.95]],
+  caio: [[21.9, -3.6, 1.45], [23.8, -1.7, 1.0], [25.0, 0.55, -0.6], [99, 0.55, -0.6]],
+};
+function trajeto(tr, t) { if (t <= tr[0][0]) return [tr[0][1], tr[0][2], 0]; for (let i = 0; i < tr.length - 1; i++) { const [t0, x0, z0] = tr[i], [t1, x1, z1] = tr[i + 1]; if (t < t1) { const u = (t - t0) / (t1 - t0); return [lerp(x0, x1, u), lerp(z0, z1, u), Math.hypot(x1 - x0, z1 - z0) / (t1 - t0)]; } } const l = tr[tr.length - 1]; return [l[1], l[2], 0]; }
+function poeGente(t, cenaN) {
+  const S = [estatua.position.x, estatua.position.z];
+  for (const [nome, P] of Object.entries(F)) {
+    const [x, z, v] = trajeto(TRAJ[nome], t); P.G.position.set(x, 0, z);
+    let vis = t > TRAJ[nome][0][0] - 0.1; if (nome === 'caio' && t > 49.95) vis = false; if (cenaN === 'fim' && nome !== 'caio') vis = false; P.G.visible = vis;
+    const prox = trajeto(TRAJ[nome], t + 0.3), anda = v > 0.15 && Math.hypot(prox[0] - x, prox[1] - z) > 0.01;
+    const recua = t > 57.3;   // recuam sem tirar o olho dela
+    const alvo = anda && !recua ? [prox[0], prox[1]] : nome === 'caio' && t > 25 ? [0.15 + 0.3 * Math.sin(t * 2), -0.35] : S;
+    P.G.rotation.y = Math.atan2(alvo[0] - x, alvo[1] - z);
+    const fase = t * (recua ? 4 : 7.5), amp = anda ? (recua ? 0.25 : 0.5) : 0;
+    P.pernas[0].rotation.x = Math.sin(fase) * amp; P.pernas[1].rotation.x = -Math.sin(fase) * amp;
+    P.bracos[0].rotation.x = -Math.sin(fase) * amp * 0.7; P.bracos[1].rotation.x = Math.sin(fase) * amp * 0.7;
+    P.G.position.y = anda ? 0.02 * Math.abs(Math.sin(fase)) : 0.004 * Math.sin(t * 2);
+    if (nome === 'caio' && t > 25 && t < 49.95) { P.bracos[0].rotation.x = -0.7 + 0.25 * Math.sin(t * 4); P.bracos[1].rotation.x = -0.6 + 0.25 * Math.sin(t * 4); }
+  }
+  // esfregão: na mão do Caio; depois do apagão, caído no chão
+  const c = F.caio.G.position;
+  if (t < 49.95) { const a = F.caio.G.rotation.y; esfregao.position.set(c.x + Math.sin(a) * 0.45 + 0.1 * Math.sin(t * 4), 0, c.z + Math.cos(a) * 0.45); esfregao.rotation.set(0.35 * Math.cos(a), 0, -0.35 * Math.sin(a)); esfregao.visible = t > 23.8; }
+  else { const u = ease(lin(t, 51.56, 52.1)); esfregao.position.set(0.7, 0, -0.45); esfregao.rotation.set(0, 0, -0.35 - 1.2 * u); esfregao.visible = true; }
+  balde.position.set(t < 49.95 ? 0.95 : 1.05, 0.16, t < 49.95 ? -0.95 : -0.85); balde.rotation.z = t < 49.95 ? 0 : Math.PI / 2 * ease(lin(t, 51.56, 51.9)); if (t >= 49.95) balde.position.y = 0.15; balde.visible = t > 23.8;
+}
+
+// ================= CÂMERA / LUZ =================
+const V = new THREE.Vector3(), CCTV = new THREE.Vector3(2.75, 2.82, 2.75);
+function poe(pos, alvo, zoom = 1, roll = 0) { cam.position.copy(pos); cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.lookAt(alvo); cam.zoom = zoom; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+function proj(x, y, z) { V.set(x, y, z).project(cam); return { x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, ok: V.z < 1 }; }
+function luzes(t, k = 1, falha = 0) {
+  let a = k; if (falha > 0) { const n = noise(t * 23) + 0.6 * noise(t * 57 + 3); if (n < falha - 0.8) a *= 0.04; else if (n < falha - 0.4) a *= 0.45; }
+  luz.intensity = 26 * a; prea.intensity = 3.2 * a; amb.intensity = 0.18 * (0.35 + 0.65 * a); bulboM.color.set('#e9fff8').multiplyScalar(a > 0.1 ? 0.5 + 0.5 * a : 0.05);
+  lampG.rotation.z = 0.03 * Math.sin(t * 1.3); lampG.rotation.x = 0.02 * Math.sin(t * 0.9);
+}
+function render3d(blur = 0) { ren.render(cena, cam); f.save(); f.filter = blur ? `blur(${blur}px)` : 'none'; f.drawImage(ren.domElement, 0, 0, W, H); f.restore(); }
+// plano geral da câmera de segurança (zoom digital opcional rumo a um ponto)
+const GERAL = new THREE.Vector3(-0.75, 0.45, -0.95);
+function geral(alvo = GERAL, zoom = 1) { poe(CCTV, alvo, zoom); render3d(); }
+
+// ================= PLANOS =================
+let CAMNOME = 'CAM 03', ZOOMTXT = 0;
+const S0 = [-1.55, -1.7], S1 = [1.15, -1.35], SFIM = [1.75, 1.65];
+const ALVOG = [0.3, 0.6];
+const preto = a => { if (a > 0) { f.fillStyle = `rgba(0,0,0,${clamp(a)})`; f.fillRect(0, 0, W, H); } };
+const pontoEstatua = (dy = 1.55) => new THREE.Vector3(estatua.position.x, dy, estatua.position.z);
+const mistura = (a, b, k) => new THREE.Vector3().lerpVectors(a, b, k);
+// close de um funcionário, por outra câmera (de trás do ombro da estátua)
+function close(T, tq, P, o) {
+  CAMNOME = 'CAM 03B'; luzes(tq, o.luz ?? 1, o.falha ?? 0);
+  const nome = P === RAFA ? 'rafa' : 'nina', fp = F[nome].G.position, S = [estatua.position.x, estatua.position.z];
+  const dx = fp.x - S[0], dz = fp.z - S[1], d = Math.hypot(dx, dz);
+  const pos = new THREE.Vector3(S[0] + dx / d * 0.6 - dz / d * 0.25, 1.75, S[1] + dz / d * 0.6 + dx / d * 0.25);
+  const vis = F[nome].G.visible; F[nome].G.visible = false; estatua.visible = false;
+  poe(pos, new THREE.Vector3(fp.x, 1.6, fp.z), 1.0); render3d(10); F[nome].G.visible = vis; estatua.visible = true;
+  f.fillStyle = 'rgba(4,8,8,.4)'; f.fillRect(0, 0, W, H);
+  const z = lerp(o.z0 ?? 1, o.z1 ?? 1.1, ease(lin(T, o.t0, o.t1))), tre = o.tre ?? 0.2;
+  f.save(); f.translate(W / 2 + 10 * noise(T * 2) * tre, H / 2 + 8 * noise(T * 2.3 + 5) * tre); f.scale(z, z); f.translate(-W / 2, -H / 2);
+  const fala = o.fala ? bocaEm(T) * (T > o.fala[0] && T < o.fala[1] ? 1 : 0) : 0;
+  pessoa(f, P, { x: 540, y: 1010, k: 1.15, T, medo: o.medo ?? 0.6, panico: o.panico ?? 0, olhar: o.olhar ?? [0.15, -0.15], vira: o.vira ?? 0.08, pisca: o.pisca ? o.pisca(T) : 0, fala, lagrima: o.lagrima ?? 0, tremor: o.tremor ?? 0, ofego: o.ofego ?? 0 });
+  f.restore();
+  // ombro da estátua em primeiro plano, desfocado
+  f.save(); f.filter = 'blur(14px)'; const og = f.createLinearGradient(0, 1100, 0, 1920); og.addColorStop(0, '#3a3832'); og.addColorStop(1, '#1b1a17'); f.fillStyle = og;
+  f.beginPath(); f.moveTo(-60, 1080); f.quadraticCurveTo(120, 1000, 230, 1160); f.lineTo(300, 1990); f.lineTo(-60, 1990); f.fill();
+  f.strokeStyle = '#3c2414'; f.lineWidth = 14; f.beginPath(); f.moveTo(170, 1120); f.quadraticCurveTo(230, 980, 210, 880); f.stroke(); f.restore();
+  const lg = f.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, 'rgba(200,255,240,.08)'); lg.addColorStop(0.65, 'rgba(0,0,0,.1)'); lg.addColorStop(1, 'rgba(0,0,0,.55)'); f.fillStyle = lg; f.fillRect(0, 0, W, H);
+}
+const piscaLonga = (t0, d = 0.45) => T => { const u = (T - t0) / d; return u > 0 && u < 1 ? clamp(Math.sin(u * Math.PI) * 1.6) : 0; };
+const piscaNat = T => { for (const t0 of [0.6, 3.3]) { const u = ((T % 4.1) - t0) / 0.16; if (u > 0 && u < 1) return Math.sin(u * Math.PI); } return 0; };
+
+function plano(T) {
+  const tq = Math.floor(T * 12) / 12;   // câmera de segurança grava a 12 quadros por segundo
+  CAMNOME = 'CAM 03'; ZOOMTXT = 0; alerta.intensity = 0; fora.intensity = 0; ir.intensity = 0;
+  // porta
+  portaG.rotation.y = (T > 21.0 && T < 24.6 ? -1.25 * ease(lin(T, 21.0, 21.6)) * (1 - ease(lin(T, 24.0, 24.6))) : 0); fora.intensity = portaG.rotation.y < -0.05 ? 3 : 0;
+  // estátua
+  if (T < 3.0) poeEstatua(...S0, ALVOG, 0, -0.25);
+  else if (T < 3.62) poeEstatua(0.75, 0.7, [CCTV.x, CCTV.z], 0.45);
+  else if (T < 18.28) poeEstatua(...S0, ALVOG, 0, -0.25);
+  else if (T < 49.95) poeEstatua(...S0, [0.4, 0.6], 0, 0.12);
+  else if (T < 67.86) poeEstatua(...S1, [-1.0, 1.3], 0, 0);
+  else poeEstatua(...SFIM, [CCTV.x, CCTV.z], 0.75);
+  poeGente(tq, T >= 67.86 ? 'fim' : '');
+  if (T < 3.62) {                       // GANCHO: a cela; no "pisque", ela já está perto
+    luzes(tq, 1, T > 2.4 && T < 3.0 ? 1.2 : 0); if (T >= 3.0) ir.intensity = 4; geral(GERAL, 1 + 0.06 * T);
+    if (T > 2.98 && T < 3.08) preto(1); return; }
+  if (T < 4.06) { luzes(tq); geral(); return; }   // rebobinando
+  if (T < 8.6) { luzes(tq); geral(GERAL, 1 + 0.02 * (T - 4)); return; }
+  if (T < 15.8) {                       // zoom digital na estátua; no fim, no rosto
+    luzes(tq); const u = ease(lin(T, 8.7, 10.2)), r = ease(lin(T, 13.9, 14.6));
+    ZOOMTXT = 1 + 3 * u + 2 * r; geral(mistura(GERAL, pontoEstatua(1.1 + 0.6 * r), u), 1 + 2.6 * u + 2.4 * r); return; }
+  if (T < 17.7) { luzes(tq); geral(GERAL, 1.05); return; }
+  if (T < 20.95) {                      // "mas ela se move" (a cabeça já não está como antes)
+    luzes(tq); const u = ease(lin(T, 17.7, 18.2)); ZOOMTXT = 1 + 3 * u + 0.6 * lin(T, 18.3, 20.9);
+    geral(mistura(GERAL, pontoEstatua(1.35), u), 1 + 2.8 * u + 0.6 * lin(T, 18.3, 20.9)); return; }
+  if (T < 24.35) { luzes(tq); geral(); return; }                                  // regra 1: os três entram
+  if (T < 27.55) return close(T, tq, NINA, { t0: 24.35, t1: 27.55, z0: 1.0, z1: 1.08, medo: 0.55, pisca: T => Math.max(piscaNat(T), piscaLonga(26.1, 0.5)(T)) });
+  if (T < 30.1) { luzes(tq); geral(); return; }                                   // "os outros dois não tiram o olho"
+  if (T < 32.7) { luzes(tq, 1, T > 30.3 ? 1.1 : 0); geral(); if (T > 31.96 && T < 32.2) preto(1); return; }   // regra 3
+  if (T < 35.95) { luzes(tq); geral(GERAL, 1 + 0.03 * (T - 32.7)); return; }
+  if (T < 39.85) {                      // a mancha
+    luzes(tq); const u = ease(lin(T, 36.0, 37.2)); ZOOMTXT = 1 + 2.5 * u; geral(mistura(GERAL, new THREE.Vector3(0.15, 0, -0.35), u), 1 + 2.1 * u); return; }
+  if (T < 42.05) return close(T, tq, RAFA, { t0: 39.85, t1: 42.05, z0: 1.0, z1: 1.12, medo: 0.6, pisca: T => Math.max(T < 41.0 ? piscaNat(T + 1) : 0, piscaLonga(41.2, 0.55)(T)) });
+  if (T < 44.55) { luzes(tq); const u = ease(lin(T, 42.2, 42.9)); ZOOMTXT = 1 + 2 * u; geral(mistura(GERAL, pontoEstatua(1.2), u), 1 + 1.8 * u); return; }
+  if (T < 46.4) return close(T, tq, NINA, { t0: 44.55, t1: 46.4, z0: 1.05, z1: 1.15, medo: 0.7, pisca: piscaLonga(45.6, 0.55) });
+  if (T < 47.3) { luzes(tq); ZOOMTXT = 3; geral(pontoEstatua(1.2), 2.8); return; }
+  if (T < 49.92) {                      // a lâmpada começa a falhar
+    const fa = 0.6 + 0.9 * lin(T, 47.3, 49.9); luzes(tq, 1, fa); alerta.intensity = 0; geral(GERAL, 1 + 0.03 * (T - 47.3)); return; }
+  if (T < 51.56) { luzes(tq, 0); f.fillStyle = '#000'; f.fillRect(0, 0, W, H); return; }   // APAGÃO
+  if (T < 54.4) {                       // a luz volta: ela está do outro lado
+    luzes(tq, T < 51.9 ? (noise(T * 40) > 0 ? 1 : 0.2) : 1); alerta.intensity = 2.5 * (0.5 + 0.5 * Math.sin(T * 6)); geral(GERAL, 1); return; }
+  if (T < 57.2) {                       // o esfregão caído; só dois na cela
+    luzes(tq); alerta.intensity = 2.5 * (0.5 + 0.5 * Math.sin(T * 6)); const u = ease(lin(T, 54.5, 55.4)); ZOOMTXT = 1 + 1.6 * u; geral(mistura(GERAL, new THREE.Vector3(0.75, 0.2, -0.6), u), 1 + 1.3 * u); return; }
+  if (T < 59.55) { luzes(tq); alerta.intensity = 2.5 * (0.5 + 0.5 * Math.sin(T * 6)); geral(GERAL, 1); return; }
+  const red = 1.5 * (0.5 + 0.5 * Math.sin(T * 6));
+  if (T < 61.35) { alerta.intensity = red; return close(T, tq, RAFA, { t0: 59.55, t1: 61.35, z0: 1.05, z1: 1.18, medo: 0.85, panico: 0.25, lagrima: lin(T, 59.6, 61.3) * 0.9, olhar: [0.25, -0.1], vira: 0.1 }); }
+  if (T < 62.9) { alerta.intensity = red; return close(T, tq, NINA, { t0: 61.35, t1: 62.9, z0: 1.1, z1: 1.22, medo: 0.85, panico: 0.3, lagrima: 0.5 + lin(T, 61.4, 62.9) * 0.5, olhar: [-0.2, -0.1] }); }
+  if (T < 64.45) { alerta.intensity = red; return close(T, tq, RAFA, { t0: 62.9, t1: 64.45, z0: 1.2, z1: 1.4, medo: 1, panico: 0.7, lagrima: 1, tremor: 1.2, tre: 0.6, fala: [62.9, 63.9], olhar: [0.25, -0.1], vira: 0.1 }); }
+  if (T < 65.5) { alerta.intensity = red; return close(T, tq, NINA, { t0: 64.45, t1: 65.5, z0: 1.25, z1: 1.35, medo: 0.9, panico: 0.5, lagrima: 1, fala: [64.45, 65.0], olhar: [-0.2, -0.1], tremor: 0.5 }); }
+  if (T < 67.86) { alerta.intensity = red; luzes(tq, 1, 0.3); geral(GERAL, 1 + 0.08 * ease(lin(T, 65.5, 67.86))); return; }
+  if (T < 68.0) { f.fillStyle = '#000'; f.fillRect(0, 0, W, H); return; }           // a câmera pisca
+  if (T < 68.8) {                       // ela está logo abaixo da câmera, olhando para cima
+    alerta.intensity = red; luzes(tq, 0); ir.intensity = 9; const p = new THREE.Vector3(SFIM[0], 1.75, SFIM[1]);
+    poe(CCTV, mistura(GERAL, p, 0.88), 1.2 + 0.5 * lin(T, 68.0, 68.8), 0.03 * Math.sin(T * 50)); render3d(); return; }
+  f.fillStyle = '#000'; f.fillRect(0, 0, W, H);
+}
+
+// ================= CÂMERA DE SEGURANÇA (gradação + interface) =================
+const SAL = Array.from({ length: 8 }, (_, i) => { const [c, x] = mk(LW, LH), R = rng(100 + i), d = x.createImageData(LW, LH);
+  for (let j = 0; j < d.data.length; j += 4) { const v = R() * 255; d.data[j] = d.data[j + 1] = d.data[j + 2] = v; d.data[j + 3] = 255; } x.putImageData(d, 0, 0); return c; });
+function cctv(T, ruido = 0.1) {
+  const irm = (T >= 68.0 && T < 68.8) || (T >= 3.0 && T < 3.62); g.save(); g.filter = irm ? 'blur(0.9px) grayscale(1) contrast(1.3) brightness(1.1)' : 'blur(0.9px) saturate(0.65) contrast(1.12)'; g.drawImage(FR, 0, 0); g.filter = 'none';
+  g.globalCompositeOperation = 'color'; g.globalAlpha = irm ? 0 : 0.3; g.fillStyle = '#2d7a70'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'overlay'; g.globalAlpha = ruido; g.drawImage(SAL[Math.floor(T * 12) % 8], 0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5);   // entrelaçado
+  const v = g.createRadialGradient(W / 2, H * 0.47, 300, W / 2, H * 0.5, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.75, 'rgba(0,0,0,.35)'); v.addColorStop(1, 'rgba(0,0,0,.85)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H); g.restore();
+}
+function rasgo(T, forca) { const R = rng(Math.floor(T * 24) + 3); g.save(); for (let i = 0; i < 7; i++) { const y = R() * H, h = 16 + R() * 90, dx = (R() - 0.5) * 140 * forca; g.drawImage(cv, 0, y, W, h, dx, y, W, h); } g.restore(); }
+function chiado(T, a) { g.globalAlpha = a; g.drawImage(SAL[Math.floor(T * 30) % 8], 0, 0, W, H); g.globalAlpha = 1; }
+const OSD = (t, x, y, al = 'left', cor = '#eaf4f0', tam = 40) => { g.font = `bold ${tam}px ${MONO}`; g.textAlign = al; g.fillStyle = 'rgba(0,0,0,.75)'; g.fillText(t, x + 3, y + 3); g.fillStyle = cor; g.fillText(t, x, y); };
+function osd(T) {
+  g.save(); g.textBaseline = 'top';
+  const rew = T > 3.62 && T < 4.06;
+  let s = 3 * 3600 + 14 * 60 + 2 + Math.floor(T < 3.62 ? T + 2400 : T); if (rew) s = 3 * 3600 + 14 * 60 + 2 + Math.floor(2400 * (1 - lin(T, 3.62, 4.06)));
+  const hh = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  OSD(CAMNOME, 160, 262); OSD('17/12/2026', 920, 262, 'right'); OSD(hh, 920, 312, 'right');
+  if (T > 6.4 && T < 9.5 || T < 3.62) { const n = T < 3.62 ? 99 : Math.floor((T - 6.4) * 22); OSD('CONTENÇÃO 173'.slice(0, n), 160, 312, 'left', CIANO, 34); OSD('SUBSOLO 3'.slice(0, Math.max(0, n - 13)), 160, 354, 'left', CIANO, 34); }
+  if (rew) OSD('◀◀ REW', 540, 900, 'center', '#ffffff', 64);
+  else if (Math.floor(T * 1.5) % 2 === 0) { g.fillStyle = VERM; g.beginPath(); g.arc(178, 1622, 13, 0, 6.28); g.fill(); OSD('REC', 200, 1602, 'left', '#eaf4f0'); }
+  if ((T >= 68.0 && T < 68.8) || (T >= 3.0 && T < 3.62)) OSD('IR ON', 920, 362, 'right', '#ffffff', 36);
+  if (ZOOMTXT > 1.05) OSD(`ZOOM ${ZOOMTXT.toFixed(1)}x`, 920, 1602, 'right', CIANO, 36);
+  // contador de pessoas da análise de vídeo
+  if (T > 21.2 && T < 67.86 && CAMNOME === 'CAM 03') { const n = T < 21.6 ? 1 : T < 22.0 ? 2 : T < 49.92 ? 3 : 2, mudou = T > 54.9 && T < 56.9 && Math.floor(T * 4) % 2 === 0;
+    OSD(`OCUPANTES: ${T >= 49.92 && T < 54.9 ? '?' : n}`, 160, 1548, 'left', mudou ? VERM : CIANO, 34); }
+  // mira do zoom
+  if (ZOOMTXT > 1.05) { g.strokeStyle = 'rgba(127,216,198,.7)'; g.lineWidth = 3; const cx = 540, cy = 900, r = 70; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(cx + sx * r, cy + sy * (r - 26)); g.lineTo(cx + sx * r, cy + sy * r); g.lineTo(cx + sx * (r - 26), cy + sy * r); g.stroke(); } }
+  g.restore();
+}
+// linhas de visão (análise de vídeo) na regra 2
+function visao(T) {
+  if (!(T > 27.6 && T < 30.1)) return; const a = lin(T, 27.6, 27.9) * (1 - lin(T, 29.8, 30.1)); poe(CCTV, GERAL, 1);
+  const pe = proj(estatua.position.x, 1.75, estatua.position.z);
+  g.save(); g.globalAlpha = a; g.setLineDash([14, 10]); g.lineDashOffset = -T * 60; g.lineWidth = 4;
+  for (const n of ['rafa', 'nina']) { const p = F[n].G.position, pp = proj(p.x, 1.66, p.z); g.strokeStyle = CIANO; g.beginPath(); g.moveTo(pp.x, pp.y); g.lineTo(pe.x, pe.y); g.stroke(); }
+  g.setLineDash([]); g.strokeStyle = VERM; g.strokeRect(pe.x - 60, pe.y - 50, 120, 330); OSD('ALVO', pe.x - 60, pe.y - 92, 'left', VERM, 30);
+  g.restore();
+}
+
+// ================= TEXTOS =================
+const GRUPOS = (() => { const o = []; let cur = [];
+  for (const p of PALAVRAS) { cur.push(p); if (cur.length === 3 || /[.,!?:…]$/.test(p[2])) { o.push(cur); cur = []; } } if (cur.length) o.push(cur); return o; })();
+function legenda(T) {
+  const gi = GRUPOS.findIndex((gr, i) => T >= gr[0][0] - 0.05 && (i + 1 >= GRUPOS.length ? T < gr[gr.length - 1][1] + 0.5 : T < GRUPOS[i + 1][0][0] - 0.05)); if (gi < 0) return;
+  const gr = GRUPOS[gi]; let tam = 88; g.font = `900 ${tam}px "Inter Display"`;
+  let txt = gr.map(p => p[2]), ws = txt.map(t => g.measureText(t + ' ').width), tot = ws.reduce((a, b) => a + b, 0);
+  if (tot > 860) { tam = Math.floor(tam * 860 / tot); g.font = `900 ${tam}px "Inter Display"`; ws = txt.map(t => g.measureText(t + ' ').width); tot = ws.reduce((a, b) => a + b, 0); }
+  let x = W / 2 - (tot - g.measureText(' ').width) / 2; const y = 1440, pop = 1 + 0.12 * (1 - ease(lin(T, gr[0][0], gr[0][0] + 0.12)));
+  g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.translate(W / 2, y); g.scale(pop, pop); g.translate(-W / 2, -y);
+  for (let i = 0; i < gr.length; i++) { const ativo = T >= gr[i][0] && T < (gr[i + 1]?.[0] ?? gr[i][1] + 0.5);
+    g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#000'; g.strokeText(txt[i], x, y); g.fillStyle = ativo ? '#ffd21f' : '#fff'; g.fillText(txt[i], x, y); x += ws[i]; }
+  g.restore();
+}
+function batida(t, t0, t1, cx, cy, esc, desenho) {
+  const e = lin(t, t0, t0 + 0.12), sai = t1 ? lin(t, t1, t1 + 0.18) : 0; if (e <= 0 || sai >= 1) return;
+  const s = (1 + 0.35 * (1 - ease(e))) * (1 - 0.25 * ease(sai)), tr = t < t0 + 0.35 ? 6 * (1 - lin(t, t0 + 0.12, t0 + 0.35)) * Math.sin(t * 140) : 0;
+  g.save(); g.globalAlpha = 1 - sai; g.translate(cx + tr, cy); g.scale(s * esc, s * esc); desenho(); g.restore();
+}
+// caixa de regra no estilo do monitor de segurança: fundo escuro, faixa vermelha de alerta, texto ciano
+function cartaoRegra(n, txt) {
+  const pad = 44; g.font = `bold 66px ${MONO}`; let tw = g.measureText(txt).width, tam = 66;
+  while (tw > 780 - 2 * pad && tam > 36) { tam -= 2; g.font = `bold ${tam}px ${MONO}`; tw = g.measureText(txt).width; }
+  const w = Math.max(tw + 2 * pad, 520), hc = 70, hb = tam + 50, h = hc + hb;
+  g.save(); g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-w / 2 + 10, -h / 2 + 12, w, h);
+  g.fillStyle = 'rgba(4,14,13,.88)'; g.fillRect(-w / 2, -h / 2, w, h);
+  g.fillStyle = '#b3171c'; g.fillRect(-w / 2, -h / 2, w, hc);
+  g.fillStyle = '#ffffff'; g.font = `bold 46px ${MONO}`; g.fillText(`⚠ REGRA ${n}`, 0, -h / 2 + hc / 2 + 2);
+  g.strokeStyle = CIANO; g.lineWidth = 4; g.strokeRect(-w / 2, -h / 2, w, h);
+  g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = -h / 2 + 2; y < h / 2; y += 5) g.fillRect(-w / 2, y, w, 1.5);
+  g.font = `bold ${tam}px ${MONO}`; g.fillStyle = '#e6fff8'; g.shadowColor = 'rgba(127,216,198,.6)'; g.shadowBlur = 12; g.fillText(txt, 0, -h / 2 + hc + hb / 2 + 3);
+  g.restore();
+}
+function textoGrande(T, t0, t1, txt, cor, tam, y, fonte = '"Inter Display"') {
+  const a = lin(T, t0, t0 + 0.15) * (t1 ? 1 - lin(T, t1, t1 + 0.2) : 1); if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `900 ${tam}px ${fonte}`; g.textAlign = 'center';
+  g.lineJoin = 'round'; g.lineWidth = tam * 0.18; g.strokeStyle = '#000'; const yy = y + 12 * (1 - ease(lin(T, t0, t0 + 0.25))); g.strokeText(txt, W / 2, yy); g.fillStyle = cor; g.fillText(txt, W / 2, yy); g.restore();
+}
+function semSinal(T) {
+  chiado(T, 0.9 * (1 - lin(T, 69.2, 69.5)));
+  if (T > 69.2) { g.fillStyle = '#000'; g.globalAlpha = lin(T, 69.2, 69.5); g.fillRect(0, 0, W, H); g.globalAlpha = 1; OSD('CAM 03', 160, 262); OSD('SEM SINAL', 540, 900, 'center', VERM, 72); }
+}
+function final(T) {
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); chiado(T, 0.05);
+  // olho aberto que treme (o espectador também não pode piscar)
+  const a = lin(T, 70.3, 70.7); g.save(); g.globalAlpha = a; g.translate(540, 560); const ab = 1 - 0.85 * clamp(Math.sin(lin(T, 75.6, 76.1) * Math.PI));
+  g.strokeStyle = TXT; g.lineWidth = 10; g.beginPath(); g.moveTo(-190, 0); g.quadraticCurveTo(0, -150 * ab, 190, 0); g.quadraticCurveTo(0, 150 * ab, -190, 0); g.stroke();
+  g.save(); g.beginPath(); g.moveTo(-190, 0); g.quadraticCurveTo(0, -150 * ab, 190, 0); g.quadraticCurveTo(0, 150 * ab, -190, 0); g.clip();
+  g.fillStyle = VERM; g.beginPath(); g.arc(noise(T * 3) * 6, 0, 62, 0, 6.28); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(noise(T * 3) * 6, 0, 26, 0, 6.28); g.fill();
+  g.strokeStyle = 'rgba(224,38,43,.5)'; g.lineWidth = 3; for (let i = 0; i < 8; i++) { const an = i * 0.8; g.beginPath(); g.moveTo(Math.cos(an) * 180, Math.sin(an) * 40); g.lineTo(Math.cos(an) * 110, Math.sin(an) * 30); g.stroke(); } g.restore(); g.restore();
+  textoGrande(T, 71.3, 0, 'QUANTO TEMPO VOCÊ', TXT, 74, 880); textoGrande(T, 71.6, 0, 'AGUENTA SEM PISCAR?', '#ffd21f', 80, 975);
+  // cronômetro começa no "testa agora"
+  if (T > 73.6) { const s = T - 73.6; g.save(); g.font = `bold 120px ${MONO}`; g.textAlign = 'center'; g.fillStyle = TXT; g.fillText(`00:${String(Math.floor(s)).padStart(2, '0')}.${Math.floor(s * 10) % 10}`, 540, 1190); g.restore(); }
+  batida(T, 74.9, 0, W / 2, 1360, 1, () => { g.textAlign = 'center'; g.fillStyle = VERM; g.font = '900 84px "Inter Display"'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('COMENTA SEU TEMPO', 0, 0); g.fillText('COMENTA SEU TEMPO', 0, 0); });
+}
+
+// ================= CAPA (?capa=1) =================
+function capa() {
+  const T = 68.4; f.setTransform(1, 0, 0, 1, 0, 0); f.filter = 'none';
+  poeEstatua(1.1, 1.05, [CCTV.x, CCTV.z], 0.55); poeGente(30, ''); F.caio.G.visible = false; esfregao.visible = false;
+  F.rafa.G.position.set(-0.6, 0, 0.2); F.nina.G.position.set(0.3, 0, -0.9); F.rafa.G.rotation.y = Math.atan2(1.1 + 0.6, 1.05 - 0.2); F.nina.G.rotation.y = Math.atan2(1.1 - 0.3, 1.05 + 0.9);
+  luzes(1, 1); alerta.intensity = 2; poe(CCTV, new THREE.Vector3(0.2, 0.9, 0.2), 1.05); render3d();
+  cctv(1, 0.08); CAMNOME = 'CAM 03'; ZOOMTXT = 0; osd(30);
+  g.save(); g.textAlign = 'center'; g.lineJoin = 'round';
+  const txt = (t, y, tam, cor) => { g.font = `900 ${tam}px "Inter Display"`; g.lineWidth = tam * 0.2; g.strokeStyle = '#000'; g.strokeText(t, W / 2, y); g.fillStyle = cor; g.fillText(t, W / 2, y); };
+  txt('SE ENTRAR NA SALA', 520, 78, '#ffffff'); txt('NÃO PISQUE', 650, 140, '#ffd21f'); g.restore();
+}
+function render(t) {
+  if (q.get('capa')) { capa(); return; }
+  const T = t + INI; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+  f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.filter = 'none'; f.globalCompositeOperation = 'source-over';
+  if (T >= 70.2) { final(T); return; }
+  plano(T);
+  cctv(T, T > 47.3 && T < 52 ? 0.18 : 0.1);
+  visao(T);
+  if (T > 3.62 && T < 4.06) rasgo(T, 1.2);
+  if (T > 18.25 && T < 18.4) { rasgo(T, 1.5); chiado(T, 0.3); }
+  if (T > 49.92 && T < 51.56) chiado(T, 0.05);
+  if (T > 68.0 && T < 68.8) { rasgo(T, 0.8 + lin(T, 68.0, 68.8)); }
+  for (const c of [24.35, 27.55, 39.85, 42.05, 44.55, 46.4, 47.3, 59.55, 61.35, 62.9, 64.45, 65.5]) if (Math.abs(T - c) < 0.05) chiado(T, 0.45);
+  if (T >= 68.8) semSinal(T);
+  if (T < 69.2) osd(T);
+  batida(T, 21.02, 24.2, W / 2, 520, 1, () => cartaoRegra('1', 'NUNCA ENTRE SOZINHO'));
+  batida(T, 24.38, 29.7, W / 2, 520, 1, () => cartaoRegra('2', 'VAI PISCAR? AVISE ANTES'));
+  batida(T, 30.14, 32.5, W / 2, 520, 1, () => cartaoRegra('3', 'SE A LUZ APAGAR, ACABOU'));
+  legenda(T);
+  g.fillStyle = `rgba(0,0,0,${1 - lin(T, 0, 0.15)})`; g.fillRect(0, 0, W, H);
+}
+window.DUR = DUR; window.render = render; window.TEXTS = () => [];
+document.fonts.load('64px VT').then(() => document.fonts.load(`bold 40px ${MONO}`)).then(() => document.fonts.ready).then(() => { render(0); window.READY = true; });
+</script></body></html>
