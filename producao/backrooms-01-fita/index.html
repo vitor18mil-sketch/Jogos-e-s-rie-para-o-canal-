@@ -283,11 +283,21 @@ function batida(t, t0, t1, cx, cy, esc, desenho) {
   const s = (1 + 0.35 * (1 - ease(e))) * (1 - 0.25 * ease(sai)), rot = -0.035 * (1 - ease(e)) - 0.012, tr = t < t0 + 0.35 ? 6 * (1 - lin(t, t0 + 0.12, t0 + 0.35)) * Math.sin(t * 140) : 0;
   g.save(); g.globalAlpha = 1 - sai; g.translate(cx + tr, cy); g.rotate(rot); g.scale(s * esc, s * esc); desenho(); g.restore();
 }
+// caixa de regra no estilo da fita: tela de câmera (fundo escuro translúcido), borda amarelo-mostarda do papel de parede
 function cartaoRegra(n, txt) {
-  const w = 820, h = 150; papel(w, h); g.textAlign = 'left'; g.fillStyle = VERM; g.font = '900 96px "Inter Display"'; g.fillText(n, -w / 2 + 70, 34);
-  g.fillStyle = NOITE2; g.font = '800 34px "Inter Display"'; g.fillText('REGRA', -w / 2 + 160, -12);
-  let tam = 54; g.font = `900 ${tam}px "Inter Display"`; while (g.measureText(txt).width > 560 && tam > 30) { tam -= 2; g.font = `900 ${tam}px "Inter Display"`; }
-  g.fillText(txt, -w / 2 + 160, 42);
+  const AMAR = '#e3c75a', CREME = '#f4ecd2', pad = 44;
+  g.font = '86px VT'; let tw = g.measureText(txt).width, tam = 86;
+  while (tw > 780 - 2 * pad && tam > 44) { tam -= 2; g.font = `${tam}px VT`; tw = g.measureText(txt).width; }
+  const w = Math.max(tw + 2 * pad, 520), hc = 74, hb = tam + 46, h = hc + hb;
+  g.save(); g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-w / 2 + 10, -h / 2 + 12, w, h);                  // sombra
+  g.fillStyle = 'rgba(10,8,3,.86)'; g.fillRect(-w / 2, -h / 2, w, h);                            // fundo
+  g.fillStyle = AMAR; g.fillRect(-w / 2, -h / 2, w, hc);                                       // faixa do título
+  g.fillStyle = '#14100a'; g.font = '68px VT'; g.fillText(`▶ REGRA ${n}`, 0, -h / 2 + hc / 2 + 3);
+  g.strokeStyle = AMAR; g.lineWidth = 5; g.strokeRect(-w / 2, -h / 2, w, h);                    // borda (fora do texto)
+  g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = -h / 2 + 2; y < h / 2; y += 6) g.fillRect(-w / 2, y, w, 2);   // linhas de varredura
+  g.font = `${tam}px VT`; g.fillStyle = CREME; g.shadowColor = 'rgba(227,199,90,.55)'; g.shadowBlur = 12; g.fillText(txt, 0, -h / 2 + hc + hb / 2 + 4);
+  g.restore();
 }
 function textoGrande(T, t0, t1, txt, cor, tam, y) {
   const a = lin(T, t0, t0 + 0.15) * (t1 ? 1 - lin(T, t1, t1 + 0.2) : 1); if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `900 ${tam}px "Inter Display"`; g.textAlign = 'center';
