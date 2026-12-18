@@ -81,29 +81,42 @@ function rosto(g, P, o, fx = 0) {
 
 // ================= CABELO =================
 function cabeloAtras(g, P, vista) {
-  if (P.tipo === 'lia') {
-    if (vista !== 'lado') for (const s of [-1, 1]) { cachos(g, s * 124, -676, 54, 12, P.cab, P.cabL, s); g.fillStyle = P.detalhe; g.strokeStyle = LINHA; g.lineWidth = 5; g.beginPath(); g.roundRect(s * 124 - 16 - s * 34, -668, 32, 22, 8); g.fill(); g.stroke(); }
-    else { cachos(g, -118, -676, 70, 13, P.cab, P.cabL, 2); g.fillStyle = P.detalhe; g.beginPath(); g.roundRect(-80, -670, 26, 22, 8); g.fill(); g.strokeStyle = LINHA; g.lineWidth = 5; g.stroke(); }
-    cachos(g, 0, -596, 128, 22, P.cab, null, 4);
-  }
+  if (P.tipo === 'lia') cachos(g, vista === 'lado' ? -26 : 0, -588, 142, 24, P.cab, null, 4);   // volume atrás da cabeça
 }
+// recorte "tudo menos o rosto" (para o cabelo contornar a testa de forma natural)
+function semRosto(g, cx, cy, rx, ry, corte = 1e4) { g.beginPath(); g.rect(-400, -1000, 800, corte - (-1000)); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g.clip('evenodd'); }
+function puff(g, P, x, y) { cachos(g, x, y, 50, 11, P.cab, P.cabL, x); g.beginPath(); g.roundRect(x - 22, y + 34, 44, 18, 8); pinta(g, P.detalhe, 5); }
 function cabeloFrente(g, P, vista) {
   if (P.tipo === 'lia') {
-    if (vista === 'costas') { cachos(g, 0, -600, 126, 20, P.cab, P.cabL, 7); return; }
-    const ox = vista === 'lado' ? -30 : 0;
-    g.fillStyle = P.cab; g.strokeStyle = LINHA; g.lineWidth = 6;
-    g.beginPath(); g.moveTo(-132 + ox, -600); g.bezierCurveTo(-140 + ox, -720, 140 + ox, -730, 132 + ox, -600);
-    for (let i = 0; i <= 8; i++) { const x = 132 + ox - i * 33, y = -640 + (i % 2) * 12; g.quadraticCurveTo(x + 8, y + 26, x - 16, y + 4); } g.closePath(); g.fill(); g.stroke();
-    g.strokeStyle = P.cabL; g.lineWidth = 4; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(-90 + ox + i * 36, -690 + (i % 2) * 14, 12, 3.4, 5.9); g.stroke(); }
-  } else {
-    if (vista === 'costas') { forma(g, [[-128, -560], [-140, -690, -60, -740, 0, -738], [70, -740, 142, -690, 128, -560], [100, -520, 40, -530, 0, -534], [-40, -530, -100, -520, -128, -560]]); pinta(g, P.cab, 6);
-      g.strokeStyle = P.cabL; g.lineWidth = 4; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 36, -720); g.quadraticCurveTo(i * 40 + 10, -640, i * 30, -570); g.stroke(); } return; }
-    const ox = vista === 'lado' ? -20 : 0;
-    g.beginPath(); g.moveTo(-134 + ox, -566); g.bezierCurveTo(-150 + ox, -700, -60 + ox, -748, 10 + ox, -744); g.bezierCurveTo(100 + ox, -742, 150 + ox, -690, 136 + ox, -580);
-    const pts = [[118, -600], [104, -650], [70, -612], [44, -664], [14, -618], [-22, -668], [-48, -616], [-84, -656], [-104, -606], [-124, -640]];
-    for (const [x, y] of pts) g.lineTo(x + ox, y); g.closePath(); pinta(g, P.cab, 6);
-    g.strokeStyle = P.cabL; g.lineWidth = 4; for (const [x, y] of [[-70, -712], [-20, -726], [40, -722]]) { g.beginPath(); g.moveTo(x + ox, y); g.quadraticCurveTo(x + 10 + ox, y + 24, x + ox, y + 46); g.stroke(); }
+    if (vista === 'costas') { cachos(g, 0, -590, 138, 22, P.cab, P.cabL, 7); puff(g, P, -82, -730); puff(g, P, 82, -730); return; }
+    if (vista === 'lado') { puff(g, P, -70, -734); g.save(); semRosto(g, 70, -546, 84, 94); cachos(g, -24, -596, 134, 22, P.cab, P.cabL, 5); g.restore(); return; }
+    puff(g, P, -84, -730); puff(g, P, 84, -730);
+    g.save(); semRosto(g, 0, -548, 112, 96); cachos(g, 0, -596, 138, 24, P.cab, P.cabL, 3); g.restore();
+    // cachinhos na linha da testa
+    g.strokeStyle = LINHA; g.lineWidth = 5; g.fillStyle = P.cab;
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.18 + i * 0.107), x = Math.cos(a) * 112, y = -548 + Math.sin(a) * 96; circ(g, x, y + 6, 15); g.fill(); g.beginPath(); g.arc(x, y + 6, 15, 0.2, 2.9); g.stroke(); }
+    return;
   }
+  // DAVI
+  if (vista === 'costas') { g.save(); g.beginPath(); g.rect(-400, -1000, 800, 520); g.clip(); elip(g, 0, -582, 136, 130); pinta(g, P.cab, 7); g.restore();
+    g.strokeStyle = LINHA; g.lineWidth = 7; g.beginPath(); g.moveTo(-122, -482); for (let i = 0; i <= 8; i++) g.lineTo(-122 + i * 30.5, -482 + (i % 2) * 16); g.stroke();
+    g.fillStyle = P.cab; g.beginPath(); g.moveTo(-122, -484); for (let i = 0; i <= 8; i++) g.lineTo(-122 + i * 30.5, -484 + (i % 2) * 14); g.closePath(); g.fill();
+    g.strokeStyle = P.cabL; g.lineWidth = 4; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 36, -700); g.quadraticCurveTo(i * 42 + 8, -620, i * 34, -510); g.stroke(); } return; }
+  if (vista === 'lado') {
+    const borda = () => { g.moveTo(-140, -496); for (let i = 1; i <= 6; i++) g.lineTo(-140 + i * 22, -496 + (i % 2 ? 14 : 0)); };
+    g.save(); elip(g, 0, -575, 122, 120); g.clip();   // só dentro da cabeça
+    g.save(); semRosto(g, 72, -530, 78, 92); g.beginPath(); g.moveTo(-200, -900); g.lineTo(200, -900); g.lineTo(200, -560); g.lineTo(-8, -496); for (let i = 6; i >= 0; i--) g.lineTo(-140 + i * 22, -496 + (i % 2 ? 14 : 0)); g.lineTo(-200, -496); g.closePath(); g.fillStyle = P.cab; g.fill(); g.restore();
+    g.fillStyle = P.cab; g.beginPath(); g.moveTo(10, -660); for (const [x, y] of [[34, -628], [52, -654], [70, -618], [88, -646], [104, -612], [120, -640], [130, -700], [0, -720]]) g.lineTo(x, y); g.closePath(); g.fill();   // franja
+    g.strokeStyle = LINHA; g.lineWidth = 6; g.beginPath(); g.moveTo(10, -660); for (const [x, y] of [[34, -628], [52, -654], [70, -618], [88, -646], [104, -612], [120, -640]]) g.lineTo(x, y); g.stroke();
+    g.beginPath(); borda(); g.stroke();
+    g.save(); semRosto(g, 72, -530, 78, 92); g.beginPath(); g.moveTo(-8, -496); g.quadraticCurveTo(-4, -560, 10, -660); g.stroke(); g.restore();
+    g.strokeStyle = P.cabL; g.lineWidth = 4; for (const x of [-60, -10]) { g.beginPath(); g.moveTo(x, -700); g.quadraticCurveTo(x - 20, -620, x - 40, -540); g.stroke(); }
+    g.restore(); elip(g, 0, -575, 122, 120); g.strokeStyle = LINHA; g.lineWidth = 7; g.stroke();
+    elip(g, -40, -560, 18, 26); pinta(g, P.pele, 5); g.strokeStyle = P.peleS; g.lineWidth = 4; g.beginPath(); g.arc(-40, -560, 9, 1.2, 5); g.stroke();   // orelha por cima do cabelo
+    return; }
+  g.beginPath(); g.moveTo(-134, -566); g.bezierCurveTo(-150, -700, -60, -748, 10, -744); g.bezierCurveTo(100, -742, 150, -690, 136, -580);
+  for (const [x, y] of [[118, -600], [104, -650], [70, -612], [44, -664], [14, -618], [-22, -668], [-48, -616], [-84, -656], [-104, -606], [-124, -640]]) g.lineTo(x, y); g.closePath(); pinta(g, P.cab, 6);
+  g.strokeStyle = P.cabL; g.lineWidth = 4; for (const [x, y] of [[-70, -712], [-20, -726], [40, -722]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y + 24, x, y + 46); g.stroke(); }
 }
 
 // ================= CORPO =================
@@ -118,9 +131,12 @@ function pernas(g, P, o, lado) {
     g.fillStyle = P.sola || P.tenisS; g.beginPath(); g.ellipse(tx, ty + 12, lado ? 48 : 38, 10, 0, 0, 3.1416); g.fill();
     g.strokeStyle = P.tipo === 'lia' ? P.detalhe : '#efefea'; g.lineWidth = 4; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(tx - 12 + (lado ? 10 : 0), ty - 18 + i * 8); g.lineTo(tx + 12 + (lado ? 10 : 0), ty - 14 + i * 8); g.stroke(); }
   }
+  // quadril (calça) que une as pernas ao tronco
+  const hw = lado ? 52 : 78; g.beginPath(); g.moveTo(-hw, -236); g.lineTo(hw, -236); g.quadraticCurveTo(hw + 4, -180, hw - 14, -160); g.quadraticCurveTo(0, -150, -hw + 14, -160); g.quadraticCurveTo(-hw - 4, -180, -hw, -236); g.closePath(); pinta(g, P.calca, 7);
+  if (!lado) { g.strokeStyle = P.calcaS; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -200); g.lineTo(0, -156); g.stroke(); }
 }
 function braco(g, P, o, s, ang, lado) {
-  const sx = lado ? 0 : s * 90, sy = -380, L1 = 92, L2 = 86, dob = 0.35 + (o.dobra || 0);
+  const sx = lado ? 0 : s * 72, sy = -370, L1 = 100, L2 = 86, dob = 0.35 + (o.dobra || 0);
   const ex = sx + Math.sin(ang) * L1 * (lado ? 1 : s), ey = sy + Math.cos(ang) * L1;
   const a2 = ang + dob, hx = ex + Math.sin(a2) * L2 * (lado ? 1 : s), hy = ey + Math.cos(a2) * L2;
   tubo(g, [[sx, sy], [ex, ey], [hx, hy]], 46, P.roupa, P.roupaS);
@@ -156,11 +172,10 @@ function mochila(g, P, vista) {
 
 // ================= CABEÇA =================
 function cabeca(g, P, o, vista) {
-  if (vista === 'costas') { elip(g, 0, -575, 128, 118); pinta(g, P.pele, 7); cabeloFrente(g, P, vista); return; }
+  if (vista === 'costas') { if (P.tipo === 'davi') for (const s of [-1, 1]) { elip(g, s * 128, -566, 22, 32); pinta(g, P.pele, 6); } elip(g, 0, -575, 128, 118); pinta(g, P.pele, 7); cabeloFrente(g, P, vista); return; }
   if (vista === 'lado') {
     elip(g, 0, -575, 120, 118); pinta(g, P.pele, 7);
     g.beginPath(); g.moveTo(112, -560); g.quadraticCurveTo(142, -548, 116, -528); pinta(g, P.pele, 6);   // nariz
-    if (P.tipo === 'davi') { elip(g, -58, -560, 16, 24); pinta(g, P.pele, 5); g.strokeStyle = P.peleS; g.lineWidth = 4; g.beginPath(); g.arc(-58, -560, 8, 1.2, 5); g.stroke(); }   // orelha
     // olho de perfil
     const e = o.expr || 'neutro', medo = { medo: 1, grito: 1.3, choro: 0.7, surpreso: 0.9 }[e] || 0, ry = 32 + 8 * medo;
     if ((o.pisca || 0) > 0.85 || e === 'alivio') { g.strokeStyle = LINHA; g.lineWidth = 7; g.beginPath(); g.moveTo(52, -566); g.quadraticCurveTo(66, -558, 82, -566); g.stroke(); }
@@ -186,12 +201,12 @@ export function boneco(g, P, o = {}) {
   // sombra no chão
   g.fillStyle = 'rgba(0,0,0,.28)'; elip(g, 0, 0, 120, 18); g.fill();
   const br = o.bracos || [0.18, 0.18], lado = vista === 'lado';
-  if (vista === 'costas') { pernas(g, P, o, false); braco(g, P, o, -1, br[0], false); braco(g, P, o, 1, br[1], false); g.translate(0, resp * 0.3); tronco(g, P, o, vista); mochila(g, P, vista); g.translate(0, resp * 0.5); tubo(g, [[0, -400], [0, -440]], 50, P.peleS); g.translate(0, 42); cabeloAtras(g, P, vista); cabeca(g, P, o, vista); g.restore(); return; }
+  if (vista === 'costas') { pernas(g, P, o, false); g.translate(0, resp * 0.3); tronco(g, P, o, vista); braco(g, P, o, -1, br[0], false); braco(g, P, o, 1, br[1], false); mochila(g, P, vista); g.translate(0, resp * 0.5); tubo(g, [[0, -400], [0, -440]], 50, P.peleS); g.translate(0, 42); cabeloAtras(g, P, vista); cabeca(g, P, o, vista); g.restore(); return; }
   if (lado) { braco(g, P, o, 1, -br[1], true); mochila(g, P, vista); }
   pernas(g, P, o, lado);
   g.save(); g.translate(0, resp * 0.3);
-  if (!lado) { braco(g, P, o, -1, br[0], false); braco(g, P, o, 1, br[1], false); }
   tronco(g, P, o, vista);
+  if (!lado) { braco(g, P, o, -1, br[0], false); braco(g, P, o, 1, br[1], false); }
   if (lado) braco(g, P, o, 1, br[0], true);
   g.translate(0, resp * 0.5); tubo(g, [[lado ? 6 : 0, -398], [lado ? 6 : 0, -440]], 50, P.peleS); g.translate(0, 42); g.rotate(o.inclina || 0);
   cabeloAtras(g, P, vista); cabeca(g, P, o, vista);
