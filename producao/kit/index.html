@@ -3,8 +3,19 @@
 <script type="module">
 // Folha de personagens: Lia e Davi (frente, lado, costas + expressões)
 import { boneco, LIA, DAVI } from './protagonistas.js';
+import { MONSTROS } from './monstros.js';
+const FOLHA = new URLSearchParams(location.search).get('folha');
 const cv = document.getElementById('c'), g = cv.getContext('2d');
-function render() {
+function folhaMonstros(t) {
+  const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
+  MONSTROS.forEach((m, i) => { const cx = 240 + (i % 4) * 480, y0 = Math.floor(i / 4) * 1080, alt = { comprido: 1560, smiler: 900, banshee: 1300, minotauro: 1400, cuca: 1280 }[m.id] || 1180, dx = { cuca: -70, banshee: 40, minotauro: 40 }[m.id] || 0;
+    g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(cx - 225, y0 + 20, 450, 1040);
+    const fg = g.createRadialGradient(cx, y0 + 560, 20, cx, y0 + 560, 520); fg.addColorStop(0, m.fundo[0] + '88'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.fillRect(cx - 225, y0 + 20, 450, 1040);
+    g.save(); g.beginPath(); g.rect(cx - 225, y0 + 20, 450, 1040); g.clip(); const k = 860 / alt; g.translate(cx + dx, y0 + 990); g.scale(k, k); m.desenha(g, { t }); g.restore();
+    g.textAlign = 'center'; g.font = '900 40px "Inter Display", sans-serif'; g.fillStyle = '#ffd21f'; g.fillText(m.nome.toUpperCase(), cx, y0 + 80);
+    g.font = '600 22px "Inter Display", sans-serif'; g.fillStyle = '#c9cde0'; g.fillText(m.origem, cx, y0 + 112); g.textAlign = 'left'; });
+}
+function render(t = 0.6) { if (FOLHA === 'monstros') return folhaMonstros(t);
   const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
   for (const [i, P] of [[0, LIA], [1, DAVI]]) {
     const y0 = i * 1080;

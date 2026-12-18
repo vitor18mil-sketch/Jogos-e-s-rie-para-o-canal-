@@ -86,7 +86,7 @@ function tela(g, w, h, est, T, i, cfg) {
   if (kx > 0.001) {
     g.save(); g.translate(x + sw / 2, y + sh / 2); g.scale(kx, ky);
     if (est.tipo === 'monstro') {
-      const fc = est.fundo || ['#3d6f78', '#0a1a1f']; const fg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(sw, sh) * 0.6); fg.addColorStop(0, fc[0]); fg.addColorStop(1, fc[1]); g.fillStyle = fg; g.fillRect(-sw / 2, -sh / 2, sw, sh);
+      const fc = est.fundo || cfg.monstros[est.m].fundo || ['#3d6f78', '#0a1a1f']; const fg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(sw, sh) * 0.6); fg.addColorStop(0, fc[0]); fg.addColorStop(1, fc[1]); g.fillStyle = fg; g.fillRect(-sw / 2, -sh / 2, sw, sh);
       const jit = (hash(Math.floor(T * 24) + i) - 0.5) * (est.estavel ? 2 : 10);
       g.save(); g.translate(jit, 0); cfg.monstros[est.m](g, sw, sh, T); g.restore();
       g.globalAlpha = est.estavel ? 0.10 : 0.28; g.imageSmoothingEnabled = false; g.drawImage(RUIDO[(Math.floor(T * 24) + i * 3) % 8], -sw / 2, -sh / 2, sw, sh); g.globalAlpha = 1;

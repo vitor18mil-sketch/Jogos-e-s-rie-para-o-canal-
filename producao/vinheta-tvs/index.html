@@ -4,9 +4,9 @@
 <script type="module">
 // Demo da roleta de TVs.  ?modo=dia&m=0   |   ?modo=noite&m=1&m2=4   (m = vilão / monstro do dia, m2 = salvador)
 import { roletaTVs, TVS_DUR, tiquesTVs } from './roleta_tvs.js';
-import { SILHUETAS } from './silhuetas.js';
+import { MONSTROS, emTV } from './monstros.js';
 const g = document.getElementById('c').getContext('2d'), q = new URLSearchParams(location.search);
-const cfg = { modo: q.get('modo') || 'dia', monstros: SILHUETAS, escolhido: +(q.get('m') || 0), escolhido2: +(q.get('m2') || 4) };
+const cfg = { modo: q.get('modo') || 'dia', monstros: MONSTROS.map(emTV), escolhido: +(q.get('m') || 0), escolhido2: +(q.get('m2') || 4) };
 const DUR = TVS_DUR(cfg) + 0.4;
 function render(t) { roletaTVs(g, t, cfg);
   if (t > TVS_DUR(cfg)) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(0,0,0,${Math.min(1, (t - TVS_DUR(cfg)) / 0.4)})`; g.fillRect(0, 0, 1080, 1920); } }

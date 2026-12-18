@@ -12,3 +12,7 @@
 !comum/mapa_paises.js
 *.lock
 .video_segs-*/
+*/monstros.js
+*/protagonistas.js
+!kit/monstros.js
+!kit/protagonistas.js
