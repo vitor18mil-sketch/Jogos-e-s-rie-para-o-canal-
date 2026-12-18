@@ -13,7 +13,9 @@
 - Sem sangue e sem mostrar o corte: a boca nunca aparece. Só a máscara, os olhos, a sombra e a tesoura. Nunca chamar de "história real".
 
 ## Como o roteiro está montado
-1. **Roleta sem narração (0–6 s):** só trilha, chiado e cliques; trava na TV dela. A surpresa é da TV.
+1. **Roleta com o bordão do canal (0–6 s):** enquanto as TVs giram, a frase fixa do meio-dia; quando a TV trava,
+   a voz diz o nome e o nome aparece na própria TV, em letra de teletexto verde (CH 09 · KUCHISAKE-ONNA), com
+   "a mulher da boca cortada" embaixo. Nada sobre ela antes da roleta: a surpresa continua sendo da TV.
 2. **Regra incompleta como motor:** o bilhete diz "responda: mais ou…" e a chuva apagou o resto. O público tenta completar.
 3. **Três ciclos, cada um mais perto, cada um terminando numa falsa segurança:**
    rua (ela some, "foi embora") → loja (câmera de segurança, ela atrás de você; você foge com as balas) → frente a frente.
@@ -26,7 +28,8 @@
 
 | # | Narração (as palavras em **negrito** ficam coloridas na legenda e a voz aperta nelas) | Na tela |
 |---|---|---|
-| 0 | *(sem narração: roleta de TVs)* | Parede de TVs; trava na Kuchisake-onna. Chiado → corte pro escuro. |
+| 0a | **Liga a TV…** e vê quem vem te **buscar** hoje. | Parede de TVs ligando; monstros pulando de tela em tela. |
+| 0b | *(trava)* **Kuchisake-onna.** | TV trava e cresce; na tela, em teletexto verde: CH 09 · KUCHISAKE-ONNA / a mulher da boca cortada. Chiado → corte pro escuro. |
 | 1 | O último ônibus passou… e **não parou**. | Ônibus iluminado passando direto; Lia no ponto, mão levantada. |
 | 2 | Você tá **sozinha** num ponto, numa rua do Japão. Onze e quarenta da noite. | Rua com fios, máquinas de bebida, chuva fina. Relógio do ponto 23:40. |
 | 3 | No vidro do ponto, alguém colou um bilhete. **Em português.** | Close do bilhete molhado colado no vidro. |

@@ -58,7 +58,9 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (1–3 s), regras/pistas espalhadas no cenário (riscos, bilhetes, placas); cenário escolhido para combinar com o monstro.
 - **Noite — "Vilão x Salvador":** duas paredes de TVs (vilão vermelho, salvador azul); monstros de TODOS os universos
   misturados (folclore, mitologia, SCP, Backrooms, originais). Salvador vence com esperteza/fraqueza do vilão, poucos golpes fortes.
-- **Roleta = parede de TVs antigas com chiado** (monstros passam de tela em tela até uma travar). Sem nomes, sem bússola/mapa.
+- **Roleta = parede de TVs antigas com chiado** (monstros passam de tela em tela até uma travar). Sem bússola/mapa.
+  Bordão fixo durante o giro (meio-dia: "Liga a TV… e vê quem vem te buscar hoje."; noite: "Duas TVs. Um monstro te caça…
+  o outro te salva."); quando trava, a voz diz o nome e ele aparece na própria TV em teletexto verde. A roleta se ajusta ao áudio.
 - **Protagonista alternado:** um episódio com a menina, o seguinte com o menino (os mesmos dois sempre). Narração em "você".
 - Estilo: 2D vetorial chapado, contorno preto grosso, animação de recorte (piscar, boca, expressões fortes), corte a cada ~3 s,
   legenda 2–4 palavras com a palavra forte colorida. Toques nossos: trechos de "gravação" (VHS/CCTV), caixas de regra do canal, pergunta no fim.
@@ -68,8 +70,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (Curupira, Cuca, Kuchisake-onna, Banshee, Minotauro, SCP-173, Smiler, O Comprido), roleta `producao/comum/roleta_tvs.js`
   (demo `producao/vinheta-tvs/`, som `som.py`, sons `sons/11_roleta_tvs_freesound_CC0/`).
 - Meio-dia 01: Kuchisake-onna com a Lia, roteiro `episodios/tvs-01-kuchisake.md` v2 (aguardando narração do criador).
-- **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** roleta SEM narração e sem falar do
-  monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
+- **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** na roleta só o bordão + o nome, nada
+  sobre o monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
   final sem resolver + pergunta de duas opções; ~1min50–2min; voz grave controlada, ~120 palavras/min.
 
 ## Como o criador trabalha (SEMPRE lembrar)
