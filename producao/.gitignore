@@ -6,6 +6,7 @@
 *.mp4
 /*.jpg
 */roleta.js
+*/roleta_tvs.js
 */mapa_paises.js
 !comum/roleta.js
 !comum/mapa_paises.js
