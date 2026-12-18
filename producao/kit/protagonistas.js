@@ -120,13 +120,24 @@ function cabeloFrente(g, P, vista) {
 }
 
 // ================= CORPO =================
-function pernas(g, P, o, lado) {
+function pernas(g, P, o, lado, costas) {
   const ps = o.passo || 0, dz = lado ? 1 : 0;
   for (const s of (lado ? [1, -1] : [-1, 1])) { const sw = ps * s * (lado ? 70 : 10), hx = lado ? 0 : s * 34, hy = -215;
     const fx = hx + sw, fy = -50 + (lado ? -Math.max(0, -ps * s) * 26 : 0);
     tubo(g, [[hx, hy], [(hx + fx) / 2 + (lado ? 8 : 0), -130], [fx, fy]], 54, s > 0 || lado ? P.calca : P.calcaS, P.calcaS);
     // tênis
     const tx = fx + (lado ? 22 : s * 6), ty = fy + 22;
+    if (costas) {   // tênis visto por trás: calcanhar, contraforte, lingueta e sola, sem cadarço
+      const tx2 = fx + s * 2, ty2 = fy + 16;
+      g.beginPath(); g.roundRect(tx2 - 34, ty2 - 30, 68, 50, [26, 26, 14, 14]); pinta(g, P.tenis, 6);
+      g.save(); g.beginPath(); g.roundRect(tx2 - 34, ty2 - 30, 68, 50, [26, 26, 14, 14]); g.clip();
+      g.fillStyle = P.tipo === 'lia' ? P.detalhe : P.tenisS; g.beginPath(); g.ellipse(tx2, ty2 + 8, 28, 22, 0, 3.1416, 6.2832); g.fill();   // contraforte do calcanhar
+      g.fillStyle = P.sola || P.tenisS; g.fillRect(tx2 - 40, ty2 + 6, 80, 20); g.restore();
+      g.beginPath(); g.roundRect(tx2 - 34, ty2 - 30, 68, 50, [26, 26, 14, 14]); g.strokeStyle = LINHA; g.lineWidth = 6; g.stroke();
+      g.strokeStyle = LINHA; g.lineWidth = 4; g.beginPath(); g.moveTo(tx2 - 34, ty2 + 6); g.lineTo(tx2 + 34, ty2 + 6); g.stroke();
+      g.beginPath(); g.roundRect(tx2 - 9, ty2 - 44, 18, 26, 7); pinta(g, P.tenisS, 4);   // lingueta de puxar
+      continue;
+    }
     elip(g, tx, ty, lado ? 50 : 40, 25); pinta(g, P.tenis, 6);
     g.fillStyle = P.sola || P.tenisS; g.beginPath(); g.ellipse(tx, ty + 12, lado ? 48 : 38, 10, 0, 0, 3.1416); g.fill();
     g.strokeStyle = P.tipo === 'lia' ? P.detalhe : '#efefea'; g.lineWidth = 4; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(tx - 12 + (lado ? 10 : 0), ty - 18 + i * 8); g.lineTo(tx + 12 + (lado ? 10 : 0), ty - 14 + i * 8); g.stroke(); }
@@ -134,6 +145,10 @@ function pernas(g, P, o, lado) {
   // quadril (calça) que une as pernas ao tronco
   const hw = lado ? 52 : 78; g.beginPath(); g.moveTo(-hw, -236); g.lineTo(hw, -236); g.quadraticCurveTo(hw + 4, -180, hw - 14, -160); g.quadraticCurveTo(0, -150, -hw + 14, -160); g.quadraticCurveTo(-hw - 4, -180, -hw, -236); g.closePath(); pinta(g, P.calca, 7);
   if (!lado) { g.strokeStyle = P.calcaS; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -200); g.lineTo(0, -156); g.stroke(); }
+  if (costas) for (const s of [-1, 1]) {   // bolsos traseiros
+    forma(g, [[s * 14, -194], [s * 58, -194], [s * 54, -166], [s * 36, -158], [s * 18, -166]]); pinta(g, P.calcaS, 4);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(s * 20, -188); g.lineTo(s * 52, -188); g.stroke(); g.setLineDash([]);
+  }
 }
 function braco(g, P, o, s, ang, lado) {
   const sx = lado ? 0 : s * 72, sy = -370, L1 = 100, L2 = 86, dob = 0.35 + (o.dobra || 0);
@@ -157,9 +172,16 @@ function tronco(g, P, o, vista) {
     for (const s of [-1, 1]) { g.strokeStyle = LINHA; g.lineWidth = 5; g.beginPath(); g.moveTo(s * 50, -270); g.lineTo(s * 74, -262); g.stroke(); }   // bolsos
     if (P.tipo === 'davi') { g.fillStyle = P.painel; g.fillRect(-w, -260, w - 30, 26); g.fillRect(30, -260, w - 30, 26); g.fillStyle = P.detalhe; g.fillRect(-82, -360, 12, 120); }   // faixa + alça da mochila
   }
-  if (vista === 'costas' && P.tipo === 'lia') { g.fillStyle = P.roupaS; g.fillRect(-w, -260, w * 2, 6); g.fillStyle = P.detalhe; circ(g, 0, -320, 22); g.fill(); g.fillStyle = P.roupa; circ(g, 0, -320, 10); g.fill(); }
+  if (vista === 'costas') {
+    g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -330); g.lineTo(0, -196); g.stroke();   // costura do meio
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 92, -340); g.quadraticCurveTo(s * 60, -330, s * 50, -390); g.stroke(); }   // costura das mangas
+    g.fillStyle = P.roupaS; g.fillRect(-w, -222, w * 2, 26);   // barra da jaqueta
+    if (P.tipo === 'lia') { g.fillStyle = P.detalhe; circ(g, 0, -275, 20); g.fill(); g.fillStyle = P.roupa; circ(g, 0, -275, 9); g.fill(); }
+  }
   g.restore();
   // capuz / gola
+  if (vista === 'costas') { forma(g, [[-76, -398], [-60, -420, 60, -420, 76, -398], [70, -350, 30, -318, 0, -316], [-30, -318, -70, -350, -76, -398]]); pinta(g, P.roupaS, 6);   // capuz dobrado
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(-50, -392); g.quadraticCurveTo(0, -350, 50, -392); g.stroke(); }
   if (vista === 'frente') { forma(g, [[-70, -396], [-40, -430, 40, -430, 70, -396], [40, -386, -40, -386, -70, -396]]); pinta(g, P.roupaS, 6); }
   // cós da jaqueta
   g.fillStyle = P.roupaS; g.fillRect(-wb + 4, -214, wb * 2 - 8, 18); g.strokeStyle = LINHA; g.lineWidth = 5; g.strokeRect(-wb + 4, -214, wb * 2 - 8, 18);
@@ -201,7 +223,7 @@ export function boneco(g, P, o = {}) {
   // sombra no chão
   g.fillStyle = 'rgba(0,0,0,.28)'; elip(g, 0, 0, 120, 18); g.fill();
   const br = o.bracos || [0.18, 0.18], lado = vista === 'lado';
-  if (vista === 'costas') { pernas(g, P, o, false); g.translate(0, resp * 0.3); tronco(g, P, o, vista); braco(g, P, o, -1, br[0], false); braco(g, P, o, 1, br[1], false); mochila(g, P, vista); g.translate(0, resp * 0.5); tubo(g, [[0, -400], [0, -440]], 50, P.peleS); g.translate(0, 42); cabeloAtras(g, P, vista); cabeca(g, P, o, vista); g.restore(); return; }
+  if (vista === 'costas') { pernas(g, P, o, false, true); g.translate(0, resp * 0.3); const oc = Object.assign({}, o, { dobra: -0.28 }); for (const s of [-1, 1]) g.save(), g.translate(s * 10, 0), braco(g, P, oc, s, 0.13, false), g.restore(); tronco(g, P, o, vista); mochila(g, P, vista); g.translate(0, resp * 0.5); tubo(g, [[0, -400], [0, -440]], 50, P.peleS); g.translate(0, 42); cabeloAtras(g, P, vista); cabeca(g, P, o, vista); g.restore(); return; }
   if (lado) { braco(g, P, o, 1, -br[1], true); mochila(g, P, vista); }
   pernas(g, P, o, lado);
   g.save(); g.translate(0, resp * 0.3);
