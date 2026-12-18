@@ -28,7 +28,7 @@
 
 | # | Narração (as palavras em **negrito** ficam coloridas na legenda e a voz aperta nelas) | Na tela |
 |---|---|---|
-| 0a | **Liga a TV…** e vê quem vem te **buscar** hoje. | Parede de TVs ligando; monstros pulando de tela em tela. |
+| 0a | O **pesadelo**… se tornou **realidade**. | Parede de TVs ligando; monstros pulando de tela em tela. |
 | 0b | *(trava)* **Kuchisake-onna.** | TV trava e cresce; na tela, em teletexto verde: CH 09 · KUCHISAKE-ONNA / a mulher da boca cortada. Chiado → corte pro escuro. |
 | 1 | O último ônibus passou… e **não parou**. | Ônibus iluminado passando direto; Lia no ponto, mão levantada. |
 | 2 | Você tá **sozinha** num ponto, numa rua do Japão. Onze e quarenta da noite. | Rua com fios, máquinas de bebida, chuva fina. Relógio do ponto 23:40. |
