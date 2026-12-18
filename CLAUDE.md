@@ -59,7 +59,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Noite — "Vilão x Salvador":** duas paredes de TVs (vilão vermelho, salvador azul); monstros de TODOS os universos
   misturados (folclore, mitologia, SCP, Backrooms, originais). Salvador vence com esperteza/fraqueza do vilão, poucos golpes fortes.
 - **Roleta = parede de TVs antigas com chiado** (monstros passam de tela em tela até uma travar). Sem bússola/mapa.
-  Bordão fixo durante o giro (meio-dia, escolhido pelo criador: "O pesadelo… se tornou realidade."; noite: "Duas TVs. Um monstro te caça…
+  Bordão fixo durante o giro (meio-dia, escolhido pelo criador: "Hoje o pesadelo… sintonizou em você."; noite: "Duas TVs. Um monstro te caça…
   o outro te salva."); quando trava, a voz diz o nome e ele aparece na própria TV em teletexto verde. A roleta se ajusta ao áudio.
 - **Protagonista alternado:** um episódio com a menina, o seguinte com o menino (os mesmos dois sempre). Narração em "você".
 - Estilo: 2D vetorial chapado, contorno preto grosso, animação de recorte (piscar, boca, expressões fortes), corte a cada ~3 s,
