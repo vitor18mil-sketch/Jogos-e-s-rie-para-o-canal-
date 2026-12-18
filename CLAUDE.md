@@ -64,6 +64,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   legenda 2–4 palavras com a palavra forte colorida. Toques nossos: trechos de "gravação" (VHS/CCTV), caixas de regra do canal, pergunta no fim.
 - Kit reaproveitável (para dar conta de 2/dia): protagonistas animados, coleção de monstros (começar com ~8), roleta-modelo, cenários.
 - Licença: episódio com SCP/Backrooms leva crédito CC BY-SA e vira CC BY-SA. Proibidos: Siren Head, Momo, Slender Man.
+- Kit pronto (18/12/2026): protagonistas `producao/kit/protagonistas.js` (aprovados), 8 monstros `producao/kit/monstros.js`
+  (Curupira, Cuca, Kuchisake-onna, Banshee, Minotauro, SCP-173, Smiler, O Comprido), roleta `producao/comum/roleta_tvs.js`
+  (demo `producao/vinheta-tvs/`, som `som.py`, sons `sons/11_roleta_tvs_freesound_CC0/`).
+- Meio-dia 01: Kuchisake-onna com a Lia, roteiro `episodios/tvs-01-kuchisake.md` (aguardando narração do criador).
 
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
