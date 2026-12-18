@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1920" height="2160"></canvas>
+<script type="module">
+// Folha de personagens: Lia e Davi (frente, lado, costas + expressões)
+import { boneco, LIA, DAVI } from './protagonistas.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+function render() {
+  const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
+  for (const [i, P] of [[0, LIA], [1, DAVI]]) {
+    const y0 = i * 1080;
+    g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(30, y0 + 30, 1860, 1020);
+    g.font = '900 64px "Inter Display", sans-serif'; g.fillStyle = '#ffd21f'; g.fillText(P.nome.toUpperCase(), 70, y0 + 110);
+    boneco(g, P, { x: 260, y: y0 + 1000, k: 1.08, expr: 'neutro' });
+    boneco(g, P, { x: 620, y: y0 + 1000, k: 1.08, vista: 'lado', expr: 'medo', passo: 0.6, bracos: [0.5, -0.4] });
+    boneco(g, P, { x: 960, y: y0 + 1000, k: 1.08, vista: 'costas' });
+    const ex = ['medo', 'grito', 'choro', 'alivio', 'desconfiado', 'surpreso'];
+    ex.forEach((e, j) => { const cx = 1240 + (j % 3) * 220, cy = y0 + 470 + Math.floor(j / 3) * 420;
+      g.save(); g.beginPath(); g.rect(cx - 110, cy - 360, 220, 400); g.clip(); boneco(g, P, { x: cx, y: cy + 330, k: 0.62, expr: e, T: 0.4, suor: e === 'medo' ? 1 : 0 }); g.restore();
+      g.font = '700 26px "Inter Display", sans-serif'; g.fillStyle = '#c9cde0'; g.textAlign = 'center'; g.fillText(e.toUpperCase(), cx, cy + 70); g.textAlign = 'left'; });
+  }
+}
+window.DUR = 1; window.render = render; window.TEXTS = () => [];
+document.fonts.ready.then(() => { render(); window.READY = true; });
+</script></body></html>

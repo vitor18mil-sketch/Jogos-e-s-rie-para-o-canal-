@@ -52,6 +52,19 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   Narração em um áudio por capítulo; montar um capítulo por sessão; cada capítulo vira um Short.
 - Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
 
+## Formato 4: "Roleta de TVs" — DOIS VÍDEOS POR DIA (DECIDIDO em 18/12/2026, é o formato principal agora)
+- Referência: canal alem.animacoes (só referência; NADA copiado: nem desenho, nem "Roleta do Pesadelo", nem vitrines/cartas VS).
+- **Meio-dia — "Sobrevivência":** roleta de TVs sorteia UM monstro; história em 2ª pessoa ("você"), frases curtas
+  (1–3 s), regras/pistas espalhadas no cenário (riscos, bilhetes, placas); cenário escolhido para combinar com o monstro.
+- **Noite — "Vilão x Salvador":** duas paredes de TVs (vilão vermelho, salvador azul); monstros de TODOS os universos
+  misturados (folclore, mitologia, SCP, Backrooms, originais). Salvador vence com esperteza/fraqueza do vilão, poucos golpes fortes.
+- **Roleta = parede de TVs antigas com chiado** (monstros passam de tela em tela até uma travar). Sem nomes, sem bússola/mapa.
+- **Protagonista alternado:** um episódio com a menina, o seguinte com o menino (os mesmos dois sempre). Narração em "você".
+- Estilo: 2D vetorial chapado, contorno preto grosso, animação de recorte (piscar, boca, expressões fortes), corte a cada ~3 s,
+  legenda 2–4 palavras com a palavra forte colorida. Toques nossos: trechos de "gravação" (VHS/CCTV), caixas de regra do canal, pergunta no fim.
+- Kit reaproveitável (para dar conta de 2/dia): protagonistas animados, coleção de monstros (começar com ~8), roleta-modelo, cenários.
+- Licença: episódio com SCP/Backrooms leva crédito CC BY-SA e vira CC BY-SA. Proibidos: Siren Head, Momo, Slender Man.
+
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
