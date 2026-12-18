@@ -142,57 +142,117 @@ const alerta = new THREE.PointLight('#ff2418', 0, 7, 1.3); alerta.position.set(-
 const alertaB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.2), new THREE.MeshBasicMaterial({ color: '#3a0808' })); alertaB.position.set(-M + 0.05, 2.65, PZ0 - 0.4); cena.add(alertaB);
 
 // ---------- SCP-173 (modelagem nossa: concreto moldado à mão, vergalhão, rosto de spray) ----------
-function amassa(geo, amp, seed) { const p = geo.attributes.position, mapa = new Map(), R = rng(seed);
-  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`; if (!mapa.has(k)) mapa.set(k, [(R() - 0.5) * amp, (R() - 0.5) * amp, (R() - 0.5) * amp]); const d = mapa.get(k); p.setXYZ(i, p.getX(i) + d[0], p.getY(i) + d[1], p.getZ(i) + d[2]); }
+const sn = (x, y, z) => Math.sin(x * 1.3 + 1.7 * Math.sin(y * 0.9 + z * 1.1)) * Math.cos(z * 1.7 - y * 0.6 + Math.sin(x * 2.1));
+// molda: ondulações suaves ao longo da normal (superfície de concreto moldado à mão, sem facetas)
+function molda(geo, amp, fr, seed = 0) { geo.computeVertexNormals(); const p = geo.attributes.position, n = geo.attributes.normal;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const d = amp * (0.65 * sn(x * fr + seed, y * fr, z * fr) + 0.35 * sn(x * fr * 2.7, y * fr * 2.7 + seed, z * fr * 2.7));
+    p.setXYZ(i, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d); }
   geo.computeVertexNormals(); return geo; }
-const mConc = new THREE.MeshStandardMaterial({ map: tx(T_CONC), color: '#d8d4ca', roughness: 1 });
+const amassa = (geo, amp, seed) => molda(geo, amp, 9, seed);
+const texConc = tx(T_CONC, [2, 2]);
+const mConc = new THREE.MeshStandardMaterial({ map: texConc, bumpMap: texConc, bumpScale: 2.2, color: '#d8d4ca', roughness: 1 });
 const mFer = new THREE.MeshStandardMaterial({ color: '#5e3320', roughness: 0.7, metalness: 0.5 });
 const estatua = new THREE.Group(); cena.add(estatua);
-const peca = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.rotation.set(rx, ry, rz); p.castShadow = true; p.receiveShadow = true; estatua.add(p); return p; };
-function vergalhao(pts) { const c = new THREE.CatmullRomCurve3(pts.map(v => new THREE.Vector3(...v))); peca(new THREE.TubeGeometry(c, 10, 0.012, 5), mFer, 0, 0, 0); }
-{ // base irregular, pernas grossas e curtas (quase fundidas)
-  peca(amassa(new THREE.CylinderGeometry(0.34, 0.42, 0.12, 16, 2), 0.04, 1), mConc, 0, 0.06, 0);
-  for (const s of [-1, 1]) peca(amassa(new THREE.CapsuleGeometry(0.11, 0.5, 6, 14), 0.025, 2 + s), mConc, s * 0.12, 0.44, 0.02, 0, 0, s * 0.05);
-  // tronco moldado à mão: quadril, cintura fina, peito, ombros caídos e tortos
-  const perfil = [[0.001, 0.68], [0.17, 0.72], [0.2, 0.8], [0.16, 0.92], [0.2, 1.08], [0.26, 1.26], [0.27, 1.36], [0.2, 1.44], [0.09, 1.48], [0.001, 1.49]].map(([r, y]) => new THREE.Vector2(r, y));
-  const tr = amassa(new THREE.LatheGeometry(perfil, 18), 0.035, 7); tr.scale(1, 1, 0.68); peca(tr, mConc, 0, 0, 0, 0.03, 0, 0.03);
-  peca(amassa(new THREE.CylinderGeometry(0.07, 0.09, 0.14, 12), 0.015, 8), mConc, 0, 1.52, 0);
-  // braços: o esquerdo pendurado até a coxa; o direito quebrado no cotovelo, com vergalhão saindo
-  peca(amassa(new THREE.CapsuleGeometry(0.065, 0.66, 6, 12), 0.02, 9), mConc, -0.32, 1.0, 0.02, 0, 0, 0.12);
-  peca(amassa(new THREE.CapsuleGeometry(0.068, 0.28, 6, 12), 0.02, 10), mConc, 0.31, 1.2, 0.04, 0.1, 0, -0.18);
-  vergalhao([[0.33, 1.02, 0.06], [0.36, 0.88, 0.1], [0.42, 0.76, 0.18], [0.45, 0.68, 0.3]]);
-  vergalhao([[0.3, 1.04, 0.02], [0.31, 0.92, 0.0], [0.28, 0.82, -0.04]]);
-  vergalhao([[-0.12, 1.4, -0.1], [-0.2, 1.55, -0.18], [-0.24, 1.62, -0.32]]);
-  vergalhao([[0.08, 0.86, -0.1], [0.14, 0.76, -0.26], [0.12, 0.68, -0.34]]);
+const malha = (geo, m, pai, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.rotation.set(rx, ry, rz); p.castShadow = true; p.receiveShadow = true; pai.add(p); return p; };
+const peca = (geo, m, x, y, z, rx, ry, rz) => malha(geo, m, estatua, x, y, z, rx, ry, rz);
+function vergalhao(pts, pai = estatua) { const c = new THREE.CatmullRomCurve3(pts.map(v => new THREE.Vector3(...v))); malha(new THREE.TubeGeometry(c, 12, 0.011, 6), mFer, pai); }
+{ // base irregular
+  peca(molda(new THREE.CylinderGeometry(0.36, 0.44, 0.1, 24, 2), 0.02, 6, 1), mConc, 0, 0.05, 0);
+  // pernas grossas, quase fundidas, pés como blocos
+  for (const s of [-1, 1]) {
+    const pe = molda(new THREE.LatheGeometry([[0.001, 0], [0.1, 0.0], [0.115, 0.12], [0.1, 0.3], [0.088, 0.42], [0.105, 0.55], [0.13, 0.7], [0.001, 0.74]].map(([r, y]) => new THREE.Vector2(r, y)), 18), 0.012, 8, 2 + s);
+    peca(pe, mConc, s * 0.115, 0.08, 0.0, 0, 0, s * 0.04);
+    const pe2 = molda(new THREE.SphereGeometry(1, 16, 10), 0.01, 8, 4 + s); pe2.scale(0.1, 0.06, 0.15); peca(pe2, mConc, s * 0.12, 0.13, 0.06);
+  }
+  // tronco: quadril, cintura, peito, ombros caídos
+  const perfil = [[0.001, 0.66], [0.17, 0.68], [0.205, 0.78], [0.165, 0.92], [0.175, 1.04], [0.22, 1.18], [0.25, 1.3], [0.235, 1.38], [0.15, 1.45], [0.08, 1.48], [0.001, 1.49]].map(([r, y]) => new THREE.Vector2(r, y));
+  const tr = molda(new THREE.LatheGeometry(perfil, 28), 0.016, 8, 7); tr.scale(1, 1, 0.7); peca(tr, mConc, 0, 0, 0, 0.03, 0, 0.02);
+  peca(molda(new THREE.CylinderGeometry(0.075, 0.095, 0.16, 16, 2), 0.008, 10, 8), mConc, 0, 1.52, 0.01);
 }
+// braços com ombro, cotovelo e mão; o direito quebrado no cotovelo (vergalhão à mostra)
+function bracoEstatua(s, quebrado) {
+  const sh = new THREE.Group(); sh.position.set(s * 0.255, 1.33, 0); sh.rotation.set(-0.05, 0, s * 0.1); estatua.add(sh);
+  const om = molda(new THREE.SphereGeometry(0.085, 16, 12), 0.008, 12, 10 + s); om.scale(1, 0.9, 0.85); malha(om, mConc, sh);
+  malha(molda(new THREE.CapsuleGeometry(0.06, 0.24, 6, 14), 0.008, 12, 12 + s), mConc, sh, 0, -0.16, 0);
+  const el = new THREE.Group(); el.position.set(0, -0.32, 0); el.rotation.x = quebrado ? -0.6 : -0.28; sh.add(el);
+  malha(molda(new THREE.SphereGeometry(0.058, 12, 10), 0.006, 12, 14 + s), mConc, el);
+  if (quebrado) { const toco = molda(new THREE.CylinderGeometry(0.05, 0.056, 0.09, 14, 2), 0.012, 14, 3); malha(toco, mConc, el, 0, -0.05, 0);
+    vergalhao([[0.01, -0.08, 0], [0.02, -0.18, 0.02], [0.05, -0.27, 0.06], [0.06, -0.33, 0.13]], el); vergalhao([[-0.015, -0.08, 0.01], [-0.03, -0.16, -0.01], [-0.02, -0.22, -0.05]], el); return; }
+  malha(molda(new THREE.CapsuleGeometry(0.052, 0.24, 6, 14), 0.007, 12, 16), mConc, el, 0, -0.15, 0);
+  const mao = molda(new THREE.SphereGeometry(1, 14, 10), 0.08, 3, 17); mao.scale(0.05, 0.085, 0.035); malha(mao, mConc, el, 0, -0.33, 0.01);
+}
+bracoEstatua(-1, false); bracoEstatua(1, true);
+vergalhao([[-0.12, 1.38, -0.12], [-0.18, 1.52, -0.18], [-0.22, 1.6, -0.3]]);
+vergalhao([[0.06, 0.84, -0.11], [0.12, 0.76, -0.24], [0.1, 0.68, -0.32]]);
 // cabeça (grupo próprio para virar)
-const cabeca = new THREE.Group(); cabeca.position.set(0, 1.55, 0); estatua.add(cabeca);
-{ const geo = amassa(new THREE.SphereGeometry(1, 28, 20), 0.05, 13); geo.scale(0.21, 0.27, 0.2);
-  const m = new THREE.MeshStandardMaterial({ map: tx(T_ROSTO), color: '#e6e2d8', roughness: 0.95 }); m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping;
-  const h = new THREE.Mesh(geo, m); h.position.y = 0.22; h.castShadow = true; cabeca.add(h); }
-estatua.traverse(o => { if (o.isMesh) o.castShadow = true; });
-let estatuaPos = [-1.85, -2.0], estatuaYaw = 0;
+const cabeca = new THREE.Group(); cabeca.position.set(0, 1.53, 0.01); estatua.add(cabeca);
+{ const geo = molda(new THREE.SphereGeometry(1, 36, 26), 0.035, 2.2, 13); geo.scale(0.205, 0.27, 0.2);
+  const m = new THREE.MeshStandardMaterial({ map: tx(T_ROSTO), bumpMap: texConc, bumpScale: 1.5, color: '#e6e2d8', roughness: 0.95 }); m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping;
+  const h = new THREE.Mesh(geo, m); h.position.y = 0.24; h.castShadow = true; cabeca.add(h); }
 function poeEstatua(x, z, alvo, inclina = 0, olha = 0) { estatua.position.set(x, 0, z); estatua.rotation.y = Math.atan2(alvo[0] - x, alvo[1] - z); cabeca.rotation.set(-inclina, olha, 0); }
 
-// ---------- funcionários em 3D (vistos de longe pela câmera de segurança) ----------
-function funcionario(pele, cabelo, careca, coque) {
-  const G = new THREE.Group(), mR = new THREE.MeshStandardMaterial({ color: '#ff5a12', emissive: '#2a0c00', roughness: 0.8 }), mPe = new THREE.MeshStandardMaterial({ color: pele, roughness: 0.8 });
-  const add = (geo, m, x, y, z, pai = G) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, z); p.castShadow = true; pai.add(p); return p; };
-  const pernas = [-1, 1].map(s => { const q = new THREE.Group(); q.position.set(s * 0.1, 0.86, 0); G.add(q); add(new THREE.CapsuleGeometry(0.075, 0.68, 4, 10), mR, 0, -0.41, 0, q); add(new THREE.BoxGeometry(0.12, 0.08, 0.25), new THREE.MeshStandardMaterial({ color: '#151515' }), 0, -0.82, 0.04, q); return q; });
-  add(new THREE.CapsuleGeometry(0.18, 0.4, 6, 14), mR, 0, 1.17, 0).scale.set(1.05, 1, 0.66);
-  const bracos = [-1, 1].map(s => { const q = new THREE.Group(); q.position.set(s * 0.24, 1.44, 0); G.add(q); add(new THREE.CapsuleGeometry(0.055, 0.5, 4, 8), mR, 0, -0.3, 0, q); add(new THREE.SphereGeometry(0.05, 7, 5), mPe, 0, -0.62, 0, q); return q; });
-  add(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 7), mPe, 0, 1.52, 0);
-  const cab = add(new THREE.SphereGeometry(0.115, 12, 9), mPe, 0, 1.66, 0); cab.scale.set(1, 1.15, 1.05);
-  if (!careca) { const cap = add(new THREE.SphereGeometry(0.122, 12, 8, 0, 6.29, 0, 1.4), new THREE.MeshStandardMaterial({ color: cabelo, roughness: 1 }), 0, 1.68, -0.01); cap.scale.set(1, 1.1, 1.08); }
-  if (coque) add(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: cabelo, roughness: 1 }), 0, 1.78, -0.1);
-  cena.add(G); return { G, pernas, bracos };
+// ---------- funcionários em 3D: corpo articulado (quadril, joelho, ombro, cotovelo), mãos, botas, rosto ----------
+const BAIXO = new THREE.Vector3(0, -1, 0);
+function funcionario(pele, cabelo, estilo) {
+  const G = new THREE.Group(), mR = new THREE.MeshStandardMaterial({ color: '#ff5a12', emissive: '#2a0c00', roughness: 0.78 }), mRS = new THREE.MeshStandardMaterial({ color: '#c4400a', roughness: 0.8 });
+  const mPe = new THREE.MeshStandardMaterial({ color: pele, roughness: 0.7 }), mBota = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.6 }), mEsc = new THREE.MeshBasicMaterial({ color: '#0a0706' });
+  const mCab = new THREE.MeshStandardMaterial({ color: cabelo, roughness: 1 });
+  const pernas = [-1, 1].map(s => { const coxa = new THREE.Group(); coxa.position.set(s * 0.095, 0.9, 0); G.add(coxa);
+    malha(new THREE.CapsuleGeometry(0.078, 0.3, 6, 12), mR, coxa, 0, -0.21, 0);
+    const joelho = new THREE.Group(); joelho.position.set(0, -0.43, 0); coxa.add(joelho); malha(new THREE.SphereGeometry(0.07, 12, 9), mR, joelho);
+    malha(new THREE.SphereGeometry(0.083, 12, 9), mR, coxa, 0, -0.02, 0);
+    malha(new THREE.CapsuleGeometry(0.064, 0.3, 6, 12), mR, joelho, 0, -0.19, 0);
+    const bota = new THREE.CapsuleGeometry(0.055, 0.14, 4, 10); bota.rotateX(Math.PI / 2); malha(bota, mBota, joelho, 0, -0.42, 0.045).scale.set(1.05, 0.9, 1);
+    return { coxa, joelho }; });
+  const tronco = new THREE.Group(); tronco.position.y = 0.9; G.add(tronco);
+  const perfil = [[0.001, -0.08], [0.15, -0.06], [0.175, 0.04], [0.16, 0.2], [0.185, 0.38], [0.2, 0.5], [0.18, 0.56], [0.09, 0.6], [0.001, 0.61]].map(([r, y]) => new THREE.Vector2(r, y));
+  const tg = new THREE.LatheGeometry(perfil, 22); tg.scale(1, 1, 0.62); malha(tg, mR, tronco);
+  malha(new THREE.TorusGeometry(0.085, 0.022, 8, 18), mRS, tronco, 0, 0.585, 0, Math.PI / 2).scale.set(1, 0.8, 1);   // gola
+  malha(new THREE.BoxGeometry(0.014, 0.5, 0.01), new THREE.MeshStandardMaterial({ color: '#2a2a2a' }), tronco, 0, 0.3, 0.112);   // zíper
+  malha(new THREE.BoxGeometry(0.07, 0.04, 0.01), new THREE.MeshStandardMaterial({ color: '#e8e4d8' }), tronco, -0.08, 0.44, 0.112);   // crachá
+  malha(new THREE.BoxGeometry(0.34, 0.03, 0.22), mRS, tronco, 0, 0.0, 0).scale.set(1, 1, 1);   // cintura do macacão
+  const bracos = [-1, 1].map(s => { const om = new THREE.Group(); om.position.set(s * 0.2, 0.5, 0); tronco.add(om);
+    malha(new THREE.SphereGeometry(0.068, 12, 9), mR, om);
+    malha(new THREE.CapsuleGeometry(0.054, 0.18, 6, 10), mR, om, 0, -0.14, 0);
+    const cot = new THREE.Group(); cot.position.set(0, -0.28, 0); om.add(cot); malha(new THREE.SphereGeometry(0.05, 10, 8), mR, cot);
+    malha(new THREE.CapsuleGeometry(0.046, 0.17, 6, 10), mR, cot, 0, -0.12, 0);
+    malha(new THREE.CylinderGeometry(0.04, 0.042, 0.04, 10), mPe, cot, 0, -0.225, 0);   // punho
+    const mao = new THREE.SphereGeometry(1, 10, 8); mao.scale(0.038, 0.06, 0.028); malha(mao, mPe, cot, 0, -0.28, 0.006);
+    return { om, cot, a: 0.28, b: 0.28 }; });
+  malha(new THREE.CylinderGeometry(0.045, 0.055, 0.1, 10), mPe, tronco, 0, 0.64, 0);
+  const cab = new THREE.Group(); cab.position.set(0, 0.7, 0); tronco.add(cab);
+  const cg = new THREE.SphereGeometry(1, 18, 14); cg.scale(0.098, 0.12, 0.108); malha(cg, mPe, cab, 0, 0.06, 0.005);
+  const queixo = new THREE.SphereGeometry(1, 12, 8); queixo.scale(0.07, 0.05, 0.07); malha(queixo, mPe, cab, 0, -0.03, 0.03);
+  const nariz = new THREE.ConeGeometry(0.018, 0.04, 6); nariz.rotateX(Math.PI / 2); malha(nariz, mPe, cab, 0, 0.04, 0.115);
+  for (const s of [-1, 1]) { malha(new THREE.SphereGeometry(0.014, 6, 5), mEsc, cab, s * 0.038, 0.075, 0.094); const or = new THREE.SphereGeometry(1, 8, 6); or.scale(0.016, 0.03, 0.012); malha(or, mPe, cab, s * 0.098, 0.06, 0); }
+  if (estilo === 'raspado') { const c = new THREE.SphereGeometry(0.104, 18, 10, 0, Math.PI * 2, 0, 1.75); c.scale(1, 1.18, 1.1); const h = malha(c, mCab, cab, 0, 0.07, -0.008); h.rotation.x = -0.45; }
+  if (estilo === 'coque') { const c = new THREE.SphereGeometry(0.106, 18, 12, 0, Math.PI * 2, 0, 1.95); c.scale(1.03, 1.18, 1.12); const h = malha(c, mCab, cab, 0, 0.07, -0.01); h.rotation.x = -0.4;
+    malha(new THREE.SphereGeometry(0.05, 10, 8), mCab, cab, 0, 0.17, -0.08); }
+  cena.add(G); return { G, tronco, pernas, bracos, cab };
 }
-const F = { rafa: funcionario('#a8714c', '#1a120d'), nina: funcionario('#e0b394', '#2a1a12', false, true), caio: funcionario('#c99a7a', '#000', true) };
-// esfregão e balde do Caio
+const F = { rafa: funcionario('#a8714c', '#1a120d', 'raspado'), nina: funcionario('#e0b394', '#2a1a12', 'coque'), caio: funcionario('#9c6a4c', '#2a1d14', 'raspado') };
+// IK de dois ossos: leva a mão do braço B até o ponto Tw (mundo); o cotovelo aponta para "polo" (espaço do tronco)
+function ik(B, Tw, polo) {
+  const tr = B.om.parent; tr.updateMatrixWorld(true); const T = tr.worldToLocal(Tw.clone()), S = B.om.position, { a, b } = B;
+  const v = T.clone().sub(S); const d = clamp(v.length(), 0.08, a + b - 0.002), dir = v.normalize();
+  const al = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)), n = new THREE.Vector3().crossVectors(dir, polo).normalize();
+  const u = dir.clone().applyAxisAngle(n, al), E = S.clone().addScaledVector(u, a), fd = T.clone().sub(E).normalize();
+  B.om.quaternion.setFromUnitVectors(BAIXO, u); B.cot.quaternion.setFromUnitVectors(BAIXO, fd.applyQuaternion(B.om.quaternion.clone().invert()));
+}
+// esfregão (cabo + pano) e balde do Caio
 const esfregao = new THREE.Group(); cena.add(esfregao);
-{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.3, 6), new THREE.MeshStandardMaterial({ color: '#8a8a80', metalness: 0.5, roughness: 0.4 })); c.position.y = 0.65; c.castShadow = true; esfregao.add(c);
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.1, 10), new THREE.MeshStandardMaterial({ color: '#b9b3a0', roughness: 1 })); m.position.y = 0.05; m.castShadow = true; esfregao.add(m); }
-const balde = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.32, 12), new THREE.MeshStandardMaterial({ color: '#c9a51e', roughness: 0.6 })); balde.castShadow = true; cena.add(balde);
+{ malha(new THREE.CylinderGeometry(0.013, 0.013, 1.35, 8), new THREE.MeshStandardMaterial({ color: '#9a9a90', metalness: 0.5, roughness: 0.4 }), esfregao, 0, 0.675, 0);
+  malha(new THREE.CylinderGeometry(0.025, 0.02, 0.06, 8), new THREE.MeshStandardMaterial({ color: '#2b5c8a' }), esfregao, 0, 0.06, 0); }
+const pano = new THREE.Group(); cena.add(pano);
+{ const mP = new THREE.MeshStandardMaterial({ color: '#7d786a', roughness: 1 }); const R = rng(9);
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.28 + R() * 0.2, l = 0.08 + R() * 0.07, c = new THREE.CapsuleGeometry(0.011, l, 3, 5); c.translate(0, -l / 2, 0); const m = malha(c, mP, pano, 0, 0.07, 0); m.rotation.set(0, -a, 0, 'YXZ'); m.rotateZ(1.0 + R() * 0.5); } }
+const balde = new THREE.Group(); cena.add(balde);
+{ const mB = new THREE.MeshStandardMaterial({ color: '#c9a51e', roughness: 0.55, side: THREE.DoubleSide });
+  malha(new THREE.CylinderGeometry(0.17, 0.14, 0.3, 18, 1, true), mB, balde); malha(new THREE.CircleGeometry(0.14, 18), mB, balde, 0, -0.15, 0, -Math.PI / 2);
+  malha(new THREE.TorusGeometry(0.17, 0.012, 6, 20), mB, balde, 0, 0.15, 0, Math.PI / 2);
+  malha(new THREE.CircleGeometry(0.155, 18), new THREE.MeshStandardMaterial({ color: '#3d4a40', roughness: 0.2 }), balde, 0, 0.1, 0, -Math.PI / 2);   // água suja
+  malha(new THREE.TorusGeometry(0.17, 0.006, 4, 16, Math.PI), new THREE.MeshStandardMaterial({ color: '#777', metalness: 0.6 }), balde, 0, 0.15, 0, 0, 0, 0); }
 // trajetos [t, x, z]
 const TRAJ = {
   rafa: [[21.1, -3.6, 1.45], [23.0, -1.6, 1.4], [24.0, -0.35, 1.05], [57.3, -0.35, 1.05], [62.5, -1.2, 1.4], [67.9, -2.0, 1.55]],
@@ -200,26 +260,52 @@ const TRAJ = {
   caio: [[21.9, -3.6, 1.45], [23.8, -1.7, 1.0], [25.0, 0.55, -0.6], [99, 0.55, -0.6]],
 };
 function trajeto(tr, t) { if (t <= tr[0][0]) return [tr[0][1], tr[0][2], 0]; for (let i = 0; i < tr.length - 1; i++) { const [t0, x0, z0] = tr[i], [t1, x1, z1] = tr[i + 1]; if (t < t1) { const u = (t - t0) / (t1 - t0); return [lerp(x0, x1, u), lerp(z0, z1, u), Math.hypot(x1 - x0, z1 - z0) / (t1 - t0)]; } } const l = tr[tr.length - 1]; return [l[1], l[2], 0]; }
+const dif = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 function poeGente(t, cenaN) {
   const S = [estatua.position.x, estatua.position.z];
   for (const [nome, P] of Object.entries(F)) {
     const [x, z, v] = trajeto(TRAJ[nome], t); P.G.position.set(x, 0, z);
     let vis = t > TRAJ[nome][0][0] - 0.1; if (nome === 'caio' && t > 49.95) vis = false; if (cenaN === 'fim' && nome !== 'caio') vis = false; P.G.visible = vis;
     const prox = trajeto(TRAJ[nome], t + 0.3), anda = v > 0.15 && Math.hypot(prox[0] - x, prox[1] - z) > 0.01;
-    const recua = t > 57.3;   // recuam sem tirar o olho dela
-    const alvo = anda && !recua ? [prox[0], prox[1]] : nome === 'caio' && t > 25 ? [0.15 + 0.3 * Math.sin(t * 2), -0.35] : S;
+    const recua = t > 57.3, esfrega = nome === 'caio' && t > 25;
+    const alvo = anda && !recua ? [prox[0], prox[1]] : esfrega ? [0.15, -0.35] : S;
     P.G.rotation.y = Math.atan2(alvo[0] - x, alvo[1] - z);
-    const fase = t * (recua ? 4 : 7.5), amp = anda ? (recua ? 0.25 : 0.5) : 0;
-    P.pernas[0].rotation.x = Math.sin(fase) * amp; P.pernas[1].rotation.x = -Math.sin(fase) * amp;
-    P.bracos[0].rotation.x = -Math.sin(fase) * amp * 0.7; P.bracos[1].rotation.x = Math.sin(fase) * amp * 0.7;
-    P.G.position.y = anda ? 0.02 * Math.abs(Math.sin(fase)) : 0.004 * Math.sin(t * 2);
-    if (nome === 'caio' && t > 25 && t < 49.95) { P.bracos[0].rotation.x = -0.7 + 0.25 * Math.sin(t * 4); P.bracos[1].rotation.x = -0.6 + 0.25 * Math.sin(t * 4); }
+    const ph = nome.length * 1.7, fase = t * (recua ? 4.2 : 7.4) + ph, k = anda ? (recua ? 0.55 : 1) : 0;
+    // pernas: coxa balança, joelho dobra quando a perna vem para frente; parado: peso numa perna só
+    P.pernas.forEach(({ coxa, joelho }, i) => { const sg = i ? -1 : 1, s = Math.sin(fase) * sg;
+      const parado = sg * 0.04 * Math.sin(t * 0.5 + ph);
+      coxa.rotation.set(anda ? -0.42 * k * s * (recua ? -1 : 1) : -0.03 + parado, 0, i ? -0.03 : 0.03);
+      joelho.rotation.set(anda ? 0.08 + 0.7 * k * Math.max(0, Math.cos(fase + (i ? Math.PI : 0))) : 0.06 + Math.max(0, parado) * 1.5, 0, 0); });
+    const resp = Math.sin(t * (2.0 + (t > 57 ? 1.5 : 0)) + ph);
+    P.tronco.position.y = 0.9 + (anda ? 0.025 * Math.abs(Math.sin(fase)) : 0.004 * resp) - (anda ? 0.01 : 0);
+    P.tronco.rotation.set(anda ? 0.05 * k : (esfrega ? 0.2 : -0.04 - (t > 57 ? 0.05 : 0)), anda ? 0.08 * Math.sin(fase) * k : 0.02 * Math.sin(t * 0.4 + ph), anda ? 0 : 0.025 * Math.sin(t * 0.5 + ph));
+    P.tronco.scale.set(1 + 0.012 * resp, 1, 1 + 0.02 * resp);
+    // braços: balanço natural na caminhada, relaxados (cotovelo dobrado) parados; com medo, mãos mais fechadas ao corpo
+    const medo = t > 50 ? 1 : 0.3;
+    P.bracos.forEach(({ om, cot }, i) => { const sg = i ? 1 : -1, s = Math.sin(fase) * (i ? 1 : -1);
+      om.rotation.set(anda ? 0.38 * k * s : 0.05 + 0.03 * Math.sin(t * 0.7 + i), 0, sg * (0.1 + 0.04 * medo));
+      cot.rotation.set(anda ? -0.3 - 0.35 * k * Math.max(0, s) : -0.25 - 0.35 * medo, 0, 0); });
+    // cabeça: procura a estátua (limite de giro do pescoço)
+    const ang = Math.atan2(S[0] - x, S[1] - z); P.cab.rotation.set(esfrega ? 0.35 : (anda && !recua ? 0.05 : -0.05), clamp(dif(ang, P.G.rotation.y), -0.9, 0.9) * (anda && !recua ? 0.3 : 1), 0);
   }
-  // esfregão: na mão do Caio; depois do apagão, caído no chão
-  const c = F.caio.G.position;
-  if (t < 49.95) { const a = F.caio.G.rotation.y; esfregao.position.set(c.x + Math.sin(a) * 0.45 + 0.1 * Math.sin(t * 4), 0, c.z + Math.cos(a) * 0.45); esfregao.rotation.set(0.35 * Math.cos(a), 0, -0.35 * Math.sin(a)); esfregao.visible = t > 23.8; }
-  else { const u = ease(lin(t, 51.56, 52.1)); esfregao.position.set(0.7, 0, -0.45); esfregao.rotation.set(0, 0, -0.35 - 1.2 * u); esfregao.visible = true; }
-  balde.position.set(t < 49.95 ? 0.95 : 1.05, 0.16, t < 49.95 ? -0.95 : -0.85); balde.rotation.z = t < 49.95 ? 0 : Math.PI / 2 * ease(lin(t, 51.56, 51.9)); if (t >= 49.95) balde.position.y = 0.15; balde.visible = t > 23.8;
+  // esfregão: preso nas duas mãos do Caio (braços seguem o cabo); depois do apagão, caído
+  const C = F.caio;
+  if (t < 49.95) {
+    C.G.updateMatrixWorld(true); const a = C.G.rotation.y, f = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), r = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+    const vai = t > 25 ? Math.sin(t * 3.1) : 0, Fp = C.G.position.clone().addScaledVector(f, t > 25 ? 0.62 : 0.42).addScaledVector(r, 0.24 * vai).setY(0);
+    const Gp = C.G.position.clone().addScaledVector(f, 0.2).addScaledVector(r, 0.06 + 0.04 * vai).setY(t > 25 ? 1.02 : 1.08);
+    const dir = Gp.clone().sub(Fp), L = dir.length(); dir.normalize();
+    esfregao.position.copy(Fp); esfregao.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    pano.position.copy(Fp); pano.rotation.set(0, a + 0.3 * vai, 0);
+    ik(C.bracos[0], Fp.clone().addScaledVector(dir, L + 0.06), new THREE.Vector3(-1, -0.2, -0.7));
+    ik(C.bracos[1], Fp.clone().addScaledVector(dir, L - 0.32), new THREE.Vector3(1, -0.4, -0.6));
+    esfregao.visible = pano.visible = C.G.visible;
+  } else {
+    const u = ease(lin(t, 51.56, 52.1)), th = lerp(0.5, Math.PI / 2 - 0.02, u), dx = -0.55, dz = 0.83;
+    const dir = new THREE.Vector3(Math.sin(th) * dx, Math.cos(th), Math.sin(th) * dz);
+    esfregao.position.set(0.7, 0.015, -0.45); esfregao.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); pano.position.set(0.7, 0, -0.45); esfregao.visible = pano.visible = true;
+  }
+  balde.position.set(t < 49.95 ? 0.95 : 1.05, 0.15, t < 49.95 ? -0.95 : -0.85); balde.rotation.set(0, 0, t < 49.95 ? 0 : Math.PI / 2 * ease(lin(t, 51.56, 51.9))); balde.visible = t > 23.8;
 }
 
 // ================= CÂMERA / LUZ =================
@@ -425,7 +511,7 @@ function final(T) {
 // ================= CAPA (?capa=1) =================
 function capa() {
   const T = 68.4; f.setTransform(1, 0, 0, 1, 0, 0); f.filter = 'none';
-  poeEstatua(1.1, 1.05, [CCTV.x, CCTV.z], 0.55); poeGente(30, ''); F.caio.G.visible = false; esfregao.visible = false;
+  poeEstatua(1.1, 1.05, [CCTV.x, CCTV.z], 0.55); poeGente(30, ''); F.caio.G.visible = false; esfregao.visible = false; pano.visible = false;
   F.rafa.G.position.set(-0.6, 0, 0.2); F.nina.G.position.set(0.3, 0, -0.9); F.rafa.G.rotation.y = Math.atan2(1.1 + 0.6, 1.05 - 0.2); F.nina.G.rotation.y = Math.atan2(1.1 - 0.3, 1.05 + 0.9);
   luzes(1, 1); alerta.intensity = 2; poe(CCTV, new THREE.Vector3(0.2, 0.9, 0.2), 1.05); render3d();
   cctv(1, 0.08); CAMNOME = 'CAM 03'; ZOOMTXT = 0; osd(30);
