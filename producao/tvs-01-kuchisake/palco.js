@@ -156,6 +156,7 @@ export function pontoOnibus(g, T, o = {}) {
   const SX = 650; ret(g, SX - 9, 600, 18, Y - 600, '#9aa0aa', 5); circ(g, SX, 560, 84, '#f6f6f0', 6); g.beginPath(); g.arc(SX, 560, 66, 0, 6.3); g.lineWidth = 14; g.strokeStyle = '#2a5ab0'; g.stroke();
   texto(g, 'バス', SX, 578, 44, '#2a5ab0', 'bold', JP); ret(g, SX - 69, 660, 138, 80, '#2a5ab0', 5, 6); texto(g, '夜見坂', SX, 700, 28, '#fff', 'bold', JP); texto(g, 'Yomizaka', SX, 728, 18, '#cfe0ff');
   ret(g, SX - 39, Y - 30, 78, 30, '#6a7080', 5, 6);
+  ret(g, SX - 62, 790, 124, 56, '#141218', 5, 6); texto(g, (o.relogioPisca && Math.floor(T * 1.6) % 2) ? '23 40' : '23:40', SX, 832, 36, '#ff4a3a', 'bold', '"JetBrains Mono", monospace');   // relógio digital
   // calçada, meio-fio e asfalto
   ret(g, -10, Y, 1100, 70, '#6a7290', 6); for (let x = -10; x < 1090; x += 110) linha(g, [[x, Y + 4], [x, Y + 66]], 'rgba(20,16,25,.45)', 3);
   ret(g, -10, Y + 70, 1100, 30, '#8a90a8', 6);
@@ -165,11 +166,12 @@ export function pontoOnibus(g, T, o = {}) {
   poca(g, 260, 1680, 200, 34, [[-40, '220,240,255', 50], [60, '255,215,140', 26]]); poca(g, 800, 1640, 170, 26, [[-20, '230,245,255', 40]]); poca(g, 560, 1860, 240, 30, [[0, '200,220,255', 30]]);
   // ---- luz ----
   if (o.atores) o.atores(g);
-  noite(g, [[300, 900, 640, 0.95], [850, 400, 420, 0.8], [800, Y, 420, 0.6], [240, 540, 300, 0.85], [300, Y + 60, 500, 0.6], [820, 610, 160, 0.5]], o.escuro ?? 0.86);
+  noite(g, [[300, 900, 640, 0.95], [850, 400, 420, 0.8], [800, Y, 420, 0.6], [240, 540, 300, 0.85], [300, Y + 60, 500, 0.6], [820, 610, 160, 0.5], [650, 818, 90, 0.7]], o.escuro ?? 0.86);
   brilho(g, 300, 740, 520, '210,235,255', 0.25); brilho(g, 850, 360, 300, '235,245,255', 0.35);
   g.save(); g.globalCompositeOperation = 'lighter'; const cone = g.createLinearGradient(0, 360, 0, Y); cone.addColorStop(0, 'rgba(220,235,255,.16)'); cone.addColorStop(1, 'rgba(220,235,255,.02)'); g.fillStyle = cone; poli(g, [[810, 360], [890, 360], [1080, Y + 60], [640, Y + 60]], null, 0); g.fill(); g.restore();
   brilho(g, 240, 540, 300, '255,200,120', 0.2);
-  chuva(g, T, [Y + 10, 1900], 1, 3);
+  if (o.frente) o.frente(g);
+  if (o.chuva !== false) chuva(g, T, [Y + 10, 1900], 1, 3);
 }
 
 // ===================== B) MÁQUINAS DE BEBIDA =====================
@@ -211,18 +213,18 @@ export function maquinas(g, T, o = {}) {
   blocos(g, -10, 820, 1100, Y - 820, '#555d7c', 7); ret(g, -10, 806, 1100, 22, '#6a7292', 6);
   fios(g, -40, 1120, [60, 90], 40);
   if (o.atrasDaMaquina) o.atrasDaMaquina(g);
-  maquinaBebida(g, 40, 560, 470, Y - 560, '#2a62c8', 'AOZORA', 3, T);
-  maquinaBebida(g, 520, 560, 470, Y - 560, '#c8302a', 'YORU COLA', 8, T);
-  lixeiraReciclagem(g, 1000, Y, '#2a7a5a', 'かん');
+  maquinaBebida(g, -10, 560, 440, Y - 560, '#2a62c8', 'AOZORA', 3, T);
+  maquinaBebida(g, 440, 560, 440, Y - 560, '#c8302a', 'YORU COLA', 8, T);
   // chão
   ret(g, -10, Y, 1100, 60, '#646c8c', 6); ret(g, -10, Y + 60, 1100, 26, '#8a90a8', 6);
   const asf = g.createLinearGradient(0, Y + 86, 0, 1920); asf.addColorStop(0, '#20263c'); asf.addColorStop(1, '#141828'); g.fillStyle = asf; g.fillRect(0, Y + 86, 1080, 1920);
   poca(g, 360, 1760, 260, 40, [[-160, '200,230,255', 90], [100, '255,120,110', 70]]); poca(g, 900, 1840, 150, 24, [[0, '255,120,110', 40]]);
   // luz das máquinas espalhando
   if (o.atores) o.atores(g);
-  noite(g, [[275, 860, 560, 0.95], [755, 860, 560, 0.95], [520, Y + 60, 620, 0.7], [830, 400, 260, 0.8], [1000, 1250, 260, 0.5]], o.escuro ?? 0.86);
-  brilho(g, 275, 880, 560, '190,225,255', 0.22); brilho(g, 755, 880, 560, '255,200,200', 0.14); brilho(g, 520, Y + 30, 560, '200,230,255', 0.14); brilho(g, 830, 400, 260, '255,200,120', 0.16);
-  chuva(g, T, [Y + 10, 1900], 0.9, 9);
+  noite(g, [[210, 860, 560, 0.95], [660, 860, 560, 0.95], [450, Y + 60, 620, 0.7], [830, 400, 260, 0.8], [950, 1250, 300, 0.55]], o.escuro ?? 0.86);
+  brilho(g, 210, 880, 560, '190,225,255', 0.22); brilho(g, 660, 880, 560, '255,200,200', 0.14); brilho(g, 450, Y + 30, 560, '200,230,255', 0.14); brilho(g, 830, 400, 260, '255,200,120', 0.16);
+  if (o.frente) o.frente(g);
+  if (o.chuva !== false) chuva(g, T, [Y + 10, 1900], 0.9, 9);
 }
 
 // ===================== C) CORREDOR DA LOJA (prateleira de frente) =====================
@@ -266,4 +268,214 @@ export function corredorLoja(g, T, o = {}) {
   if (o.atores) o.atores(g);
   // noite: loja quase vazia, luz levemente fria (sem neblina)
   noite(g, [[280, 300, 820, 0.62], [800, 300, 820, 0.62 * ((hash(Math.floor(T * 12)) > (o.pisca ?? 1)) ? 0.3 : 1)], [540, 1500, 700, 0.5]], o.escuro ?? 0.8, '10,14,30');
+}
+
+// ===================== ÔNIBUS (vista de lado, passando na frente) =====================
+export function onibus(g, x, yChao, T) {   // x = frente do ônibus (anda para a direita), 1 m ≈ 342 px
+  const w = 3300, h = 1000, y = yChao - h - 60, E = 0.78; g.save(); g.translate(x - w * E, yChao * (1 - E)); g.scale(E, E);
+  ret(g, 0, y, w, h, '#a9b0ba', 8, 40); ret(g, 0, y + h - 300, w, 90, '#1f6a46', 6); ret(g, 0, y + h - 210, w, 30, '#f2b632', 5);
+  ret(g, 0, y, w, 120, '#8f97a2', 6, 40);
+  for (let i = 0; i < 9; i++) { const wx = 120 + i * 330; if (wx > w - 520) break; const gr = g.createLinearGradient(0, y + 150, 0, y + 520); gr.addColorStop(0, '#fff6d8'); gr.addColorStop(1, '#f0d89a'); ret(g, wx, y + 150, 290, 370, null, 0, 14); g.fillStyle = gr; g.fill(); g.lineWidth = 7; g.strokeStyle = L; g.stroke();
+    ret(g, wx + 40, y + 400, 210, 120, '#3a6aa8', 5, 10); ret(g, wx + 40, y + 340, 210, 70, '#4a7ab8', 5, 10); for (let k = 0; k < 3; k++) linha(g, [[wx + 20 + k * 90, y + 160], [wx + 20 + k * 90, y + 230]], '#8a8a8a', 4); }
+  // porta e frente
+  ret(g, w - 500, y + 150, 200, 640, '#cfe2ea', 7, 10); linha(g, [[w - 400, y + 150], [w - 400, y + 790]], L, 5);
+  ret(g, w - 270, y + 150, 230, 420, '#bcd6e4', 7, 30);
+  ret(g, w - 270, y + 40, 230, 80, '#141218', 6, 8); texto(g, '回送', w - 155, y + 100, 56, '#ff9a2a', 'bold', 'IPAGothic, sans-serif');   // "fora de serviço"
+  ret(g, 140, y + 40, 400, 70, '#141218', 6, 8); texto(g, '回送  NOT IN SERVICE', 340, y + 88, 36, '#ff9a2a', 'bold', 'IPAGothic, sans-serif');
+  circ(g, w - 60, y + h - 170, 34, '#fff8d0', 6); brilho(g, w + 40, y + h - 170, 360, '255,240,200', 0.5);
+  circ(g, 40, y + h - 170, 26, '#e82a2a', 6); brilho(g, 30, y + h - 170, 200, '255,50,50', 0.45);
+  for (const wx of [600, w - 800]) { circ(g, wx, y + h + 10, 140, '#1c1a20', 8); circ(g, wx, y + h + 10, 70, '#8a909a', 6); circ(g, wx, y + h + 10, 18, '#1c1a20', 0); g.save(); g.translate(wx, y + h + 10); g.rotate(T * 14); for (let k = 0; k < 5; k++) { g.rotate(1.2566); linha(g, [[0, 20], [0, 60]], '#4a4f5a', 6); } g.restore(); }
+  texto(g, '23', 1200, y + 90, 60, '#141218', '900');
+  g.restore();
+  // rastro de água e vento
+  for (let i = 0; i < 14; i++) { const ly = yChao - 900 + hash(i) * 780, lx = x - w * 0.78 - 100 - hash(i * 3) * 400; linha(g, [[lx, ly], [lx - 200 - hash(i * 5) * 300, ly]], 'rgba(220,230,250,.35)', 4); }
+}
+
+// ===================== D) FIM DA RUA (perspectiva, com detalhe) =====================
+export function camP({ cx = 0, ch = 1.5, f = 900, hz = 1000 } = {}) { const P = (x, y, z) => [540 + (x - cx) * f / z, hz - (y - ch) * f / z]; P.e = (z) => f / z; P.hz = hz; return P; }
+const q4 = (g, P, a, b, c, d, cor, lw = 5) => poli(g, [P(...a), P(...b), P(...c), P(...d)], cor, lw);
+export function ruaLonga(g, T, o = {}) {
+  const P = o.P || camP(), hz = P.hz, luzes = [];
+  const ceu = g.createLinearGradient(0, 0, 0, hz); ceu.addColorStop(0, '#0b1026'); ceu.addColorStop(1, '#2a3460'); g.fillStyle = ceu; g.fillRect(0, 0, 1080, hz + 4);
+  circ(g, 860, 260, 60, 'rgba(220,226,240,.25)', 0);
+  g.fillStyle = '#1a2038'; g.fillRect(0, hz - 4, 1080, 1920);   // chão base
+  const Z1 = 90;
+  // asfalto, calçadas e faixas
+  q4(g, P, [-3.2, 0, 2], [3.2, 0, 2], [3.2, 0, Z1], [-3.2, 0, Z1], '#232a44', 0);
+  for (const s of [-1, 1]) { q4(g, P, [s * 3.2, 0, 2], [s * 5, 0, 2], [s * 5, 0, Z1], [s * 3.2, 0, Z1], '#4a5272', 0); q4(g, P, [s * 3.2, 0, 2], [s * 3.35, 0.15, 2], [s * 3.35, 0.15, Z1], [s * 3.2, 0, Z1], '#6a7290', 0); }
+  for (let z = 3; z < Z1; z += 5) q4(g, P, [-0.08, 0, z], [0.08, 0, z], [0.08, 0, z + 2.4], [-0.08, 0, z + 2.4], '#c9c6b4', 0);
+  for (const s of [-1, 1]) q4(g, P, [s * 2.9, 0, 2], [s * 3.0, 0, 2], [s * 3.0, 0, Z1], [s * 2.9, 0, Z1], '#9a9a88', 0);
+  // lados: muros de blocos e casas, do fundo para a frente
+  const itens = [];
+  for (const s of [-1, 1]) for (let z = 6, k = 0; z < Z1; z += 9, k++) {
+    const z0 = z, z1 = z + 9, sd = s * 31 + k;
+    itens.push({ z: z0, f: () => {
+      const hcasa = 5.5 + hash(sd) * 2.5;
+      q4(g, P, [s * 7.5, 0, z0], [s * 7.5, hcasa, z0], [s * 7.5, hcasa, z1], [s * 7.5, 0, z1], ['#353d60', '#3a4366', '#30385a'][k % 3], 4);   // fachada
+      q4(g, P, [s * 7.5, hcasa, z0], [s * 6.8, hcasa + 1.2, z0], [s * 6.8, hcasa + 1.2, z1], [s * 7.5, hcasa, z1], '#20253a', 4);   // telhado
+      for (let j = 0; j < 2; j++) { const za = z0 + 1.6 + j * 4, ac = hash(sd * 3 + j) > 0.5; q4(g, P, [s * 7.49, 3, za], [s * 7.49, 4.4, za], [s * 7.49, 4.4, za + 2], [s * 7.49, 3, za + 2], ac ? '#ffcf7a' : '#151a2c', 3); if (ac) luzes.push([...P(s * 7.4, 3.7, za + 1), 3 * P.e(za), 0.5]); }
+      q4(g, P, [s * 5.2, 0, z0], [s * 5.2, 1.6, z0], [s * 5.2, 1.6, z1], [s * 5.2, 0, z1], '#58607e', 4);   // muro
+      for (let zz = z0; zz < z1; zz += 0.8) { const a = P(s * 5.2, 0, zz), b = P(s * 5.2, 1.6, zz); linha(g, [a, b], 'rgba(20,16,25,.5)', Math.max(1, 0.03 * P.e(zz))); }
+      for (const yy of [0.4, 0.8, 1.2]) linha(g, [P(s * 5.2, yy, z0), P(s * 5.2, yy, z1)], 'rgba(20,16,25,.45)', 2);
+      q4(g, P, [s * 5.2, 1.6, z0], [s * 5.4, 1.7, z0], [s * 5.4, 1.7, z1], [s * 5.2, 1.6, z1], '#7a82a2', 3);
+    } });
+  }
+  // postes à direita com luminárias; a mulher fica sob o poste em z = 38
+  for (const z of [10, 24, 38, 52, 66, 80]) itens.push({ z: z - 0.1, f: () => {
+    const [bx, by] = P(4.6, 0, z), [, ty] = P(4.6, 8.5, z), w = Math.max(3, 0.26 * P.e(z)); ret(g, bx - w / 2, ty, w, by - ty, '#7a7f8e', Math.max(2, w * 0.15));
+    const [ax, ay] = P(4.6, 7.2, z), [lx, ly] = P(3.3, 7.3, z); linha(g, [[ax, ay], [lx, ly]], L, Math.max(2, w * 0.35));
+    const on = (o.postes && o.postes[z] !== undefined) ? o.postes[z] : 1;
+    ret(g, lx - w * 1.4, ly - w * 0.3, w * 2.2, w * 0.7, on > 0.5 ? '#f4f8ff' : '#3a3f4a', Math.max(1.5, w * 0.12), 3);
+    if (on > 0.05) { luzes.push([lx, ly + (by - ly) * 0.6, (by - ly) * 0.9, 0.9 * on]); g.save(); g.globalCompositeOperation = 'lighter'; const [g1x, g1y] = P(1.8, 0, z), [g2x] = P(5.0, 0, z); const cone = g.createLinearGradient(0, ly, 0, g1y); cone.addColorStop(0, `rgba(220,235,255,${0.22 * on})`); cone.addColorStop(1, `rgba(220,235,255,${0.05 * on})`); g.fillStyle = cone; poli(g, [[lx - w, ly], [lx + w, ly], [g2x, g1y], [g1x, g1y]], null, 0); g.fill(); g.restore(); }
+    for (const yy of [8.0, 8.3]) { const a = P(4.6, yy, z), b = P(4.6, yy, z + 14); linha(g, [a, b], L, 2); }
+  } });
+  // máquina de bebidas acesa ao longe (esquerda) e um carro parado
+  itens.push({ z: 30, f: () => { q4(g, P, [-5.0, 0, 30], [-5.0, 1.8, 30], [-5.0, 1.8, 31], [-5.0, 0, 31], '#e9f4ff', 3); luzes.push([...P(-4.8, 1, 30.5), 2.6 * P.e(30), 0.8]); } });
+  itens.push({ z: 18, f: () => { const a = P(-3.0, 0, 18), b = P(-3.0, 1.4, 18), c = P(-3.0, 0, 22.2); poli(g, [a, [a[0], b[1] + (a[1] - b[1]) * 0.45], [c[0], P(-3, 0.9, 22.2)[1]], c], '#5a2a3a', 4); poli(g, [P(-3.0, 0.75, 18.6), P(-3.0, 1.35, 19.2), P(-3.0, 1.35, 21), P(-3.0, 0.8, 21.6)], '#2a3050', 3); circ(g, ...P(-3, 0.3, 18.8), 0.3 * P.e(18.8), '#141218', 3); circ(g, ...P(-3, 0.3, 21.4), 0.3 * P.e(21.4), '#141218', 3); } });
+  for (const ob of o.objetos || []) itens.push(ob);
+  itens.sort((a, b) => b.z - a.z); for (const it of itens) it.f(g, P);
+  // reflexos no asfalto molhado
+  g.save(); g.globalCompositeOperation = 'lighter'; for (const z of [10, 24, 38, 52]) { const on = (o.postes && o.postes[z] !== undefined) ? o.postes[z] : 1; const [x, y] = P(3.3, 0, z), [, y2] = P(3.3, 0, z - 3); const gr = g.createLinearGradient(0, y, 0, y2); gr.addColorStop(0, `rgba(220,235,255,${0.45 * on})`); gr.addColorStop(1, 'rgba(220,235,255,0)'); g.fillStyle = gr; g.fillRect(x - 0.3 * P.e(z), y, 0.6 * P.e(z), y2 - y); } g.restore();
+  noite(g, luzes, o.escuro ?? 0.8);
+  if (o.frente) o.frente(g, P);
+  if (o.chuva !== false) chuva(g, T, [hz + 200, 1900], 1, 21);
+}
+
+// ===================== E) LOJA DE CONVENIÊNCIA POR FORA =====================
+export const CHAO_E = 1500;
+export function lojaFora(g, T, o = {}) {
+  const Y = CHAO_E;
+  const ceu = g.createLinearGradient(0, 0, 0, 400); ceu.addColorStop(0, '#0b1026'); ceu.addColorStop(1, '#1d2546'); g.fillStyle = ceu; g.fillRect(0, 0, 1080, 500);
+  ret(g, -20, 160, 1120, Y - 160, '#d9dde2', 6);   // prédio
+  ret(g, -20, 200, 1120, 70, '#2a9a5a', 6); ret(g, -20, 270, 1120, 40, '#f6f6f0', 5); ret(g, -20, 310, 1120, 50, '#e8762a', 6);
+  ret(g, 300, 120, 480, 150, '#f6f6f0', 7, 12); texto(g, 'YORU MART', 540, 218, 74, '#2a9a5a', '900'); circ(g, 350, 195, 30, '#f2c230', 5); circ(g, 362, 186, 26, '#f6f6f0', 0);
+  // vitrine: interior iluminado com prateleiras
+  const VX = 30, VY = 400, VW = 1020, VH = Y - 470;
+  ret(g, VX, VY, VW, VH, '#f6fbff', 0);
+  for (let r = 0; r < 4; r++) { const sy = VY + 140 + r * 170; ret(g, VX, sy + 120, VW, 14, '#9aa6b0', 0); for (let i = 0; i < 16; i++) { const c = ['#e84a3a', '#f2b632', '#2a7ad8', '#3aa860', '#e86aa8', '#7a3ad8'][Math.floor(hash(r * 17 + i) * 6)]; ret(g, VX + 10 + i * 64, sy + 40 + hash(i + r) * 20, 50, 80 - hash(i + r) * 20, c, 3, 4); } }
+  for (let i = 0; i < 3; i++) { ret(g, 80 + i * 300, VY + 30, 180, 30, '#ffffff', 3, 4); }   // luminárias internas
+  ret(g, VX, Y - 210, VW, 140, '#c9ced4', 5);   // revisteiro sob a vitrine
+  for (let i = 0; i < 14; i++) ret(g, VX + 14 + i * 72, Y - 250 + hash(i) * 20, 60, 90, ['#e84a3a', '#2a7ad8', '#f2b632', '#e86aa8'][i % 4], 3, 2);
+  // cartazes colados
+  g.save(); g.translate(150, 560); g.rotate(-0.04); ret(g, -80, -110, 160, 220, '#f2c230', 5, 4); texto(g, 'おでん', 0, -40, 40, '#c22a2a', 'bold', JP); circ(g, -30, 40, 28, '#e8a060', 4); circ(g, 30, 40, 24, '#f6f0e0', 4); linha(g, [[-60, 70], [60, 10]], '#8a5a3a', 5); g.restore();
+  g.save(); g.translate(930, 600); g.rotate(0.05); ret(g, -70, -90, 140, 180, '#2a5ab0', 5, 4); texto(g, 'ATM', 0, -20, 46, '#fff', '900'); texto(g, '24h', 0, 40, 40, '#f2c230', '900'); g.restore();
+  // porta automática (abre: o.abre 0..1)
+  const op = cl(o.abre || 0), DX = 360, DW = 360, DY = 540;
+  ret(g, DX - 10, DY - 20, DW + 20, Y - DY + 20, '#8a929c', 6);
+  ret(g, DX, DY, DW, Y - DY, 'rgba(40,60,80,.25)', 0);   // vão aberto mostra o interior
+  for (const s of [-1, 1]) { const px = s < 0 ? DX - op * DW * 0.45 : DX + DW / 2 + op * DW * 0.45; ret(g, px, DY, DW / 2, Y - DY, 'rgba(190,225,240,.55)', 6); linha(g, [[px + 30, DY + 40], [px + 90, DY + 300]], 'rgba(255,255,255,.6)', 8); ret(g, px + 40, DY + 420, DW / 2 - 80, 40, '#f6f6f0', 3, 4); texto(g, '自動ドア', px + DW / 4, DY + 450, 24, '#2a5ab0', 'bold', JP); }
+  ret(g, DX + DW / 2 - 40, DY - 50, 80, 26, '#3a3f4a', 4, 6); circ(g, DX + DW / 2, DY - 37, 7, op > 0 ? '#ff3a2a' : '#5a2a2a', 0);   // sensor
+  // pilares e calçada
+  for (const x of [0, 1050]) ret(g, x - 20, 360, 50, Y - 360, '#c9ced4', 6);
+  ret(g, -10, Y, 1100, 60, '#6a7290', 6); const asf = g.createLinearGradient(0, Y + 60, 0, 1920); asf.addColorStop(0, '#262d46'); asf.addColorStop(1, '#141828'); g.fillStyle = asf; g.fillRect(0, Y + 60, 1080, 400);
+  for (const x of [80, 1000]) linha(g, [[x, Y + 60], [x - 60, 1920]], '#e8e6dc', 8);   // faixa do estacionamento
+  // suporte de guarda-chuvas, lixeiras e balizas
+  ret(g, 60, Y - 170, 150, 170, '#8a929c', 5, 6); for (let i = 0; i < 4; i++) { const c = ['#2a2f3a', '#c22a2a', '#e8e6dc', '#2a5ab0'][i]; linha(g, [[80 + i * 36, Y - 170], [88 + i * 36, Y - 360 + i * 10]], c, 14); linha(g, [[88 + i * 36, Y - 360 + i * 10], [100 + i * 36, Y - 380 + i * 10]], L, 6); }
+  for (let i = 0; i < 3; i++) { const x = 790 + i * 92; ret(g, x, Y - 210, 84, 210, ['#2a9a5a', '#2a5ab0', '#e8762a'][i], 5, 8); circ(g, x + 42, Y - 160, 22, '#141218', 4); ret(g, x + 10, Y - 110, 64, 36, '#f6f6f0', 3, 4); texto(g, ['かん', 'びん', 'もえる'][i], x + 42, Y - 84, 18, '#141218', 'bold', JP); }
+  for (const x of [250, 830]) { ret(g, x - 14, Y + 60, 28, 140, '#f2c230', 5, 10); ret(g, x - 14, Y + 100, 28, 30, '#141218', 0); }
+  poca(g, 540, Y + 260, 360, 50, [[-120, '235,250,255', 160], [120, '235,250,255', 120], [0, '120,220,160', 40]]);
+  if (o.atores) o.atores(g);
+  noite(g, [[540, 900, 900, 0.95], [540, Y + 200, 600, 0.75], [540, 230, 500, 0.7]], o.escuro ?? 0.8);
+  brilho(g, 540, 900, 700, '235,250,255', 0.18); brilho(g, 540, 230, 400, '200,255,220', 0.12);
+  if (o.frente) o.frente(g);
+  if (o.chuva !== false) chuva(g, T, [Y + 60, 1900], 1, 31);
+}
+
+// ===================== F) CAIXA VAZIO =====================
+export function caixa(g, T, o = {}) {
+  ret(g, -10, -10, 1100, 1940, '#d6dade', 0);
+  for (const x of [60, 600]) { ret(g, x, 90, 420, 34, '#fafcff', 5, 6); }
+  // parede de cigarros/produtos atrás do balcão
+  ret(g, 60, 240, 960, 640, '#3a3f4a', 7);
+  for (let r = 0; r < 6; r++) for (let i = 0; i < 16; i++) ret(g, 80 + i * 58, 262 + r * 100, 48, 74, ['#f6f6f0', '#2a5ab0', '#c22a2a', '#e8e6dc', '#2a9a5a', '#f2b632'][Math.floor(hash(r * 31 + i) * 6)], 3, 2);
+  for (let r = 0; r < 6; r++) ret(g, 60, 336 + r * 100, 960, 10, '#9aa6b0', 3);
+  ret(g, 760, 140, 200, 80, '#141218', 5, 8); texto(g, '23:45', 860, 198, 50, '#ff4a3a', 'bold', '"JetBrains Mono", monospace');   // relógio
+  // balcão
+  ret(g, -10, 1060, 1100, 640, '#e9ecef', 7); ret(g, -10, 1040, 1100, 40, '#2a9a5a', 6); for (let i = 0; i < 5; i++) linha(g, [[i * 240, 1080], [i * 240, 1700]], 'rgba(0,0,0,.08)', 4);
+  // caixa registradora
+  ret(g, 560, 860, 300, 190, '#2a2f3a', 7, 10); ret(g, 584, 880, 252, 110, '#7ad8a8', 5, 6); texto(g, '¥0', 820, 960, 56, '#1a3a2a', 'bold', '"JetBrains Mono", monospace', 'right');
+  ret(g, 620, 760, 180, 100, '#3a3f4a', 6, 8); ret(g, 636, 774, 148, 70, '#203040', 4, 4);
+  ret(g, 880, 960, 110, 90, '#3a3f4a', 6, 8); for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) ret(g, 894 + k * 30, 972 + i * 24, 22, 16, '#9aa0aa', 2, 3);
+  // estufa de frango frito
+  ret(g, 60, 820, 420, 230, '#c9ced4', 7, 10); const est = g.createLinearGradient(0, 840, 0, 1030); est.addColorStop(0, '#ffe2a0'); est.addColorStop(1, '#f2a440'); ret(g, 80, 840, 380, 180, null, 0, 6); g.fillStyle = est; g.fill(); g.lineWidth = 5; g.strokeStyle = L; g.stroke();
+  for (let i = 0; i < 5; i++) { for (let k = 0; k < 2; k++) { g.beginPath(); g.ellipse(120 + i * 72, 940 + k * 40, 30, 22, hash(i + k) - 0.5, 0, 6.3); g.fillStyle = '#c87a2a'; g.fill(); g.lineWidth = 4; g.strokeStyle = L; g.stroke(); } }
+  ret(g, 120, 860, 120, 40, '#e84a3a', 3, 4); texto(g, 'からあげ', 180, 888, 22, '#fff', 'bold', JP);
+  // sininho e plaquinha
+  ret(g, 500, 1000, 50, 40, '#c9a24a', 4, 8); ret(g, 300, 1100, 480, 90, '#f6f6f0', 5, 8); texto(g, 'いらっしゃいませ', 540, 1160, 46, '#c22a2a', 'bold', JP);
+  ret(g, 900, 1120, 120, 110, '#f6d8d8', 5, 8); texto(g, '募金', 960, 1190, 34, '#c22a2a', 'bold', JP);
+  if (o.atores) o.atores(g);
+  noite(g, [[270, 110, 700, 0.6], [810, 110, 700, 0.6], [270, 930, 300, 0.7]], o.escuro ?? 0.72, '10,14,30');
+  brilho(g, 270, 930, 260, '255,200,120', 0.25);
+}
+
+// ===================== H) HOSTEL =====================
+export const CHAO_H = 1500;
+export function hostel(g, T, o = {}) {
+  const Y = CHAO_H;
+  const ceu = g.createLinearGradient(0, 0, 0, 600); ceu.addColorStop(0, '#0b1026'); ceu.addColorStop(1, '#1d2546'); g.fillStyle = ceu; g.fillRect(0, 0, 1080, 700);
+  // prédio de 3 andares
+  ret(g, 160, 120, 760, Y - 120, '#5a3a3a', 7); g.fillStyle = 'rgba(0,0,0,.14)'; for (let y = 140; y < Y; y += 40) g.fillRect(160, y, 760, 3);
+  ret(g, 140, 90, 800, 40, '#2a2030', 6);
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) janela(g, 220 + i * 240, 220 + j * 330, 160, 190, hash(i * 3 + j) > 0.45, T, i + j, '#5a7a9a');
+  for (let j = 0; j < 2; j++) ret(g, 190, 430 + j * 330, 700, 18, '#2a2030', 5);   // sacadas
+  // letreiro vertical aceso
+  ret(g, 880, 260, 110, 520, '#f6f6f0', 7, 8); const lt = 'HOSTEL'; for (let i = 0; i < lt.length; i++) texto(g, lt[i], 935, 340 + i * 74, 62, '#c22a2a', '900');
+  // entrada com noren e luz quente
+  ret(g, 400, 1000, 280, Y - 1000, '#2a2030', 7); const ent = g.createLinearGradient(0, 1020, 0, Y); ent.addColorStop(0, '#ffdca0'); ent.addColorStop(1, '#e8a050'); ret(g, 420, 1020, 240, Y - 1020, null, 0); g.fillStyle = ent; g.fill();
+  ret(g, 420, 1020, 240, 220, '#2a3a6a', 5); for (let i = 1; i < 3; i++) linha(g, [[420 + i * 80, 1020], [420 + i * 80, 1240]], L, 4); texto(g, '夜見', 540, 1150, 56, '#f6f6f0', 'bold', JP);
+  ret(g, 380, 960, 320, 40, '#2a2030', 6);
+  circ(g, 360, 1060, 34, '#c22a2a', 5); linha(g, [[360, 1026], [360, 1000]], L, 4); linha(g, [[332, 1060], [388, 1060]], 'rgba(0,0,0,.3)', 3);   // lanterna
+  ret(g, 380, Y - 30, 320, 30, '#6a6f7c', 5);   // degrau
+  // vasos, caixa de correio, bicicletas, muro
+  vaso(g, 730, Y, 1, 4); vaso(g, 340, Y, 0.8, 6);
+  ret(g, 760, 1120, 90, 120, '#c22a2a', 5, 8); ret(g, 774, 1150, 62, 10, '#141218', 0);
+  blocos(g, -10, 1100, 170, Y - 1100, '#58607e', 11); blocos(g, 920, 1100, 170, Y - 1100, '#58607e', 13);
+  ret(g, -10, Y, 1100, 60, '#6a7290', 6); const asf = g.createLinearGradient(0, Y + 60, 0, 1920); asf.addColorStop(0, '#262d46'); asf.addColorStop(1, '#141828'); g.fillStyle = asf; g.fillRect(0, Y + 60, 1080, 400);
+  poca(g, 540, Y + 220, 260, 40, [[0, '255,215,150', 140], [-180, '255,120,110', 30]]);
+  if (o.atores) o.atores(g);
+  noite(g, [[540, 1250, 520, 0.95], [935, 520, 330, 0.8], [360, 1060, 200, 0.7], [540, Y + 200, 420, 0.6]], o.escuro ?? 0.84);
+  brilho(g, 540, 1250, 420, '255,210,140', 0.25); brilho(g, 935, 520, 320, '255,120,110', 0.2);
+  if (o.frente) o.frente(g);
+  if (o.chuva !== false) chuva(g, T, [Y + 60, 1900], 1, 41);
+}
+
+// ===================== I) PORTA DO QUARTO (por dentro) =====================
+export function porta(g, T, o = {}) {
+  ret(g, -10, -10, 1100, 1940, '#c9b89a', 0); g.fillStyle = 'rgba(0,0,0,.06)'; for (let x = 0; x < 1080; x += 54) g.fillRect(x, 0, 3, 1920);   // papel de parede listrado
+  ret(g, 170, 200, 740, 1720, '#6a4630', 8); ret(g, 200, 230, 680, 1690, '#8a5a3a', 6);
+  for (const [y, h] of [[300, 560], [960, 800]]) ret(g, 260, y, 560, h, '#7a4e32', 5, 4);
+  circ(g, 540, 360, 26, '#c9a24a', 5); circ(g, 540, 360, 10, '#141218', 0);   // olho mágico
+  // corrente
+  ret(g, 700, 560, 120, 30, '#b8b8b0', 5, 6); const ch = o.corrente ?? 0; for (let i = 0; i < 6; i++) { const t = i / 5; g.beginPath(); g.ellipse(620 + t * 90 * (1 - ch) + t * 100 * ch, 640 - Math.sin(t * Math.PI) * 50 * (1 - ch) - t * 70 * ch, 14, 9, 0.4, 0, 6.3); g.strokeStyle = '#9a9a92'; g.lineWidth = 6; g.stroke(); }
+  // maçaneta e fechadura
+  ret(g, 720, 920, 90, 260, '#c9a24a', 6, 10); circ(g, 765, 980, 40, '#d8b45a', 6); circ(g, 765, 1110, 18, '#141218', 0); ret(g, 759, 1110, 12, 40, '#141218', 0);
+  if (o.chave) { g.save(); g.translate(765, 1120); g.rotate(-Math.PI / 2 * (o.chave)); ret(g, -8, -10, 16, 90, '#d8d8d0', 4, 3); circ(g, 0, 110, 34, '#d8d8d0', 5); circ(g, 0, 110, 10, '#8a5a3a', 0); g.restore(); }
+  // trinco
+  ret(g, 600, 820, 180, 50, '#9a9a92', 5, 8); ret(g, 600 + 120 * cl(o.trinco || 0), 828, 70, 34, '#d8d8d0', 4, 6);
+  if (o.atores) o.atores(g);
+  noite(g, [[540, 300, 1200, 0.7]], o.escuro ?? 0.6, '18,10,8'); brilho(g, 540, 200, 700, '255,200,140', 0.18);
+}
+
+// ===================== J) BANHEIRO COM ESPELHO EMBAÇADO =====================
+export function banheiro(g, T, o = {}) {
+  ret(g, -10, -10, 1100, 1940, '#cfe0e0', 0);
+  for (let y = 0; y < 1920; y += 90) for (let x = 0; x < 1080; x += 90) { g.strokeStyle = 'rgba(40,60,60,.35)'; g.lineWidth = 3; g.strokeRect(x, y, 90, 90); }
+  circ(g, 540, 120, 40, '#fff8e0', 6); brilho(g, 540, 120, 500, '255,230,170', 0.4); linha(g, [[540, 0], [540, 80]], L, 5);
+  // espelho
+  const MX = 170, MY = 260, MW = 740, MH = 980;
+  ret(g, MX - 30, MY - 30, MW + 60, MH + 60, '#8a929c', 8, 14);
+  const vid = g.createLinearGradient(0, MY, 0, MY + MH); vid.addColorStop(0, '#8aa0a8'); vid.addColorStop(1, '#5a6a72'); ret(g, MX, MY, MW, MH, null, 0); g.fillStyle = vid; g.fill();
+  g.save(); g.beginPath(); g.rect(MX, MY, MW, MH); g.clip();
+  for (let y = MY; y < MY + MH; y += 90) for (let x = MX; x < MX + MW; x += 90) { g.strokeStyle = 'rgba(40,60,60,.25)'; g.lineWidth = 3; g.strokeRect(x, y, 90, 90); }
+  if (o.reflexo) o.reflexo(g);
+  g.fillStyle = `rgba(225,232,234,${o.embacado ?? 0.6})`; g.fillRect(MX, MY, MW, MH);
+  for (let i = 0; i < 18; i++) { const x = MX + hash(i * 3) * MW, y = MY + hash(i * 7) * MH; g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(x, y, 6, 9, 0, 0, 6.3); g.fill(); }
+  if (o.escrita) o.escrita(g, MX, MY, MW, MH);
+  g.restore(); g.lineWidth = 8; g.strokeStyle = L; g.strokeRect(MX, MY, MW, MH);
+  // pia, copo com escova, toalha
+  ret(g, 120, 1320, 840, 120, '#f6f6f0', 7, 20); ret(g, 300, 1440, 480, 380, '#e9ecef', 7, 10); ret(g, 520, 1260, 40, 70, '#b8b8b0', 5, 8);
+  ret(g, 220, 1220, 70, 100, 'rgba(160,220,240,.7)', 5, 8); linha(g, [[240, 1230], [230, 1130]], '#e84a3a', 8); linha(g, [[262, 1230], [276, 1140]], '#2a7ad8', 8);
+  ret(g, 900, 1100, 120, 400, '#e8a0b0', 6, 10); linha(g, [[900, 1460], [1020, 1460]], 'rgba(0,0,0,.2)', 6);
+  if (o.atores) o.atores(g);
+  noite(g, [[540, 300, 1000, 0.8]], o.escuro ?? 0.74, '10,16,24');
 }

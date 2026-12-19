@@ -70,7 +70,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (Curupira, Cuca, Kuchisake-onna, Banshee, Minotauro, SCP-173, Smiler, O Comprido), roleta `producao/comum/roleta_tvs.js`
   (demo `producao/vinheta-tvs/`, som `som.py`, sons `sons/11_roleta_tvs_freesound_CC0/`).
 - Meio-dia 01: Kuchisake-onna com a Lia, roteiro `episodios/tvs-01-kuchisake.md` v2. **v1 montada (19/12/2026)** em `producao/tvs-01-kuchisake/`
-  (voz `voz.py` → `gera_dados.py` → `index.html`; som `python3 producao/tvs-01-kuchisake/som.py`; render `sh producao/render.sh tvs-01-kuchisake video 0 135 <saída>`). Aguardando aprovação.
+  (voz `voz.py` → `gera_dados.py` → `index.html`; som `python3 producao/tvs-01-kuchisake/som.py`; render `sh producao/render.sh tvs-01-kuchisake video 0 135 <saída>`). v1 reprovada (feia, suja, pernas flutuando).
+  **v2 montada (19/12/2026) no estilo "palco de frente"** (`palco.js`): cenários de frente com contorno grosso, texturas e muitos objetos,
+  luz por `noite()` (escuro com buracos de luz), sem grão/vinheta fora do CCTV, closes = zoom da câmera na mesma cena, desfoque via `borrado()`
+  (reduz e amplia; `filter='blur'` trava o render). Vídeo: `producao/tvs01_kuchisake_v2.mp4`. Aguardando aprovação.
 - **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** na roleta só o bordão + o nome, nada
   sobre o monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
   final sem resolver + pergunta de duas opções; ~1min50–2min; voz grave controlada, ~120 palavras/min.
