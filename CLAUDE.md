@@ -119,8 +119,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (`YNOujSUmHtgN6anjqXPf`); ELA = **Keren** (`33B4UnXyTNbgLmdEDh5P`).
   **Meio-dia 01: narração GERADA (19/12/2026)** de primeira, `producao/tvs-01-kuchisake/narracao_11labs/` (texto em `narracao_blocos.json`,
   tempos em `palavras.json`, prévia aprovada pelo diretor de áudio `previa_narracao_completa.mp3`, 2 min 30 s). Conta: 1.182 caracteres usados.
-  Próximo: criador ouvir a prévia; depois encaixar a narração no vídeo (refazer `voz.py`/`gera_dados.py`: tempos, listas CORR/FORTE,
-  tirar as falas 5/13/27/45, janelas das legendas) e passar pela equipe completa.
+  **Vídeo com a narração: v6 (19/12/2026) APROVADA pelos 5 revisores**, 126 s, `producao/tvs01_kuchisake_v6.mp4` (+ `_leve.mp4` p/ celular).
+  Narração acelerada 1,10× com sussurros "no ouvido" (estéreo; `monta_narracao.py`). Pipeline: `python3 -I producao/tvs-01-kuchisake/tempos_novos.py`
+  (transcreve, gera tempo.js/tempo_falas.json/dados.js; cenas ficam no tempo antigo via `antigo()`) → `python3 producao/tvs-01-kuchisake/som.py`
+  → `node producao/render_pw.mjs producao/tvs-01-kuchisake video <mudo.mp4> 0 "" 4` → ffmpeg junta com mix.wav (sem `-shortest`).
+  Legenda do post sugerida: "Escuta de fone… e me diz se não olhou pro lado." Próximo: criador assistir e aprovar; depois capa e postagem.
   **ECONOMIA DE CRÉDITOS (regra do criador, 19/12/2026): a narração tem que sair certa de primeira.**
   (1) voz escolhida pelo criador ANTES (sem novos testes de voz); (2) texto final com marcações e pronúncia revisado
   e APROVADO pelo roteirista e pelo diretor de áudio ANTES de gerar; (3) gerar uma fala por arquivo, para refazer só a

@@ -8,9 +8,9 @@ CORTADAS = {5, 13, 27, 45}
 # a voz nova diz como pergunta (roteirista)
 TEXTO_CORR = {6: 'No vidro do ponto, alguém colou um **bilhete**… em português?'}
 # âncoras extras dentro de uma fala: (fala, índice da palavra, 'i'|'f', deslocamento s, tempo antigo) — frame a frame
-EXTRA = [(59, 1, 'i', -0.05, 120.9), (59, 2, 'i', -0.05, 121.45), (59, 2, 'f', 0.35, 122.0)]
+EXTRA = [(59, 1, 'i', -0.05, 120.9), (59, 2, 'i', -0.05, 121.45)]
 # entrada da loja: pula o plano do caixa (antigo 59,4–61,1), que virava um piscar de 0,5 s; o salto cai entre dois quadros
-PULOS = [(52.895, 59.38), (52.91, 61.15)]
+PULOS = [(52.895, 59.38), (52.91, 61.15), (114.065, 122.0), (114.07, 122.8)]   # pula o caixa da loja; pula a Lia encostada (virava flash de 0,13 s)
 md = open(os.path.join(RAIZ, 'episodios/tvs-01-kuchisake-narracao.md'), encoding='utf-8').read()
 FALAS = []
 for l in md.splitlines():
