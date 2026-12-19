@@ -89,7 +89,9 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   **analista de roteiro/retenção** revisam. Só mandar ao criador depois do APROVADO deles (pedido do criador, 19/12/2026,
   depois de um teste do Kokoro sair com a voz inaudível).
 - Narração por voz sintética: **Kokoro** (kokoro-onnx, Apache-2.0, vozes pm_alex/pm_santa/pf_dora) instala no ambiente sem
-  liberação; torch (download.pytorch.org) é bloqueado. ElevenLabs seria melhor, mas exige chave cadastrada pelo computador.
+  liberação; torch (download.pytorch.org) é bloqueado. Criador NÃO gostou do Kokoro (19/12/2026) → **narração pela ElevenLabs** (conta no plano Creator, chave de API criada).
+  A chave vai como network secret: host `api.elevenlabs.io`, header `xi-api-key` (cadastrada pelo criador; nunca pedir no chat).
+  Usar o modelo v3 com marcações de emoção ([sussurra], [ofegante]…). Próximo: gerar a narração do Meio-dia 01 e passar pela equipe.
 
 ## O canal
 - **Nome:** Ecos do Além
