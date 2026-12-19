@@ -84,6 +84,12 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
   ofereça caminhos que não exijam confirmação, ou passos pelo navegador do computador.
 - Sempre explicar antes de executar ("Me fale antes de executar sempre").
+- **SEMPRE usar a equipe de agentes antes de entregar QUALQUER coisa** (vídeo, teste, som, capa): o Claude monta; em paralelo,
+  **inspetor de qualidade visual**, **diretor de áudio** (mede voz × fundo, LUFS, pico, sincronia; reprova voz inaudível) e
+  **analista de roteiro/retenção** revisam. Só mandar ao criador depois do APROVADO deles (pedido do criador, 19/12/2026,
+  depois de um teste do Kokoro sair com a voz inaudível).
+- Narração por voz sintética: **Kokoro** (kokoro-onnx, Apache-2.0, vozes pm_alex/pm_santa/pf_dora) instala no ambiente sem
+  liberação; torch (download.pytorch.org) é bloqueado. ElevenLabs seria melhor, mas exige chave cadastrada pelo computador.
 
 ## O canal
 - **Nome:** Ecos do Além
