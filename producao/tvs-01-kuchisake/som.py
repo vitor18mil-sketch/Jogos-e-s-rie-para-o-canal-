@@ -106,18 +106,20 @@ evs(tes, [(28.70, 0.8, 0.45, 0.8, 'highpass=f=2000'), (103.63, 0.9, 0.45, 0.8, '
 for src, lista in PEND.items():
     for nome, it in zip(uso(src, len(lista)), lista): mix.append(ev(nome, *it))
 # --- mistura: trilha e efeitos abaixam sob a voz ---
-f.append(f"[{voz}]volume='if(between(t,3.15,4.35),1.5,1)':eval=frame,asplit=2[vz][vk]")
+SEM_VOZ = bool(os.environ.get('SEM_VOZ'))   # SEM_VOZ=1 → só efeitos/chuva/trilha, para o criador gravar a narração por cima
+f.append(f"[{voz}]volume='{'0' if SEM_VOZ else 'if(between(t,3.15,4.35),1.5,1)'}':eval=frame,asplit=2[vz][vk]")
 f.append(''.join(mix) + f'amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{DUR}[fx]')
 f.append('[dro][fx]amix=inputs=2:normalize=0[bed]')
 f.append('[bed][vk]sidechaincompress=threshold=0.1:ratio=2.5:attack=60:release=700:knee=4[duck]')
 f.append(f'[vz]apad,atrim=0:{DUR}[v2]')
 f.append(f'[duck][v2]amix=inputs=2:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000,afade=t=out:st={DUR - 1.2}:d=1.2[s]')
-out, pre = os.path.join(A, 'mix.wav'), os.path.join(A, 'mix_pre.wav')
+ALVO = -18 if SEM_VOZ else -14   # sem voz: base mais baixa, a narração entra por cima
+out, pre = os.path.join(A, 'mix_semvoz.wav' if SEM_VOZ else 'mix.wav'), os.path.join(A, 'mix_pre.wav')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', ';'.join(f), '-map', '[s]', '-ar', '48000', '-ac', '2', pre], check=True)
 # loudnorm em duas passadas (linear) para cravar −14 LUFS
-r = subprocess.run(['ffmpeg', '-hide_banner', '-i', pre, '-af', 'loudnorm=I=-14:TP=-2:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+r = subprocess.run(['ffmpeg', '-hide_banner', '-i', pre, '-af', f'loudnorm=I={ALVO}:TP=-2:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
 m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
-ln = f"loudnorm=I=-14:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+ln = f"loudnorm=I={ALVO}:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
 r2 = subprocess.run(['ffmpeg', '-y', '-hide_banner', '-i', pre, '-af', ln + ':print_format=json', '-ar', '48000', out], capture_output=True, text=True, check=True).stderr; os.remove(pre)
 m2 = json.loads(r2[r2.rindex('{'):r2.rindex('}') + 1]); assert m2['normalization_type'] == 'linear', 'loudnorm caiu no modo dinâmico: baixe os picos'
 print('ok', out)
