@@ -5,6 +5,12 @@
 import json, os, re, subprocess, unicodedata, difflib, numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(A, '../..')
 CORTADAS = {5, 13, 27, 45}
+# a voz nova diz como pergunta (roteirista)
+TEXTO_CORR = {6: 'No vidro do ponto, alguém colou um **bilhete**… em português?'}
+# âncoras extras dentro de uma fala: (fala, índice da palavra, 'i'|'f', deslocamento s, tempo antigo) — frame a frame
+EXTRA = [(59, 1, 'i', -0.05, 120.9), (59, 2, 'i', -0.05, 121.45), (59, 2, 'f', 0.35, 122.0)]
+# entrada da loja: pula o plano do caixa (antigo 59,4–61,1), que virava um piscar de 0,5 s; o salto cai entre dois quadros
+PULOS = [(52.895, 59.38), (52.91, 61.15)]
 md = open(os.path.join(RAIZ, 'episodios/tvs-01-kuchisake-narracao.md'), encoding='utf-8').read()
 FALAS = []
 for l in md.splitlines():
@@ -13,7 +19,7 @@ for l in md.splitlines():
     n = int(m.group(1))
     if n in CORTADAS: continue
     FALAS.append({'n': n, 'ini_old': float(m.group(2).replace(',', '.')), 'fim_old': float(m.group(3).replace(',', '.')),
-                  'ela': 'ELA' in m.group(4), 'texto': m.group(5).strip()})
+                  'ela': 'ELA' in m.group(4), 'texto': TEXTO_CORR.get(n, m.group(5).strip())})
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower()); s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
     return re.sub(r'[^a-z0-9]', '', s)
@@ -51,12 +57,16 @@ for k in faltam:
     ant = max([j for j in idx if j < k], default=None); pos = min([j for j in idx if j > k], default=None)
     t0 = ESP[ant]['f'] if ant is not None else 0; t1 = ESP[pos]['i'] if pos is not None else t0 + 0.4
     ESP[k]['i'], ESP[k]['f'] = t0, max(t0 + 0.15, t1)
+    if pos is not None and ESP[pos]['i'] < ESP[k]['f']: ESP[pos]['i'] = ESP[k]['f']   # a próxima palavra não pode começar junto
 print('palavras sem tempo (interpoladas):', [ESP[k]['p'] for k in faltam])
 for k, f in enumerate(FALAS):
     ws = [e for e in ESP if e['fala'] == k]; f['ini'] = round(ws[0]['i'], 3); f['fim'] = round(ws[-1]['f'], 3)
 # vídeo novo: cartão final dura o mesmo que no antigo depois da última fala
 ult = FALAS[-1]; TOTAL_OLD = 135.0; TOTAL = round(ult['ini'] + (TOTAL_OLD - ult['ini_old']), 2)
 ANC = [[0.0, 0.0]] + [[f['ini'], f['ini_old']] for f in FALAS[1:]] + [[TOTAL, TOTAL_OLD]]
+for n, iw, lado, d, told in EXTRA:
+    k = [f['n'] for f in FALAS].index(n); ws = [e for e in ESP if e['fala'] == k]; ANC.append([round(ws[iw][lado] + d, 3), told])
+ANC += [list(x) for x in PULOS]; ANC.sort()
 for i in range(1, len(ANC)):  # mantém crescente
     assert ANC[i][0] > ANC[i - 1][0] and ANC[i][1] > ANC[i - 1][1], ('âncora fora de ordem', FALAS[i - 1]['n'] if i - 1 < len(FALAS) else 'fim', ANC[i - 1], ANC[i])
 json.dump({'total': TOTAL, 'dur_voz': DUR_VOZ, 'ancoras': ANC, 'falas': FALAS}, open(os.path.join(A, 'tempo_falas.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -68,7 +78,14 @@ pal = [{'p': e['p'], 'i': round(e['i'], 3), 'f': round(e['f'], 3), 'forte': e['f
 grupos, g = [], []
 for j, w_ in enumerate(pal):
     g.append(j); prox = pal[j + 1] if j + 1 < len(pal) else None
-    fim = w_['p'][-1] in '.,?!:…"' or len(g) == 3 or prox is None or prox['i'] - w_['f'] > 0.45 or prox['ela'] != w_['ela'] or ESP[j]['fala'] != ESP[j + 1]['fala'] if prox else True
+    FUNC = {'a', 'o', 'as', 'os', 'um', 'uma', 'de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'num', 'numa', 'pra', 'e', 'em', 'pela', 'pelo'}
+    pont = w_['p'][-1] in '.,?!:…"'
+    if prox is None: fim = True
+    elif pont or prox['ela'] != w_['ela'] or ESP[j]['fala'] != ESP[j + 1]['fala']: fim = True
+    elif w_['p'].lower() in FUNC: fim = len(g) >= 4            # nunca termina a linha em artigo/preposição
+    elif len(g) >= 3 or prox['i'] - w_['f'] > 0.45: fim = True
+    else: fim = False
+    if not fim and len(g) >= 2 and not pont and prox['p'].lower() in FUNC and len(g) + 1 >= 3: fim = True   # quebra ANTES da preposição
     if fim: grupos.append(g); g = []
 G = []
 for k, g in enumerate(grupos):

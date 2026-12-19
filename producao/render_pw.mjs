@@ -36,22 +36,28 @@ if (modo === 'stills') {
 } else {
   const [saida, ini0 = '0', dur0, nw = '4'] = resto;
   const p0 = await abre(+ini0); const DUR = dur0 ? +dur0 : await p0.evaluate(() => window.DUR); await p0.close();
-  const N = Math.round(DUR * FPS), WK = +nw, por = Math.ceil(N / WK), tmp = path.resolve(saida + '.partes'); fs.mkdirSync(tmp, { recursive: true });
-  const t0 = Date.now(); let feitos = 0;
-  await Promise.all([...Array(WK)].map(async (_, k) => {
-    const a = k * por, b = Math.min(N, a + por); if (a >= b) return;
-    const page = await abre(+ini0);
-    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), path.join(tmp, `p${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
-    for (let i = a; i < b; i++) {
-      const b64 = (await quadro(page, i / FPS)).split(',')[1];
-      if (!ff.stdin.write(Buffer.from(b64, 'base64'))) await new Promise((r) => ff.stdin.once('drain', r));
-      if (++feitos % 120 === 0) console.log(`${feitos}/${N} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  // um ffmpeg só, recebendo os quadros em ordem; os workers desenham quadros intercalados (k, k+WK, …)
+  // (juntar partes com o concat perdia 1 quadro por parte)
+  const N = Math.round(DUR * FPS), WK = +nw, t0 = Date.now(); let feitos = 0, prox = 0; const pront = new Map(); let acorda = null;
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', path.resolve(saida)], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const escritor = (async () => {
+    while (prox < N) {
+      if (!pront.has(prox)) { await new Promise((r) => (acorda = r)); continue; }
+      const buf = pront.get(prox); pront.delete(prox); prox++;
+      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+      if (prox % 240 === 0) console.log(`${prox}/${N} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     }
-    ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await page.close();
+    ff.stdin.end(); await new Promise((r) => ff.on('close', r));
+  })();
+  await Promise.all([...Array(WK)].map(async (_, k) => {
+    const page = await abre(+ini0);
+    for (let i = k; i < N; i += WK) {
+      while (i - prox > 8 * WK) await new Promise((r) => setTimeout(r, 5));   // não deixa a memória crescer
+      pront.set(i, Buffer.from((await quadro(page, i / FPS)).split(',')[1], 'base64')); feitos++; if (acorda) { const a = acorda; acorda = null; a(); }
+    }
+    await page.close();
   }));
-  const lista = path.join(tmp, 'lista.txt'); fs.writeFileSync(lista, [...Array(WK).keys()].filter((k) => fs.existsSync(path.join(tmp, `p${k}.mp4`))).map((k) => `file 'p${k}.mp4'`).join('\n'));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lista, '-c', 'copy', path.resolve(saida)]);
-  fs.rmSync(tmp, { recursive: true }); console.log('vídeo (sem som):', saida, `${N} quadros em ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  await escritor; console.log('vídeo (sem som):', saida, `${N} quadros em ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 await browser.close(); srv.close();

@@ -114,7 +114,10 @@ function bilhete(T, u, borra) {
     g.fillStyle = 'rgba(220,235,255,.18)'; g.fillRect(x - 3, y - 300, 6, 300); g.beginPath(); g.ellipse(x, y, r * 0.8, r, 0, 0, 6.3); g.fillStyle = 'rgba(200,220,250,.35)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.stroke(); }
   brilho(g, 300, 200, 700, '210,235,255', 0.15);
 }
-plano(15.25, 23.5, (T, u) => bilhete(T, u, lin(T, 21.2, 22.6)));
+plano(15.25, 23.5, (T, u) => { if (T >= 19.8 && T < 21.25) {   // retenção: corte para a reação da Lia no meio do bilhete (8 s parado)
+    const [hx, hy] = cabecaLia(300, CHAO_A + 20, KL.a); cam(lerp(3.3, 3.5, lin(T, 19.8, 21.25)), hx + 30, hy + 60, 540, 860);
+    cenaA(T, { atores: (g) => lia(300, CHAO_A + 20, KL.a, { vista: 'frente', expr: 'desconfiado', T, olhar: [0.9, -0.3], pisca: piscaLia(T, 1.7), bracos: [0.2, 0.2] }) }); tela(); chuva(g, T, [0, 1900], 0.7, 5); }
+  else bilhete(T, u, lin(T, 21.2, 22.6)); });
 
 // 6 — a Lia escuta o metal
 plano(23.5, 28.65, (T, u) => { const [hx, hy] = cabecaLia(300, CHAO_A + 20, KL.a); cam(lerp(3.0, 3.6, ease(u)), hx, hy + 40, 540, 840); cenaA(T, { atores: (g) => lia(300, CHAO_A + 20, KL.a, { vista: 'frente', expr: T < 25.5 ? 'desconfiado' : 'medo', T, olhar: [0.95, -0.1], pisca: piscaLia(T, 2), suor: lin(T, 26, 28), bracos: [0.25, 0.25] }) }); tela(); chuva(g, T, [0, 1900], 0.7, 9); });
@@ -169,7 +172,7 @@ plano(69.15, 70.15, (T, u) => { const [hx, hy] = cabecaLia(520, CHAO_C + 40, KL.
 // 18 — nada
 plano(70.15, 71.3, (T, u) => { cam(lerp(1.15, 1.0, u), 800, 1300); corredor(T, { pisca: 0.6 }); });
 // 19 — o braço bate, as balas caem
-plano(71.3, 76.4, (T, u) => { cam(lerp(1.0, 1.15, u), 540, 1200);
+plano(71.3, 76.4, (T, u) => { const kz = ease(lin(T, 73.4, 73.75)); cam(lerp(1.0, 1.15, u) + 0.35 * kz, 540, lerp(1200, 1330, kz)); tremer(T, T > 71.9 && T < 72.3 ? 10 * (1 - lin(T, 71.9, 72.3)) : 0);   // retenção: soco na prateleira e aproximação nas balas
   corredor(T, { atores: (g) => { lia(560, CHAO_C + 40, KL.c, { vista: 'lado', espelha: true, expr: T > 72.2 ? 'medo' : 'surpreso', T, bracos: [T > 71.9 && T < 72.6 ? 1.2 : 0.3, 0.3], pisca: piscaLia(T) });
     const t0 = 73.3; if (T > t0) for (let i = 0; i < 30; i++) { const tt = T - t0 - hash(i) * 0.35; if (tt < 0) continue; const x0 = 300 + hash(i * 3) * 220, vx = (hash(i * 7) - 0.45) * 520, chao = CHAO_C + 20 + hash(i * 11) * 200, y0 = 1180;
       let y = y0 + 1500 * tt * tt, x = x0 + vx * tt; if (y > chao) { const tb = Math.sqrt((chao - y0) / 1500), d = tt - tb; y = chao - Math.max(0, 360 * d - 1600 * d * d); x = x0 + vx * tb + vx * 0.4 * Math.min(d, 0.6); }
@@ -258,6 +261,8 @@ plano(129.0, TOTAL, (T, u) => {
 function legenda(tn, T) {
   if (T > 128.9) return;
   const gr = GRUPOS.find((x) => tn >= x.ini && tn < x.fim + 0.12); if (!gr) return;
+  const ult = PAL[gr.w[gr.w.length - 1]], pl = (t) => PLANOS.findIndex((x) => t >= x.a && t < x.b);
+  if (tn > ult.f && pl(antigo(tn)) !== pl(antigo(ult.f - 0.01))) return;   // frame a frame: não passar para a cena seguinte
   const ws = gr.w.filter((i) => !PAL[i].sem); if (!ws.length) return;
   g.font = 'bold 84px "Inter Display", sans-serif'; g.textBaseline = 'alphabetic';
   const sp = 22, larg = ws.map((i) => g.measureText(PAL[i].p).width), tot = larg.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), esc = Math.min(1, 760 / tot);
@@ -271,8 +276,8 @@ function legenda(tn, T) {
 // aviso "use fone" durante o bordão (analista de retenção): pequeno, no alto, sem cobrir a roleta nem a legenda
 function fone(tn) {
   const a = ease(lin(tn, 0.15, 0.45)) * (1 - ease(lin(tn, 2.6, 2.95))); if (a <= 0) return;
-  g.save(); g.globalAlpha = a; ret(g, 380, 70, 320, 84, 'rgba(10,8,14,.72)', 0, 42);
-  g.font = 'bold 44px "Inter Display", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f2f2ea'; g.fillText('🎧 use fone', 540, 113); g.restore();
+  g.save(); g.globalAlpha = a; ret(g, 380, 185, 320, 84, 'rgba(10,8,14,.72)', 0, 42);
+  g.font = 'bold 44px "Inter Display", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f2f2ea'; g.fillText('🎧 use fone', 540, 228); g.restore();
 }
 function render(t) {
   const tn = INI + t, T = antigo(tn); SHK = [0, 0];

@@ -71,19 +71,19 @@ f.append(f"[{quarto}]atrim=0:9,volume=0.6,afade=t=in:d=0.3,afade=t=out:st=8:d=1,
 # trilha: drone grave abafado, mais alto na tensão, some no preto e no fim
 f.append(f"[{dro}]atrim=0:{DUR},lowpass=f=1800,volume='{faixas([(5.3, 23.5, 0.22), (23.5, 59.4, 0.32), (59.4, 93.4, 0.28), (93.4, 108.1, 0.28), (109.4, 128.4, 0.34), (129.0, 135, 0.25)])}':eval=frame[dro]")
 # --- efeitos (tempo, volume, trecho, filtros) --- (revisados pelo diretor de áudio)
-evs(rua, [(5.25, 1.0, 60.0, 63.2, 'lowpass=f=3000,afade=t=out:st=2.2:d=1')])          # ônibus passando colado
+evs(rua, [(5.25, 0.6, 60.0, 63.2, 'lowpass=f=3000,afade=t=out:st=2.2:d=1')])          # ônibus passando colado
 evs(wh1, [(6.1, 0.4, None, None, '')])
 evs(tes, [(t, 0.55, 0.45, 0.75, 'highpass=f=1500,asetrate=48000*1.25,aresample=48000') for t in (24.6, 25.4, 26.0, 26.9, 27.6)])   # tesoura abrindo/fechando
-evs(st2, [(28.85, 0.35, None, None, ''), (103.85, 0.45, None, None, '')])
+evs(st2, [(28.85, 0.35, None, None, ''), (103.85, 0.25, None, None, '')])
 evs(fus, [(39.75, 0.8, 0.0, 2.9, 'afade=t=out:st=2.4:d=0.5'), (57.98, 0.4, 0.0, 0.25, 'highpass=f=400')])   # poste piscando; motor da porta
 BAT = 'lowpass=f=1200'
-evs(cor2, [(t, 0.5, None, None, BAT) for t in [42.6 + i * 0.75 for i in range(7)] + [94.7 + i * 0.6 for i in range(8)]] + [(111.1 + i * 0.55, 0.45, None, None, BAT) for i in range(6)])
+evs(cor2, [(t, 0.5, None, None, BAT) for t in [42.6 + i * 0.75 for i in range(6)] + [94.7 + i * 0.6 for i in range(8)]] + [(111.1 + i * 0.55, 0.45, None, None, BAT) for i in range(6)])
 evs(res, [(42.7, 0.6, 3.0, 5.4, 'afade=t=in:d=0.2,afade=t=out:st=2:d=0.4'), (54.9, 1.5, 8.0, 10.0, 'afade=t=out:st=1.5:d=0.5')])
 # salto no asfalto molhado: um toque a cada 0,7 s (o pé toca o chão a cada C/2 na animação)
 evs(toc, [(48.0 + i * 0.7 - 0.01, [0.45, 0.5, 0.55, 0.55, 0.5, 0.45, 0.35, 0.25][i], *[(0.12, 0.30), (0.375, 0.55), (0.625, 0.80)][i % 3], 'highpass=f=900,equalizer=f=3500:t=q:w=1:g=4,aecho=0.8:0.5:40|90:0.3|0.15') for i in range(8)])
 evs(wh3, [(57.9, 0.6, None, None, 'highpass=f=300,lowpass=f=2500')])                            # porta automática
-evs(gl1, [(61.1, 0.3, None, None, 'afade=t=out:st=0.12:d=0.1'), (66.9, 0.7, None, None, ''), (76.4, 0.35, None, None, ''), (109.4, 0.3, None, None, '')])
-evs(hit, [(67.7, 0.55, None, None, 'afade=t=out:st=0.12:d=0.3'), (93.45, 0.7, None, None, 'afade=t=out:st=0.12:d=0.3')])
+evs(gl1, [(61.1, 0.3, None, None, 'afade=t=out:st=0.12:d=0.1'), (66.9, 0.35, None, None, ''), (76.4, 0.35, None, None, ''), (109.4, 0.3, None, None, '')])
+evs(hit, [(67.7, 0.55, None, None, 'afade=t=out:st=0.12:d=0.3'), (93.45, 0.5, None, None, 'afade=t=out:st=0.12:d=0.3')])
 evs(wh1, [(69.1, 0.7, None, None, ''), (117.15, 0.6, None, None, '')])
 evs(pan, [(71.95, 0.9, None, None, '')])
 evs(cor, [(73.85, 0.8, 1.0, 2.4, 'highpass=f=2500,afade=t=out:st=1:d=0.4'), (117.95, 0.55, 3.0, 4.2, 'highpass=f=2500,afade=t=out:st=0.8:d=0.4')])   # balas tocando o chão
@@ -100,27 +100,27 @@ evs(buz, [(t, 1.0, 2.0, 2.2, 'highpass=f=120,volume=10,afade=t=in:d=0.01,afade=t
 evs(st1, [(93.5, 0.3, None, None, '')])
 evs(wh2, [(94.6, 0.6, None, None, '')])
 evs(ri2, [(97.8, 0.35, None, None, '')])
-evs(ri3, [(105.6, 0.22, None, None, 'afade=t=in:d=1.5')])
+evs(ri3, [(105.6, 0.10, None, None, 'afade=t=in:d=1.5')])
 evs(boom, [(114.35, 0.9, None, None, ''), (129.0, 0.5, None, None, '')])
-evs(drop, [(108.05, 0.45, None, None, 'afade=t=out:st=0.35:d=0.2')])
+evs(drop, [(108.05, 0.25, None, None, 'afade=t=out:st=0.35:d=0.2')])
 evs(car, [(120.25, 0.9, None, None, 'lowpass=f=4000')])                                         # porta batendo
 evs(toc, [(120.25, 0.6, 0.12, 0.35, 'lowpass=f=2500')])
 evs(tes, [(120.95, 0.7, 0.0, 0.35, 'highpass=f=800')])                                           # chave
 evs(tranca, [(121.45, 0.7, 0.0, 0.8, 'afade=t=out:st=0.6:d=0.2')])                                # tranca
 evs(st3, [(126.35, 0.35, None, None, '')])
 evs(gl3, [(129.0, 0.25, None, None, 'afade=t=out:st=1.5:d=0.8')])
-evs(tvoff, [(134.3, 0.6, None, None, '')])                                                      # a TV da roleta desliga
+evs(tvoff, [(133.6, 0.6, None, None, '')])                                                      # a TV da roleta desliga
 # tesoura: o "clac" do trecho está em +0,215 s, então entra antes do brilho
-evs(tes, [(28.70, 0.8, 0.45, 0.8, 'highpass=f=2000'), (103.63, 0.9, 0.45, 0.8, 'highpass=f=1500'), (104.09, 0.55, 0.45, 0.8, 'highpass=f=1500')])
+evs(tes, [(28.70, 0.8, 0.45, 0.8, 'highpass=f=2000'), (103.63, 0.45, 0.45, 0.8, 'highpass=f=2500'), (104.09, 0.55, 0.45, 0.8, 'highpass=f=1500')])
 for src, lista in PEND.items():
     for nome, it in zip(uso(src, len(lista)), lista): mix.append(ev(nome, *it))
 # --- mistura: trilha e efeitos abaixam sob a voz ---
 SEM_VOZ = bool(os.environ.get('SEM_VOZ'))   # SEM_VOZ=1 → só efeitos/chuva/trilha, para o criador gravar a narração por cima
-f.append(f"[{voz}]aformat=channel_layouts=stereo,volume='{'0' if SEM_VOZ else '1'}':eval=frame,asplit=2[vz][vk]")
+f.append(f"[{voz}]apad,atrim=0:{DUR},aformat=channel_layouts=stereo,volume='{'0' if SEM_VOZ else '1'}':eval=frame,asplit=2[vz][vk]")
 f.append(''.join(mix) + f'amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{DUR}[fx]')
 # nos sussurros "no ouvido" o fundo abaixa mais 6 dB (diretor de áudio: senão o sussurro some no celular)
 OUV = '+'.join(f'between(t,{a:.2f},{b:.2f})' for a, b in OUVIDO)
-f.append(f"[dro][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo,volume='if({OUV},0.5,1)':eval=frame[bed]")
+f.append(f"[dro][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo,volume='if({OUV},0.35,1)':eval=frame[bed]")
 f.append('[bed][vk]sidechaincompress=threshold=0.1:ratio=2.5:attack=60:release=700:knee=4[duck]')
 f.append(f'[vz]apad,atrim=0:{DUR}[v2]')
 f.append(f'[duck][v2]amix=inputs=2:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000,afade=t=out:st={DUR - 1.2}:d=1.2[s]')

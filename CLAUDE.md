@@ -86,6 +86,12 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - Sempre explicar antes de executar ("Me fale antes de executar sempre").
 - **SEMPRE usar a equipe de agentes** (definida pelo criador em 19/12/2026). Nada vai para o criador sem o APROVADO
   dos revisores. Cada agente recebe o contexto do episódio e responde em português.
+  **ECONOMIA DE TOKENS (regra do criador, 19/12/2026 — os agentes estouraram o limite de 5 h):**
+  (1) equipe COMPLETA só na versão final de cada entrega; (2) nas correções, só os revisores da área mexida
+  (mexeu no som → só o diretor de áudio; mexeu na legenda → roteirista + frame a frame etc.); (3) imagens em
+  folhas de contato pequenas e só dos trechos que mudaram; (4) modelo mais leve (sonnet/haiku) nas conferências
+  simples ("a correção X ficou certa?"), o modelo forte na análise completa; (5) respostas curtas: APROVADO ou a correção;
+  (6) se o limite estourar, continuar os agentes salvos (SendMessage) depois que ele voltar, sem começar do zero.
   **Revisores (antes de toda entrega: vídeo, teste, som, capa):**
   1. **Inspetor de qualidade** — qualidade visual geral, acabamento, erros, consistência com o kit e a direção de arte.
   2. **Diretor de áudio** — voz × fundo, LUFS, pico, sincronia, pronúncia; reprova voz inaudível.

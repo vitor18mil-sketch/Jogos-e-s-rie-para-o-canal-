@@ -99,6 +99,14 @@
    55.7
   ],
   [
+   52.895,
+   59.38
+  ],
+  [
+   52.91,
+   61.15
+  ],
+  [
    52.92,
    61.2
   ],
@@ -223,6 +231,18 @@
    120.3
   ],
   [
+   112.51,
+   120.9
+  ],
+  [
+   113.33,
+   121.45
+  ],
+  [
+   114.07,
+   122.0
+  ],
+  [
    114.22,
    122.9
   ],
@@ -281,7 +301,7 @@
    "ini_old": 13.4,
    "fim_old": 17.0,
    "ela": false,
-   "texto": "No vidro do ponto, alguém colou um **bilhete**… em português.",
+   "texto": "No vidro do ponto, alguém colou um **bilhete**… em português?",
    "ini": 12.46,
    "fim": 16.0
   },
