@@ -48,11 +48,12 @@ function agenda(cfg) {
   const nM = cfg.monstros.length;
   if (cfg._ag) return cfg._ag;
   cfg._ag = cfg.modo === 'noite'
-    ? { cur: [pulos(-1, 2.75, ALVO_V, cfg.escolhido, nM, 3.1), pulos(1, 3.55, ALVO_S, cfg.escolhido2, nM, 9.7)], travas: [2.75, 3.55] }
-    : { cur: [pulos(0, 3.0, ALVO_DIA, cfg.escolhido, nM, 5.3)], travas: [3.0] };
+    ? (() => { const [a, b] = cfg.travas || [2.75, 3.55]; return { cur: [pulos(-1, a, ALVO_V, cfg.escolhido, nM, 3.1), pulos(1, b, ALVO_S, cfg.escolhido2, nM, 9.7)], travas: [a, b] }; })()
+    : (() => { const [a] = cfg.travas || [3.0]; return { cur: [pulos(0, a, ALVO_DIA, cfg.escolhido, nM, 5.3)], travas: [a] }; })();
   return cfg._ag;
 }
-export const TVS_DUR = (cfg) => cfg.modo === 'noite' ? 5.2 : 4.4;
+// cfg.travas: tempo(s) em que a TV trava (casar com a voz dizendo o nome); cfg.nomes / cfg.subs: teletexto na TV travada
+export const TVS_DUR = (cfg) => { const tr = cfg.travas || (cfg.modo === 'noite' ? [2.75, 3.55] : [3.0]); return tr[tr.length - 1] + (cfg.modo === 'noite' ? 1.65 : 1.4); };
 export function tiquesTVs(cfg) { const a = agenda(cfg); return { cliques: a.cur.flatMap((c) => c.map((p) => p.t)).sort((x, y) => x - y), travas: a.travas, liga: ini - 0.45 }; }
 
 // ---------- desenho ----------
@@ -105,6 +106,13 @@ function tela(g, w, h, est, T, i, cfg) {
   g.fillStyle = 'rgba(0,0,0,.28)'; const passo = Math.max(3, sh / 60); for (let ly = y + ((T * 40) % passo); ly < y + sh; ly += passo) g.fillRect(x, ly, sw, passo * 0.45);
   const bv = g.createRadialGradient(x + sw / 2, y + sh / 2, Math.min(sw, sh) * 0.3, x + sw / 2, y + sh / 2, Math.max(sw, sh) * 0.75); bv.addColorStop(0, 'rgba(0,0,0,0)'); bv.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = bv; g.fillRect(x, y, sw, sh);
   const br = g.createLinearGradient(x, y, x + sw * 0.6, y + sh * 0.6); br.addColorStop(0, 'rgba(255,255,255,.16)'); br.addColorStop(0.5, 'rgba(255,255,255,0)'); g.fillStyle = br; g.fillRect(x, y, sw, sh);
+  if (est.nome && est.kNome > 0) {   // teletexto com o nome, digitado letra a letra
+    const by = y + sh * 0.7, n = Math.ceil(est.nome.length * Math.min(1, est.kNome * 1.6)), m = Math.ceil((est.sub || '').length * Math.max(0, Math.min(1, est.kNome * 1.6 - 0.6)));
+    g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(x, by, sw, sh * 0.3);
+    g.fillStyle = '#7dff8a'; g.shadowColor = '#7dff8a'; g.shadowBlur = 10; g.textAlign = 'center';
+    g.font = `bold ${Math.round(sh * 0.11)}px "JetBrains Mono", monospace`; g.fillText(est.nome.slice(0, n).toUpperCase() + (n < est.nome.length && Math.floor(est.kNome * 12) % 2 ? '█' : ''), x + sw / 2, by + sh * 0.13);
+    g.font = `${Math.round(sh * 0.065)}px "JetBrains Mono", monospace`; g.fillStyle = '#c8ffd0'; g.fillText((est.sub || '').slice(0, m), x + sw / 2, by + sh * 0.235); g.shadowBlur = 0; g.textAlign = 'left';
+  }
   if (est.osd) { g.font = `bold ${Math.round(sh * 0.1)}px "JetBrains Mono", monospace`; g.fillStyle = '#7dff8a'; g.shadowColor = '#7dff8a'; g.shadowBlur = 8; g.fillText(est.osd, x + sw * 0.07, y + sh * 0.17); g.shadowBlur = 0; }
   g.restore();
 }
@@ -133,7 +141,7 @@ export function roletaTVs(g, T, cfg) {
   A.cur.forEach((cur, ci) => {
     let p = null; for (const q of cur) if (q.t <= T) p = q;
     const tr = travas[ci];
-    if (p) { const e = ests[p.tv]; if (noite) e.fundo = ci === 0 ? ['#7a2a22', '#1e0707'] : ['#2a4f86', '#081226']; e.tipo = 'monstro'; e.m = p.m; e.flash = Math.max(0, 0.55 - (T - p.t) * 6); e.estavel = T >= tr; e.osd = 'CH ' + String(CANAL[p.tv]).padStart(2, '0');
+    if (p) { const e = ests[p.tv]; if (noite) e.fundo = ci === 0 ? ['#7a2a22', '#1e0707'] : ['#2a4f86', '#081226']; e.tipo = 'monstro'; e.m = p.m; if (cfg.nomes && T >= tr) { e.nome = cfg.nomes[ci]; e.sub = cfg.subs && cfg.subs[ci]; e.kNome = (T - tr - 0.25) / 0.9; } e.flash = Math.max(0, 0.55 - (T - p.t) * 6); e.estavel = T >= tr; e.osd = 'CH ' + String(CANAL[p.tv]).padStart(2, '0');
       if (T >= tr) { e.flash = Math.max(e.flash, 1 - (T - tr) * 4);  travadas.push({ i: p.tv, tr, ci }); } }
   });
   // depois da última trava as outras apagam

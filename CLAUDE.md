@@ -69,7 +69,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - Kit pronto (18/12/2026): protagonistas `producao/kit/protagonistas.js` (aprovados), 8 monstros `producao/kit/monstros.js`
   (Curupira, Cuca, Kuchisake-onna, Banshee, Minotauro, SCP-173, Smiler, O Comprido), roleta `producao/comum/roleta_tvs.js`
   (demo `producao/vinheta-tvs/`, som `som.py`, sons `sons/11_roleta_tvs_freesound_CC0/`).
-- Meio-dia 01: Kuchisake-onna com a Lia, roteiro `episodios/tvs-01-kuchisake.md` v2 (aguardando narração do criador).
+- Meio-dia 01: Kuchisake-onna com a Lia, roteiro `episodios/tvs-01-kuchisake.md` v2. **v1 montada (19/12/2026)** em `producao/tvs-01-kuchisake/`
+  (voz `voz.py` → `gera_dados.py` → `index.html`; som `python3 producao/tvs-01-kuchisake/som.py`; render `sh producao/render.sh tvs-01-kuchisake video 0 135 <saída>`). Aguardando aprovação.
 - **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** na roleta só o bordão + o nome, nada
   sobre o monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
   final sem resolver + pergunta de duas opções; ~1min50–2min; voz grave controlada, ~120 palavras/min.

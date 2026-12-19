@@ -37,7 +37,7 @@ nar = carrega(os.path.join(A, 'audio/narrador.m4a'))
 W = json.load(open(os.path.join(A, 'audio/narrador_palavras.json')))
 fr = int(0.01 * SR); ener = np.array([np.sqrt((nar[i:i + fr] ** 2).mean()) for i in range(0, len(nar), fr)])
 def corte(i):  # ponto mais silencioso entre o fim da palavra i e o começo da i+1
-    a = W[i][2] - 0.06; b = (W[i + 1][1] if i + 1 < len(W) else W[i][2] + 0.3) + 0.04
+    a = W[i][2] - 0.06; b = (W[i + 1][1] if i + 1 < len(W) else W[i][2] + 0.3)
     ia, ib = int(a * 100), max(int(a * 100) + 1, int(b * 100)); return (ia + int(np.argmin(ener[ia:ib]))) / 100
 
 # pausa extra depois da palavra (índice → segundos); 'ELA:n' encaixa a fala n dela ali

@@ -188,21 +188,26 @@ function kuchisake(g, o) {
   g.beginPath(); g.roundRect(-26, -572, 52, 42, 6); pinta(g, '#3a3036', 5); g.beginPath(); g.roundRect(-14, -560, 28, 18, 3); g.fillStyle = casacoS; g.fill();
   forma(g, [[30, -540], [52, -440], [74, -446], [56, -540]]); pinta(g, casacoS, 5);
   // braço esquerdo (da tela) segurando a tesoura, solto ao lado do corpo
-  tubo(g, [[-112, -750], [-150, -620], [-158, -480]], 52, casaco, casacoS);
+  const alta = o.tesoura === 'alta', ab = (o.abre || 0) * 0.32;
+  const desenhaMaoTesoura = () => {
+  if (alta) tubo(g, [[-112, -750], [-176, -640], [-96, -700]], 52, casaco, casacoS); else tubo(g, [[-112, -750], [-150, -620], [-158, -480]], 52, casaco, casacoS);
   // tesoura grande
-  g.save(); g.translate(-160, -440); g.rotate(0.06 + Math.sin(t * 1.1) * 0.02);
-  for (const s of [-1, 1]) { forma(g, [[s * 4, 0], [s * 16, 40], [s * 8, 220], [s * -2, 236], [s * -6, 40]]); pinta(g, s > 0 ? '#c8ccd2' : '#9aa0a8', 5); }
+  g.save(); if (alta) { g.translate(-90, -730); g.rotate(Math.PI + 0.25); } else { g.translate(-160, -440); g.rotate(0.06 + Math.sin(t * 1.1) * 0.02); }
+  for (const s of [-1, 1]) { g.save(); g.rotate(s * ab); forma(g, [[s * 4, 0], [s * 16, 40], [s * 8, 220], [s * -2, 236], [s * -6, 40]]); pinta(g, s > 0 ? '#c8ccd2' : '#9aa0a8', 5); g.restore(); }
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 50); g.lineTo(6, 200); g.stroke();
   for (const s of [-1, 1]) { elip(g, s * 22, -24, 18, 24); g.strokeStyle = L; g.lineWidth = 16; g.stroke(); g.strokeStyle = '#2a2a30'; g.lineWidth = 8; g.stroke(); }
   elip(g, 0, 8, 7, 7); pinta(g, '#7a7f88', 3);
   g.restore();
-  elip(g, -158, -462, 26, 22); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 4; g.beginPath(); g.moveTo(-176, -452); g.lineTo(-150, -448); g.stroke();
+  if (alta) { elip(g, -96, -716, 26, 22); pinta(g, pele, 5); } else { elip(g, -158, -462, 26, 22); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 4; g.beginPath(); g.moveTo(-176, -452); g.lineTo(-150, -448); g.stroke(); }
+  };
+  if (!alta) desenhaMaoTesoura();
   // pescoço e cabeça
-  tubo(g, [[0, -790], [0, -820]], 46, peleS);
+  tubo(g, [[0, -790], [0, -820]], 46, '#8a7f86');
   elip(g, 0, -890, 72, 90); g.fillStyle = peleS; g.fill(); g.save(); elip(g, 0, -890, 72, 90); g.clip(); elip(g, -10, -900, 72, 90); g.fillStyle = pele; g.fill(); g.restore(); elip(g, 0, -890, 72, 90); g.strokeStyle = L; g.lineWidth = 7; g.stroke();
   // olheiras e olhos arregalados, íris vermelha pequena
   g.fillStyle = 'rgba(90,60,110,.35)'; for (const s of [-1, 1]) { elip(g, s * 30, -884, 26, 14); g.fill(); }
   for (const s of [-1, 1]) { elip(g, s * 30, -900, 24, 16); pinta(g, '#fbf6f0', 5); g.save(); g.shadowColor = '#ff2a2a'; g.shadowBlur = 16; elip(g, s * 30 + Math.sin(t * 0.7) * 3, -900, 7, 7); g.fillStyle = '#d4161e'; g.fill(); g.restore(); elip(g, s * 30 + Math.sin(t * 0.7) * 3, -900, 3, 3); g.fillStyle = L; g.fill();
+    if (o.pisca > 0) { g.save(); elip(g, s * 30, -900, 25, 17); g.clip(); g.fillStyle = pele; g.fillRect(s * 30 - 26, -918, 52, 34 * Math.min(1, o.pisca)); g.strokeStyle = L; g.lineWidth = 5; g.beginPath(); g.moveTo(s * 30 - 26, -918 + 34 * Math.min(1, o.pisca)); g.lineTo(s * 30 + 26, -918 + 34 * Math.min(1, o.pisca)); g.stroke(); g.restore(); }
     g.strokeStyle = L; g.lineWidth = 7; g.beginPath(); g.moveTo(s * 8, -918); g.quadraticCurveTo(s * 30, -926, s * 56, -912); g.stroke(); }
   // máscara cirúrgica (e o corte que escapa pelas bordas)
   g.strokeStyle = '#d9dde0'; g.lineWidth = 4; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 62, -856); g.quadraticCurveTo(s * 80, -870, s * 72, -900); g.stroke(); }
@@ -216,8 +221,11 @@ function kuchisake(g, o) {
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(s * (68 + i * 6), -920); g.quadraticCurveTo(s * (80 + i * 4), -800, s * (78 + i * 4) + sw * 0.5, -640); g.stroke(); }
   g.strokeStyle = 'rgba(160,150,200,.5)'; g.lineWidth = 6; g.beginPath(); g.arc(0, -930, 70, -2.6, -0.6); g.stroke();
   // braço direito (da tela) levando a mão à máscara
-  tubo(g, [[112, -750], [176, -650], [100, -820]], 50, casaco, casacoS, -1);
-  g.save(); g.translate(78, -836); g.rotate(-0.4); g.beginPath(); g.roundRect(-14, -24, 34, 44, 12); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-12, -14 + i * 12); g.lineTo(-2, -14 + i * 12); g.stroke(); } g.restore();
+  if (o.maoMascara === false) { tubo(g, [[112, -750], [150, -620], [156, -480]], 50, casaco, casacoS, -1); elip(g, 156, -462, 24, 22); pinta(g, pele, 5); }
+  else { const pu = (o.puxa || 0) * 26;
+  tubo(g, [[112, -750], [176, -650 + pu], [100, -820 + pu]], 50, casaco, casacoS, -1);
+  g.save(); g.translate(78, -836 + pu); g.rotate(-0.4); g.beginPath(); g.roundRect(-14, -24, 34, 44, 12); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-12, -14 + i * 12); g.lineTo(-2, -14 + i * 12); g.stroke(); } g.restore(); }
+  if (alta) desenhaMaoTesoura();
   g.restore();
 }
 
