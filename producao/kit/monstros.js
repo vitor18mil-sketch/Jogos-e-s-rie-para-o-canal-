@@ -164,22 +164,26 @@ function cuca(g, o) {
 function kuchisake(g, o) {
   const t = o.t || 0, r = Math.sin(t * 1.6) * 3;
   const casaco = '#c9b48a', casacoS = '#a08c66', pele = '#efe4dc', peleS = '#d2c4bc', cab = '#221f2e', cabL = '#575272';
-  sombraChao(g, 150);
-  // pernas e sapatos
-  for (const s of [-1, 1]) { tubo(g, [[s * 34, -280], [s * 36, -150], [s * 38, -46]], 34, '#2a2430', '#1a161e');
-    forma(g, [[s * 38 - 22, -50], [s * 38 + 22, -50], [s * 38 + 26 * s, -8], [s * 38 + 30 * s, 4], [s * 38 - 26 * s, 4]]); pinta(g, '#9a1f2a', 5); }
-  g.save(); g.translate(0, r);
+  const ag = o.agacha ? 1 : 0, dyA = ag * 230;
+  sombraChao(g, ag ? 190 : 150);
+  // pernas e sapatos (em pé, ou agachada: joelhos dobrados para os lados, sob o casaco)
+  for (const s of [-1, 1]) { const fx = ag ? s * 96 : s * 38;
+    if (ag) tubo(g, [[s * 40, -150], [s * 132, -170], [fx, -46]], 34, '#2a2430', '#1a161e'); else tubo(g, [[s * 34, -280], [s * 36, -150], [s * 38, -46]], 34, '#2a2430', '#1a161e');
+    forma(g, [[fx - 22, -50], [fx + 22, -50], [fx + 26 * s, -8], [fx + 30 * s, 4], [fx - 26 * s, 4]]); pinta(g, '#9a1f2a', 5); }
+  g.save(); g.translate(0, r + dyA);
   // cabelo de trás (longo e liso até a cintura)
   const sw = Math.sin(t * 1.3) * 6;
   const cabTras = [[-96, -940], [-150, -800, -158 + sw, -560], [-80, -540], [0, -560], [80, -540], [158 + sw, -560], [150, -800, 96, -940], [0, -1000]];
   cel(g, cabTras, cab, '#100e16', 10, 6);
   g.save(); forma(g, cabTras); g.clip(); g.strokeStyle = cabL; g.lineWidth = 3; for (let i = 0; i < 12; i++) { const x = -140 + i * 25; g.beginPath(); g.moveTo(x * 0.6, -960); g.quadraticCurveTo(x * 1.05, -760, x + sw, -560); g.stroke(); } g.restore();
+  tubo(g, [[0, -770], [0, -830]], 50, '#b9aaa6', '#9a8c8a');
   // casaco
   const cs = [[-118, -770], [-150, -500, -176, -240], [0, -226], [176, -240], [150, -500, 118, -770], [40, -790], [-40, -790]];
   cel(g, cs, casaco, casacoS, 18, 10);
   g.save(); forma(g, cs); g.clip();
   g.strokeStyle = casacoS; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -560); g.lineTo(-10, -230); g.moveTo(-60, -520); g.quadraticCurveTo(-70, -380, -90, -240); g.moveTo(80, -520); g.quadraticCurveTo(96, -380, 110, -240); g.stroke();
   g.restore();
+  for (const s of [-1, 1]) { elip(g, s * 104, -746, 46, 38); pinta(g, casaco, 6); }
   // lapelas e gola levantada
   for (const s of [-1, 1]) { cel(g, [[s * 12, -560], [s * 92, -770], [s * 70, -820], [s * 40, -800], [s * 30, -700]], casaco, casacoS, 6 * s, 6); }
   for (const [x, y] of [[-34, -640], [34, -640], [-38, -590], [38, -590]]) { elip(g, x, y, 9, 9); pinta(g, '#5a4630', 4); }
@@ -198,11 +202,13 @@ function kuchisake(g, o) {
   for (const s of [-1, 1]) { elip(g, s * 22, -24, 18, 24); g.strokeStyle = L; g.lineWidth = 16; g.stroke(); g.strokeStyle = '#2a2a30'; g.lineWidth = 8; g.stroke(); }
   elip(g, 0, 8, 7, 7); pinta(g, '#7a7f88', 3);
   g.restore();
-  if (alta) { elip(g, -96, -716, 26, 22); pinta(g, pele, 5); } else { elip(g, -158, -462, 26, 22); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 4; g.beginPath(); g.moveTo(-176, -452); g.lineTo(-150, -448); g.stroke(); }
+  const punho = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.roundRect(-30, -24, 60, 50, 16); pinta(g, pele, 5);
+    g.strokeStyle = L; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-28 + i * 0, -8 + i * 13); g.quadraticCurveTo(-14, -12 + i * 13, -4, -6 + i * 13); g.stroke(); }
+    g.beginPath(); g.ellipse(18, -20, 14, 11, 0.5, 0, 6.3); g.fillStyle = peleS; g.fill(); g.stroke(); g.restore(); };
+  if (alta) punho(-96, -716, Math.PI + 0.25); else punho(-160, -462, 0.06);
   };
   if (!alta) desenhaMaoTesoura();
-  // pescoço e cabeça
-  tubo(g, [[0, -790], [0, -820]], 46, '#8a7f86');
+  // cabeça
   elip(g, 0, -890, 72, 90); g.fillStyle = peleS; g.fill(); g.save(); elip(g, 0, -890, 72, 90); g.clip(); elip(g, -10, -900, 72, 90); g.fillStyle = pele; g.fill(); g.restore(); elip(g, 0, -890, 72, 90); g.strokeStyle = L; g.lineWidth = 7; g.stroke();
   // olheiras e olhos arregalados, íris vermelha pequena
   g.fillStyle = 'rgba(90,60,110,.35)'; for (const s of [-1, 1]) { elip(g, s * 30, -884, 26, 14); g.fill(); }
@@ -219,9 +225,11 @@ function kuchisake(g, o) {
   for (const s of [-1, 1]) { cel(g, [[s * 64, -950], [s * 86, -880, s * 92 + sw * 0.5, -620], [s * 64, -610], [s * 64, -760, s * 58, -880]], cab, '#07060a', 4 * s, 4); }
   g.strokeStyle = cabL; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-50 + i * 24, -976); g.lineTo(-52 + i * 24, -932); g.stroke(); }
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(s * (68 + i * 6), -920); g.quadraticCurveTo(s * (80 + i * 4), -800, s * (78 + i * 4) + sw * 0.5, -640); g.stroke(); }
-  g.strokeStyle = 'rgba(160,150,200,.5)'; g.lineWidth = 6; g.beginPath(); g.arc(0, -930, 70, -2.6, -0.6); g.stroke();
+  g.strokeStyle = 'rgba(160,150,200,.22)'; g.lineWidth = 4; g.beginPath(); g.arc(-14, -930, 62, -2.4, -1.5); g.stroke();
   // braço direito (da tela) levando a mão à máscara
-  if (o.maoMascara === false) { tubo(g, [[112, -750], [150, -620], [156, -480]], 50, casaco, casacoS, -1); elip(g, 156, -462, 24, 22); pinta(g, pele, 5); }
+  if (ag) { const mx = 170 + (o.maoX || 0), my = -250 + (o.maoY || 0); tubo(g, [[112, -750], [200 + (o.maoX || 0) * 0.3, -540], [mx, my]], 50, casaco, casacoS, -1);
+    g.save(); g.translate(mx, my + 14); g.beginPath(); g.roundRect(-26, -18, 52, 40, 14); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-16 + i * 14, 8); g.lineTo(-16 + i * 14, 24); g.stroke(); } g.restore(); }
+  else if (o.maoMascara === false) { tubo(g, [[112, -750], [150, -620], [156, -480]], 50, casaco, casacoS, -1); g.save(); g.translate(156, -462); g.beginPath(); g.roundRect(-24, -22, 48, 48, 14); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-12 + i * 12, 8); g.lineTo(-12 + i * 12, 24); g.stroke(); } g.restore(); }
   else { const pu = (o.puxa || 0) * 26;
   tubo(g, [[112, -750], [176, -650 + pu], [100, -820 + pu]], 50, casaco, casacoS, -1);
   g.save(); g.translate(78, -836 + pu); g.rotate(-0.4); g.beginPath(); g.roundRect(-14, -24, 34, 44, 12); pinta(g, pele, 5); g.strokeStyle = L; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-12, -14 + i * 12); g.lineTo(-2, -14 + i * 12); g.stroke(); } g.restore(); }

@@ -61,7 +61,8 @@ function rosto(g, P, o, fx = 0) {
   const ab = { grito: 1, surpreso: 0.55, choro: 0.5, medo: 0.22 }[e] ?? 0, abre = Math.max(ab, fala * 0.8);
   g.lineCap = 'round'; g.lineJoin = 'round';
   if (abre < 0.08) { g.strokeStyle = LINHA; g.lineWidth = 7; g.beginPath();
-    if (e === 'sorriso' || e === 'alivio') { g.moveTo(mx - 28, my - 6); g.quadraticCurveTo(mx, my + 18, mx + 28, my - 6); }
+    if (e === 'sorriso') { g.moveTo(mx - 28, my - 6); g.quadraticCurveTo(mx, my + 18, mx + 28, my - 6); }
+    else if (e === 'alivio') { g.stroke(); g.beginPath(); g.ellipse(mx, my + 2, 11, 9, 0, 0, 6.3); g.fillStyle = '#3b0f14'; g.fill(); }
     else if (e === 'desconfiado') { g.moveTo(mx - 22, my + 4); g.lineTo(mx + 20, my - 4); }
     else { g.moveTo(mx - 18, my + 2); g.quadraticCurveTo(mx, my + 6, mx + 18, my + 2); }
     g.stroke(); }

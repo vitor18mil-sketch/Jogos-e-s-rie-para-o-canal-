@@ -335,7 +335,8 @@ export function ruaLonga(g, T, o = {}) {
   for (const ob of o.objetos || []) itens.push(ob);
   itens.sort((a, b) => b.z - a.z); for (const it of itens) it.f(g, P);
   // reflexos no asfalto molhado
-  g.save(); g.globalCompositeOperation = 'lighter'; for (const z of [10, 24, 38, 52]) { const on = (o.postes && o.postes[z] !== undefined) ? o.postes[z] : 1; const [x, y] = P(3.3, 0, z), [, y2] = P(3.3, 0, z - 3); const gr = g.createLinearGradient(0, y, 0, y2); gr.addColorStop(0, `rgba(220,235,255,${0.45 * on})`); gr.addColorStop(1, 'rgba(220,235,255,0)'); g.fillStyle = gr; g.fillRect(x - 0.3 * P.e(z), y, 0.6 * P.e(z), y2 - y); } g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; for (const z of [10, 24, 38, 52]) { const on = (o.postes && o.postes[z] !== undefined) ? o.postes[z] : 1; const [x, y] = P(3.3, 0, z), [, y2] = P(3.3, 0, z - 3); const gr = g.createLinearGradient(0, y, 0, y2); gr.addColorStop(0, `rgba(220,235,255,${0.45 * on})`); gr.addColorStop(1, 'rgba(220,235,255,0)'); g.save(); g.translate(x, (y + y2) / 2); g.scale(0.32 * P.e(z), Math.max(1, (y2 - y) / 2)); const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1); rg.addColorStop(0, `rgba(220,235,255,${0.4 * on})`); rg.addColorStop(0.5, `rgba(200,220,255,${0.16 * on})`); rg.addColorStop(1, 'rgba(200,220,255,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); } g.restore();
+  { const hz = P.hz, ng = g.createLinearGradient(0, hz - 260, 0, hz + 200); ng.addColorStop(0, 'rgba(60,72,110,0)'); ng.addColorStop(0.55, 'rgba(60,72,110,.55)'); ng.addColorStop(1, 'rgba(60,72,110,0)'); g.fillStyle = ng; g.fillRect(0, hz - 260, 1080, 460); }
   noite(g, luzes, o.escuro ?? 0.8);
   if (o.frente) o.frente(g, P);
   if (o.chuva !== false) chuva(g, T, [hz + 200, 1900], 1, 21);

@@ -73,7 +73,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (voz `voz.py` → `gera_dados.py` → `index.html`; som `python3 producao/tvs-01-kuchisake/som.py`; render `sh producao/render.sh tvs-01-kuchisake video 0 135 <saída>`). v1 reprovada (feia, suja, pernas flutuando).
   **v2 montada (19/12/2026) no estilo "palco de frente"** (`palco.js`): cenários de frente com contorno grosso, texturas e muitos objetos,
   luz por `noite()` (escuro com buracos de luz), sem grão/vinheta fora do CCTV, closes = zoom da câmera na mesma cena, desfoque via `borrado()`
-  (reduz e amplia; `filter='blur'` trava o render). Vídeo: `producao/tvs01_kuchisake_v2.mp4`. Aguardando aprovação.
+  (reduz e amplia; `filter='blur'` trava o render). v2 quase aprovada; **v3 (19/12/2026)** com revisão de 3 agentes (qualidade, áudio, retenção): `producao/tvs01_kuchisake_v3.mp4`.
+  Pendente: decidir os cortes de retenção (~21 s, sem regravar). Equipe de agentes é o modo de trabalho pedido pelo criador.
 - **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** na roleta só o bordão + o nome, nada
   sobre o monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
   final sem resolver + pergunta de duas opções; ~1min50–2min; voz grave controlada, ~120 palavras/min.
