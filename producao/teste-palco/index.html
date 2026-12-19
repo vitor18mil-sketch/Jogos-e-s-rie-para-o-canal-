@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Teste do novo estilo de cenário (palco de frente). ?cena=a|b|c
+import { pontoOnibus, maquinas, corredorLoja, CHAO_A, CHAO_B, CHAO_C } from './palco.js';
+import { boneco, LIA } from './protagonistas.js';
+const g = document.getElementById('c').getContext('2d'), cena = new URLSearchParams(location.search).get('cena') || 'a';
+function render(T) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (cena === 'a') pontoOnibus(g, T, { atores: (g) => boneco(g, LIA, { x: 230, y: CHAO_A + 20, k: 0.64, vista: 'frente', expr: 'desconfiado', T, olhar: [0.7, 0], bracos: [0.25, 0.3] }) });
+  if (cena === 'b') maquinas(g, T, { atrasDaMaquina: (g) => boneco(g, LIA, { x: 1000, y: CHAO_B + 10, k: 0.66, vista: 'frente', expr: 'medo', T, olhar: [-0.9, 0], bracos: [1.0, 0.9], suor: 0.6 }) });
+  if (cena === 'c') corredorLoja(g, T, { atores: (g) => boneco(g, LIA, { x: 600, y: CHAO_C + 40, k: 0.82, vista: 'lado', espelha: true, expr: 'neutro', T, bracos: [0.6, 0.3] }) });
+}
+window.DUR = 5; window.render = render; window.TEXTS = () => [];
+document.fonts.ready.then(() => { render(0); window.READY = true; });
+</script></body></html>
