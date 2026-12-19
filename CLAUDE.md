@@ -107,7 +107,14 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   A chave está na variável de ambiente `ELEVENLABS_API_KEY` (51 caracteres, `sk_…`), enviada no header `xi-api-key`;
   **testada em 19/12/2026: FUNCIONA** (plano Creator ativo, 121.349 caracteres/mês, nada usado ainda). `api.elevenlabs.io`
   já está liberado na rede do ambiente. Nunca pedir a chave no chat.
-  Usar o modelo v3 com marcações de emoção ([sussurra], [ofegante]…). Próximo: gerar a narração do Meio-dia 01 e passar pela equipe.
+  Usar o modelo v3 com marcações de emoção **em inglês** ([whispers], [nervous], [excited], [mischievously], [sighs], [exhales], [gulps], [curious];
+  marcações em português NÃO funcionam), stability 0.0, seed fixa; guia: `episodios/referencias/analise-narracao-expressiva.md`.
+  Estilo escolhido pelo criador: narrador EXPRESSIVO ("meio maluco" na abertura, sussurro no perigo, medo + diversão), voz **Victor Power**
+  (`YNOujSUmHtgN6anjqXPf`); ELA = **Keren** (`33B4UnXyTNbgLmdEDh5P`).
+  **Meio-dia 01: narração GERADA (19/12/2026)** de primeira, `producao/tvs-01-kuchisake/narracao_11labs/` (texto em `narracao_blocos.json`,
+  tempos em `palavras.json`, prévia aprovada pelo diretor de áudio `previa_narracao_completa.mp3`, 2 min 30 s). Conta: 1.182 caracteres usados.
+  Próximo: criador ouvir a prévia; depois encaixar a narração no vídeo (refazer `voz.py`/`gera_dados.py`: tempos, listas CORR/FORTE,
+  tirar as falas 5/13/27/45, janelas das legendas) e passar pela equipe completa.
   **ECONOMIA DE CRÉDITOS (regra do criador, 19/12/2026): a narração tem que sair certa de primeira.**
   (1) voz escolhida pelo criador ANTES (sem novos testes de voz); (2) texto final com marcações e pronúncia revisado
   e APROVADO pelo roteirista e pelo diretor de áudio ANTES de gerar; (3) gerar uma fala por arquivo, para refazer só a
