@@ -1,7 +1,7 @@
 # Monta a narração do Meio-dia 01 a partir dos blocos da ElevenLabs (sem gastar crédito).
 # Entrada: narracao_11labs/{A,B,C,D,E}.mp3 + palavras.json + testes_voz/expressivo_victor_abertura2.mp3 (falas 1-2).
 # Faz: ganho fixo (ajustes do diretor de áudio), pausas longas encurtadas, ELA encaixada,
-#      momentos "no ouvido" (estéreo: sussurro seco e próximo num ouvido só) e aceleração leve sem mudar o tom.
+#      momentos "no ouvido" (esconderijo; ELA "bonita?" e "E agora?") (estéreo: sussurro seco e próximo num ouvido só) e aceleração leve sem mudar o tom.
 # Saída: narracao_11labs/narracao_final.wav (estéreo 48 kHz) e narracao_final.mp3 (para ouvir).
 # Uso: python3 producao/tvs-01-kuchisake/monta_narracao.py [velocidade]   (padrão 1.10)
 import json, os, sys, subprocess, tempfile, numpy as np
@@ -50,6 +50,7 @@ def ouvido(x, lado, ar=0.45):
     """Sussurro 'no ouvido': seco, grave de proximidade, mais ar, quase todo num ouvido só."""
     y = x * (1 - ar) + sussurro(x, 5) * ar * 1.1
     y = filtra(y, 'equalizer=f=140:t=q:w=1:g=5,equalizer=f=6500:t=q:w=1.5:g=3,acompressor=threshold=-26dB:ratio=3:attack=3:release=60')
+    y = y * db(8)  # ganho de compensação (diretor de áudio: audível no celular em mono)
     perto = y * db(2)
     longe = filtra(np.concatenate([sil(0.0006), y])[:len(y)], 'lowpass=f=1200') * db(-14)  # sombra da cabeça
     return np.stack([perto, longe], 1) if lado == 'E' else np.stack([longe, perto], 1)
@@ -61,13 +62,15 @@ t = lambda s: int(s * SR)
 ab = os.path.join(A_, 'testes_voz/expressivo_victor_abertura2.mp3')
 abertura = np.concatenate([load(ab, 0, 3.45, fo=0.03), sil(0.15), load(ab, 3.85, 5.75)]) * db(-3)
 # ---- bloco A (3-17) ----
-A = load(os.path.join(N, 'A.mp3')); A[t(29.8):t(32.9)] *= db(-2); A[t(33.7):t(36.9)] *= db(-2)
+P = json.load(open(os.path.join(N, 'palavras.json'), encoding='utf-8'))
+inicioA = [w for w in P['A'] if w[0].lower().startswith('último')][0][1] - 0.35  # tira o suspiro antes de 'O último ônibus' (retenção)
+A = load(os.path.join(N, 'A.mp3'), inicioA); A[t(29.8 - inicioA):t(32.9 - inicioA)] *= db(-2); A[t(33.7 - inicioA):t(36.9 - inicioA)] *= db(-2)
 # ---- bloco B (18-33): "Não se mexe… Não respira… Passos." no ouvido esquerdo ----
 B = load(os.path.join(N, 'B.mp3'))
 B1, B_ouv, B2 = B[:t(2.75)], B[t(2.75):t(8.55)], B[t(8.55):]
 # ---- bloco C (34-41) ----
 C = load(os.path.join(N, 'C.mp3'), fo=0.04)
-# ---- bloco D (42-62): "Perto demais." no ouvido esquerdo; ELA "Eu… sou… bonita?" no ouvido direito ----
+# ---- bloco D (42-62): ELA "Eu… sou… bonita?" e "E agora?" no ouvido direito ("Perto demais" voltou ao centro) ----
 D = load(os.path.join(N, 'D.mp3')); D[:t(2.75)] *= db(3)
 D1, D_ouv, D2, D3 = D[:t(7.1)], D[t(7.1):t(9.1)], D[t(9.1):t(10.99)], D[t(10.99):t(44.0)]
 D4 = D[t(44.0):]
@@ -77,16 +80,17 @@ for a, b in [(6.59, 7.01), (7.65, 8.46)]: bonita[t(a - 6):t(b - 6)] *= db(-10)
 bonita *= db(13)
 agora = load(E, 3.85, 5.00, 0.02, 0.04) * db(15)
 
-partes = [centro(abertura), centro(sil(1.0)), centro(encurta(A)), centro(sil(0.6)),
-          centro(encurta(B1)), centro(sil(0.25)), ouvido(B_ouv, 'E'), centro(sil(0.2)), centro(encurta(B2)), centro(sil(0.6)),
+# pausas: ajustes do analista de retenção (tempos finais ≈ fonte / VEL)
+partes = [centro(abertura), centro(sil(0.3)), centro(encurta(A)), centro(sil(0.2)),
+          centro(encurta(B1)), centro(sil(0.25)), ouvido(encurta(B_ouv, alvo=0.66), 'E'), centro(sil(0.2)), centro(encurta(B2)), centro(sil(0.2)),
           centro(encurta(C)), centro(sil(0.6)),
-          centro(encurta(D1)), centro(sil(0.15)), ouvido(D_ouv, 'E'), centro(sil(0.2)), centro(D2), centro(sil(0.5)),
-          ouvido(bonita, 'D') * db(-1), centro(sil(0.8)), centro(encurta(D3)), centro(sil(0.6)),
-          centro(agora), centro(sil(1.6)), centro(encurta(D4))]
+          centro(encurta(np.concatenate([D1, D_ouv, D2]), alvo=0.66)), centro(sil(0.5)),
+          ouvido(bonita, 'D') * db(3), centro(sil(0.4)), centro(encurta(D3)), centro(sil(0.6)),
+          ouvido(agora, 'D') * db(3), centro(sil(0.7)), centro(encurta(D4))]
 x = np.concatenate(partes).astype(np.float32)
 
 # aceleração leve sem mudar o tom
-if abs(VEL - 1) > 1e-3: x = filtra(x.reshape(-1), f'rubberband=tempo={VEL}:pitch=1', 2).reshape(-1, 2)
+if abs(VEL - 1) > 1e-3: x = filtra(x.reshape(-1), f'rubberband=tempo={VEL}:pitch=1:channels=together', 2).reshape(-1, 2)
 # ganho fixo para -16 LUFS e pico abaixo de -1,5 dB
 raw = os.path.join(N, 'narracao_final.wav'); fd, tmp = tempfile.mkstemp(suffix='.f32'); os.close(fd); x.tofile(tmp)
 med = subprocess.run(['ffmpeg', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
