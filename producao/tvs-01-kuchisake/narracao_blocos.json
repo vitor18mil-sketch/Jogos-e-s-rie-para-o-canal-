@@ -1,0 +1,117 @@
+{
+ "_sobre": "Narração do Meio-dia 01 para a ElevenLabs. Versão final revisada (roteirista + diretor de áudio, 19/12/2026). Falas 1-2 reaproveitadas de testes_voz/expressivo_victor_abertura2.mp3. Falas 5, 13, 27, 45 cortadas. Pausas longas são feitas no voz.py. Refazer bloco: trocar a seed; no máximo 1 nova tomada por bloco.",
+ "vozes": {
+  "narrador": "YNOujSUmHtgN6anjqXPf",
+  "ela": "33B4UnXyTNbgLmdEDh5P"
+ },
+ "reaproveitado": {
+  "falas": [
+   1,
+   2
+  ],
+  "arquivo": "testes_voz/expressivo_victor_abertura2.mp3"
+ },
+ "blocos": [
+  {
+   "id": "A",
+   "voz": "narrador",
+   "falas": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17
+   ],
+   "texto": "[sighs] O último ônibus passou… e não parou. Você está SOZINHA num ponto, numa rua do Japão. [curious] No vidro do ponto, alguém colou um bilhete… em português? [whispers] Se ela perguntar se é bonita… responda mais ou— [sighs] A chuva apagou o resto. [whispers] Aí você escuta um barulho de metal… abrindo… e fechando. [whispers] Uma tesoura. [whispers] Lá no fim da rua… debaixo do poste. [whispers] Ela não anda… ela só… olha. [nervous] O poste pisca… ela SUMIU!"
+  },
+  {
+   "id": "B",
+   "voz": "narrador",
+   "falas": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "texto": "Você se esconde atrás da máquina de bebidas. [whispers] Não se mexe… Não respira… Passos. [whispers] Salto no asfalto. Passando do outro lado da máquina… [whispers] Silêncio. [exhales] Ela foi embora. [excited] Você corre pra loja de conveniência! [curious] Na tela da câmera de segurança… o corredor das balas. [whispers] Você. E atrás de você… ela. [nervous] Você vira… [sighs] nada."
+  },
+  {
+   "id": "C",
+   "voz": "narrador",
+   "falas": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "texto": "Seu braço bate na prateleira… as balas caem e se espalham pelo chão. [curious] Na tela, ela se abaixa… e começa a CATAR. Uma… por uma. [mischievously] Ela não consegue deixar DOCE no chão. [excited] Você pega um pacote de balas… e sai pela porta dos fundos! O hostel está a vinte passos… dez."
+  },
+  {
+   "id": "D",
+   "voz": "narrador",
+   "falas": [
+    42,
+    43,
+    44,
+    46,
+    47,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    62
+   ],
+   "texto": "[nervous] Seu celular vibra… [whispers] alto demais. [whispers] Ela está… na sua frente. Perto demais. E sussurra… [whispers] Se disser não… a tesoura. Se disser sim… ela tira a máscara. [nervous] Mais ou… Mais ou o QUÊ?! Você responde… [gulps] mais ou… menos. [whispers] Ela trava. Inclina a cabeça… [excited] Você joga as balas no chão… e CORRE! Porta. Chave. TRANCA. [exhales] No espelho do quarto… [whispers] escrito no vidro embaçado… [mischievously] Você teria respondido… ou teria CORRIDO?"
+  },
+  {
+   "id": "E",
+   "voz": "ela",
+   "falas": [
+    48,
+    61
+   ],
+   "tomadas": 2,
+   "texto": "[whispers] Eu… sou… bonita? [whispers] E agora? [whispers] Eu… sou… bonita? [whispers] E agora?"
+  }
+ ],
+ "parametros": {
+  "model_id": "eleven_v3",
+  "language_code": "pt",
+  "voice_settings": {
+   "stability": 0.0
+  },
+  "seed": 20261219,
+  "output_format": "mp3_44100_128"
+ }
+}
