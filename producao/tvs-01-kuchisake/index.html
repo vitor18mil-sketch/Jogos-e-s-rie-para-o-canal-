@@ -7,11 +7,12 @@ import { roletaTVs, TVS_DUR } from './roleta_tvs.js';
 import { MONSTROS, emTV } from './monstros.js';
 import { boneco, LIA } from './protagonistas.js';
 import { PAL, GRUPOS } from './dados.js';
+import { TOTAL_NOVO, antigo } from './tempo.js';   // narração ElevenLabs: tempo do vídeo novo → tempo das cenas (montadas no tempo antigo)
 import { L, hash, ret, poli, circ, linha, brilho, texto, chuva, noite, pontoOnibus, maquinas, corredorLoja, onibus, ruaLonga, camP, lojaFora, caixa, hostel, porta, banheiro,
   CHAO_A, CHAO_B, CHAO_C, CHAO_E, CHAO_H } from './palco.js';
 import { cctv, bala } from './cenarios.js';
 
-const TOTAL = 135, q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL - INI);
+const TOTAL = 135 /* fim das cenas no tempo antigo */, q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL_NOVO - INI);
 let g = document.getElementById('c').getContext('2d');
 // desfoque barato: desenha a cena num canvas de apoio, reduz e amplia (filter blur é lento demais no canvas por software)
 const _OFF = document.createElement('canvas'); _OFF.width = 1080; _OFF.height = 1920; const _OG = _OFF.getContext('2d');
@@ -253,27 +254,33 @@ plano(129.0, TOTAL, (T, u) => {
 });
 
 // ---------- legendas ----------
-const SEM_LEG = new Set([6]);
-function legenda(T) {
+// legendas no tempo NOVO (tn); o corte do cartão final no tempo antigo (T)
+function legenda(tn, T) {
   if (T > 128.9) return;
-  const gr = GRUPOS.find((x) => T >= x.ini && T < x.fim + 0.12); if (!gr) return;
-  const ws = gr.w.filter((i) => !SEM_LEG.has(i)); if (!ws.length) return;
+  const gr = GRUPOS.find((x) => tn >= x.ini && tn < x.fim + 0.12); if (!gr) return;
+  const ws = gr.w.filter((i) => !PAL[i].sem); if (!ws.length) return;
   g.font = 'bold 84px "Inter Display", sans-serif'; g.textBaseline = 'alphabetic';
   const sp = 22, larg = ws.map((i) => g.measureText(PAL[i].p).width), tot = larg.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), esc = Math.min(1, 760 / tot);
-  const k = ease(lin(T, gr.ini, gr.ini + 0.12)); g.save(); g.translate(540, 1470); g.scale(esc * (0.9 + 0.1 * k), esc * (0.9 + 0.1 * k)); g.globalAlpha = k;
+  const k = ease(lin(tn, gr.ini, gr.ini + 0.12)); g.save(); g.translate(540, 1470); g.scale(esc * (0.9 + 0.1 * k), esc * (0.9 + 0.1 * k)); g.globalAlpha = k;
   let x = -tot / 2;
-  ws.forEach((i, j) => { const w = PAL[i], ativo = T >= w.i - 0.03, cor = w.forte ? '#ff3b3b' : w.ela ? '#d9c6ff' : '#ffffff';
+  ws.forEach((i, j) => { const w = PAL[i], ativo = tn >= w.i - 0.03, cor = w.forte ? '#ff3b3b' : w.ela ? '#d9c6ff' : '#ffffff';
     g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#0b0a0e'; g.strokeText(w.p, x, 0); g.fillStyle = ativo ? cor : 'rgba(255,255,255,.55)'; g.fillText(w.p, x, 0); x += larg[j] + sp; });
   g.restore();
 }
 
+// aviso "use fone" durante o bordão (analista de retenção): pequeno, no alto, sem cobrir a roleta nem a legenda
+function fone(tn) {
+  const a = ease(lin(tn, 0.15, 0.45)) * (1 - ease(lin(tn, 2.6, 2.95))); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; ret(g, 380, 70, 320, 84, 'rgba(10,8,14,.72)', 0, 42);
+  g.font = 'bold 44px "Inter Display", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f2f2ea'; g.fillText('🎧 use fone', 540, 113); g.restore();
+}
 function render(t) {
-  const T = INI + t; SHK = [0, 0];
+  const tn = INI + t, T = antigo(tn); SHK = [0, 0];
   tela(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.textAlign = 'left';
   const p = PLANOS.find((x) => T >= x.a && T < x.b) || PLANOS[PLANOS.length - 1];
   g.save(); p.f(T, cl((T - p.a) / (p.b - p.a))); g.restore();
   tela(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
-  legenda(T);
+  legenda(tn, T); fone(tn);
 }
 window.DUR = DUR; window.render = render; window.TEXTS = () => [];
 document.fonts.ready.then(() => { render(0); window.READY = true; });

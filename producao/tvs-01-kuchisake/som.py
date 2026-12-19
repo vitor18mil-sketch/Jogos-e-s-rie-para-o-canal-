@@ -2,12 +2,21 @@
 # Uso: python3 producao/tvs-01-kuchisake/som.py   →  producao/tvs-01-kuchisake/mix.wav
 # Só gravações reais (CC0/PD) e o pacote do canal (sons/04). Créditos em sons/*/CREDITOS.txt.
 import os, subprocess, json
-A = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(A, '../../sons'); DUR = 135.0
+A = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(A, '../../sons')
+# narração nova (ElevenLabs): os efeitos foram marcados no tempo do vídeo antigo e são levados ao tempo novo pelo mapa de tempo_falas.json
+TF = json.load(open(os.path.join(A, 'tempo_falas.json'), encoding='utf-8')); ANC = TF['ancoras']; DUR = TF['total']
+def novo(t):   # tempo antigo → tempo novo (inverso do antigo() do tempo.js)
+    for i in range(1, len(ANC)):
+        if t <= ANC[i][1]: (a0, b0), (a1, b1) = ANC[i - 1], ANC[i]; return a0 + (a1 - a0) * (t - b0) / (b1 - b0)
+    return ANC[-1][0] + (t - ANC[-1][1])
+FL = {f['n']: f for f in TF['falas']}
+OUVIDO = [(FL[19]['ini'] - 0.2, FL[21]['fim'] + 0.3), (FL[48]['ini'] - 0.2, FL[48]['fim'] + 0.4), (FL[61]['ini'] - 0.2, FL[61]['fim'] + 0.5)]
 subprocess.run(['python3', os.path.join(A, '../vinheta-tvs/som.py'), os.path.join(A, 'tiques.json'), os.path.join(A, 'roleta.wav')], check=True)
+ESTICA = novo(3.2) / 3.2   # a roleta acompanha o mapa (o nome travou um pouco depois)
 ins, f, mix = [], [], []
 def entra(arq, loop=False):
     ins.extend((['-stream_loop', '-1'] if loop else []) + ['-i', os.path.join(S, arq) if not arq.startswith('/') else arq]); return sum(1 for x in ins if x == '-i') - 1
-ms = lambda x: int(max(0, x) * 1000)
+ms = lambda x: int(max(0, novo(x)) * 1000)
 n = [0]
 def ev(src, t, vol=1.0, a=None, b=None, fx=''):
     """coloca um trecho [a,b] do som src no tempo t"""
@@ -19,7 +28,7 @@ PEND = {}
 def evs(src, lista):   # lista de (t, vol, a, b, fx); cada fonte é dividida uma vez só no fim
     PEND.setdefault(src, []).extend(lista)
 
-voz = entra(os.path.join(A, 'voz.wav')); rol = entra(os.path.join(A, 'roleta.wav'))
+voz = entra(os.path.join(A, 'narracao_11labs/narracao_final.wav')); rol = entra(os.path.join(A, 'roleta.wav'))
 chuva = entra('01_gravacoes_reais_PD-CC0/chuva_e_trovao_PD.mp3', True)
 rua = entra('05_corpo_seco_freesound_CC0/645452_walking_home_at_night_03_22_summer_dirt_gravel_cars_gate_wav.mp3')
 cor = entra('05_corpo_seco_freesound_CC0/763084_Dog_Chain_Rattling__2_.mp3')
@@ -46,11 +55,11 @@ pan, clq = entra(P('foto_3_bater_na_mesa')), entra(P('clique_1_mouse'))
 car = entra(P('carimbo_1_pesado'))
 dro = entra('04_seus_sons_ja_prontos/trilha_universo_trilha_02_drone_suspense_loop_30s.mp3', True)
 
-f.append(f"[{rol}]volume='if(between(t,2.75,4.4),0.4,1)':eval=frame[rolv]"); mix.append('[rolv]')
+f.append(f"[{rol}]rubberband=tempo={1 / ESTICA:.4f},volume='if(between(t,{novo(2.75):.3f},{novo(4.4):.3f}),0.4,1)':eval=frame[rolv]"); mix.append('[rolv]')
 # --- camas (volume por trecho; 108.1–109.4 é silêncio total) ---
 def faixas(pts):   # [(t0,t1,vol)] → expressão de volume com rampas de 0.25 s
     e = '0'
-    for t0, t1, v in pts: e = f'if(between(t,{t0},{t1}),{v}*min(1,min((t-{t0})/0.25,({t1}-t)/0.25)),{e})'
+    for t0, t1, v in pts: t0, t1 = round(novo(t0), 3), round(novo(t1), 3); e = f'if(between(t,{t0},{t1}),{v}*min(1,min((t-{t0})/0.25,({t1}-t)/0.25)),{e})'
     return e
 fora = [(5.1, 59.6, 0.4), (87.2, 108.1, 0.4), (110.8, 120.4, 0.35)]
 dentro = [(59.4, 87.4, 0.16), (120.2, 128.5, 0.09)]
@@ -107,9 +116,11 @@ for src, lista in PEND.items():
     for nome, it in zip(uso(src, len(lista)), lista): mix.append(ev(nome, *it))
 # --- mistura: trilha e efeitos abaixam sob a voz ---
 SEM_VOZ = bool(os.environ.get('SEM_VOZ'))   # SEM_VOZ=1 → só efeitos/chuva/trilha, para o criador gravar a narração por cima
-f.append(f"[{voz}]volume='{'0' if SEM_VOZ else 'if(between(t,3.15,4.35),1.5,1)'}':eval=frame,asplit=2[vz][vk]")
+f.append(f"[{voz}]aformat=channel_layouts=stereo,volume='{'0' if SEM_VOZ else '1'}':eval=frame,asplit=2[vz][vk]")
 f.append(''.join(mix) + f'amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{DUR}[fx]')
-f.append('[dro][fx]amix=inputs=2:normalize=0[bed]')
+# nos sussurros "no ouvido" o fundo abaixa mais 6 dB (diretor de áudio: senão o sussurro some no celular)
+OUV = '+'.join(f'between(t,{a:.2f},{b:.2f})' for a, b in OUVIDO)
+f.append(f"[dro][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo,volume='if({OUV},0.5,1)':eval=frame[bed]")
 f.append('[bed][vk]sidechaincompress=threshold=0.1:ratio=2.5:attack=60:release=700:knee=4[duck]')
 f.append(f'[vz]apad,atrim=0:{DUR}[v2]')
 f.append(f'[duck][v2]amix=inputs=2:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000,afade=t=out:st={DUR - 1.2}:d=1.2[s]')

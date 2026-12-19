@@ -1,0 +1,766 @@
+{
+ "total": 126.36,
+ "dur_voz": 124.5181875,
+ "ancoras": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   3.42,
+   3.2
+  ],
+  [
+   5.32,
+   5.4
+  ],
+  [
+   8.92,
+   8.3
+  ],
+  [
+   12.46,
+   13.4
+  ],
+  [
+   16.46,
+   17.6
+  ],
+  [
+   18.38,
+   19.8
+  ],
+  [
+   20.02,
+   21.3
+  ],
+  [
+   22.36,
+   23.6
+  ],
+  [
+   26.22,
+   28.8
+  ],
+  [
+   27.52,
+   30.2
+  ],
+  [
+   30.6,
+   36.5
+  ],
+  [
+   31.9,
+   37.6
+  ],
+  [
+   33.86,
+   39.8
+  ],
+  [
+   35.26,
+   41.2
+  ],
+  [
+   36.46,
+   42.7
+  ],
+  [
+   40.02,
+   45.1
+  ],
+  [
+   41.84,
+   46.3
+  ],
+  [
+   42.92,
+   47.8
+  ],
+  [
+   44.84,
+   48.8
+  ],
+  [
+   46.2,
+   50.1
+  ],
+  [
+   48.48,
+   53.0
+  ],
+  [
+   49.86,
+   54.3
+  ],
+  [
+   51.18,
+   55.7
+  ],
+  [
+   52.92,
+   61.2
+  ],
+  [
+   55.36,
+   63.1
+  ],
+  [
+   57.1,
+   64.9
+  ],
+  [
+   59.58,
+   67.8
+  ],
+  [
+   60.46,
+   69.3
+  ],
+  [
+   61.58,
+   70.3
+  ],
+  [
+   63.26,
+   71.4
+  ],
+  [
+   65.74,
+   73.4
+  ],
+  [
+   68.12,
+   76.5
+  ],
+  [
+   71.78,
+   79.8
+  ],
+  [
+   73.54,
+   81.2
+  ],
+  [
+   75.94,
+   83.7
+  ],
+  [
+   79.32,
+   87.4
+  ],
+  [
+   81.18,
+   89.5
+  ],
+  [
+   82.16,
+   90.4
+  ],
+  [
+   83.2,
+   91.9
+  ],
+  [
+   85.26,
+   93.6
+  ],
+  [
+   87.66,
+   97.2
+  ],
+  [
+   88.34,
+   98.5
+  ],
+  [
+   90.54,
+   99.8
+  ],
+  [
+   94.68,
+   103.0
+  ],
+  [
+   96.38,
+   104.3
+  ],
+  [
+   97.5,
+   105.5
+  ],
+  [
+   98.7,
+   107.0
+  ],
+  [
+   100.46,
+   109.5
+  ],
+  [
+   102.6,
+   111.5
+  ],
+  [
+   103.8,
+   112.9
+  ],
+  [
+   105.92,
+   114.5
+  ],
+  [
+   107.02,
+   115.6
+  ],
+  [
+   108.6,
+   117.2
+  ],
+  [
+   111.7,
+   120.3
+  ],
+  [
+   114.22,
+   122.9
+  ],
+  [
+   118.44,
+   126.5
+  ],
+  [
+   120.56,
+   129.2
+  ],
+  [
+   126.36,
+   135.0
+  ]
+ ],
+ "falas": [
+  {
+   "n": 1,
+   "ini_old": 0.0,
+   "fim_old": 2.5,
+   "ela": false,
+   "texto": "Hoje o pesadelo… **sintonizou** em você.",
+   "ini": 0.0,
+   "fim": 2.9
+  },
+  {
+   "n": 2,
+   "ini_old": 3.2,
+   "fim_old": 4.3,
+   "ela": false,
+   "texto": "**Kuchisake-onna.**",
+   "ini": 3.42,
+   "fim": 4.68
+  },
+  {
+   "n": 3,
+   "ini_old": 5.4,
+   "fim_old": 7.8,
+   "ela": false,
+   "texto": "O último ônibus passou… e **não parou**.",
+   "ini": 5.32,
+   "fim": 8.2
+  },
+  {
+   "n": 4,
+   "ini_old": 8.3,
+   "fim_old": 11.0,
+   "ela": false,
+   "texto": "Você está **sozinha** num ponto, numa rua do Japão.",
+   "ini": 8.92,
+   "fim": 11.96
+  },
+  {
+   "n": 6,
+   "ini_old": 13.4,
+   "fim_old": 17.0,
+   "ela": false,
+   "texto": "No vidro do ponto, alguém colou um **bilhete**… em português.",
+   "ini": 12.46,
+   "fim": 16.0
+  },
+  {
+   "n": 7,
+   "ini_old": 17.6,
+   "fim_old": 19.1,
+   "ela": false,
+   "texto": "\"Se ela perguntar se é **bonita**…",
+   "ini": 16.46,
+   "fim": 17.96
+  },
+  {
+   "n": 8,
+   "ini_old": 19.8,
+   "fim_old": 20.7,
+   "ela": false,
+   "texto": "…responda mais ou…\"",
+   "ini": 18.38,
+   "fim": 19.5
+  },
+  {
+   "n": 9,
+   "ini_old": 21.3,
+   "fim_old": 23.0,
+   "ela": false,
+   "texto": "A chuva **apagou** o resto.",
+   "ini": 20.02,
+   "fim": 21.72
+  },
+  {
+   "n": 10,
+   "ini_old": 23.6,
+   "fim_old": 28.3,
+   "ela": false,
+   "texto": "Aí você escuta um barulho de **metal**… abrindo e fechando.",
+   "ini": 22.36,
+   "fim": 26.22
+  },
+  {
+   "n": 11,
+   "ini_old": 28.8,
+   "fim_old": 29.7,
+   "ela": false,
+   "texto": "Uma **tesoura**.",
+   "ini": 26.22,
+   "fim": 27.52
+  },
+  {
+   "n": 12,
+   "ini_old": 30.2,
+   "fim_old": 32.5,
+   "ela": false,
+   "texto": "Lá no fim da rua… debaixo do **poste**.",
+   "ini": 27.52,
+   "fim": 30.5
+  },
+  {
+   "n": 14,
+   "ini_old": 36.5,
+   "fim_old": 37.1,
+   "ela": false,
+   "texto": "Ela não **anda**…",
+   "ini": 30.6,
+   "fim": 31.4
+  },
+  {
+   "n": 15,
+   "ini_old": 37.6,
+   "fim_old": 38.9,
+   "ela": false,
+   "texto": "ela só **olha**.",
+   "ini": 31.9,
+   "fim": 33.34
+  },
+  {
+   "n": 16,
+   "ini_old": 39.8,
+   "fim_old": 40.7,
+   "ela": false,
+   "texto": "O poste **pisca**…",
+   "ini": 33.86,
+   "fim": 34.8
+  },
+  {
+   "n": 17,
+   "ini_old": 41.2,
+   "fim_old": 41.8,
+   "ela": false,
+   "texto": "ela **sumiu**.",
+   "ini": 35.26,
+   "fim": 35.78
+  },
+  {
+   "n": 18,
+   "ini_old": 42.7,
+   "fim_old": 44.6,
+   "ela": false,
+   "texto": "Você se esconde atrás da máquina de bebidas.",
+   "ini": 36.46,
+   "fim": 38.98
+  },
+  {
+   "n": 19,
+   "ini_old": 45.1,
+   "fim_old": 45.9,
+   "ela": false,
+   "texto": "Não se **mexe**.",
+   "ini": 40.02,
+   "fim": 41.24
+  },
+  {
+   "n": 20,
+   "ini_old": 46.3,
+   "fim_old": 47.0,
+   "ela": false,
+   "texto": "Não **respira**.",
+   "ini": 41.84,
+   "fim": 42.48
+  },
+  {
+   "n": 21,
+   "ini_old": 47.8,
+   "fim_old": 48.3,
+   "ela": false,
+   "texto": "Passos.",
+   "ini": 42.92,
+   "fim": 43.58
+  },
+  {
+   "n": 22,
+   "ini_old": 48.8,
+   "fim_old": 49.7,
+   "ela": false,
+   "texto": "**Salto** no asfalto.",
+   "ini": 44.84,
+   "fim": 45.88
+  },
+  {
+   "n": 23,
+   "ini_old": 50.1,
+   "fim_old": 52.4,
+   "ela": false,
+   "texto": "Passando do **outro lado** da máquina…",
+   "ini": 46.2,
+   "fim": 47.94
+  },
+  {
+   "n": 24,
+   "ini_old": 53.0,
+   "fim_old": 53.6,
+   "ela": false,
+   "texto": "Silêncio.",
+   "ini": 48.48,
+   "fim": 49.08
+  },
+  {
+   "n": 25,
+   "ini_old": 54.3,
+   "fim_old": 54.9,
+   "ela": false,
+   "texto": "Ela foi **embora**.",
+   "ini": 49.86,
+   "fim": 50.6
+  },
+  {
+   "n": 26,
+   "ini_old": 55.7,
+   "fim_old": 57.4,
+   "ela": false,
+   "texto": "Você **corre** pra loja de conveniência.",
+   "ini": 51.18,
+   "fim": 52.92
+  },
+  {
+   "n": 28,
+   "ini_old": 61.2,
+   "fim_old": 62.7,
+   "ela": false,
+   "texto": "Na tela da câmera de segurança…",
+   "ini": 52.92,
+   "fim": 55.02
+  },
+  {
+   "n": 29,
+   "ini_old": 63.1,
+   "fim_old": 64.3,
+   "ela": false,
+   "texto": "o corredor das balas.",
+   "ini": 55.36,
+   "fim": 56.66
+  },
+  {
+   "n": 30,
+   "ini_old": 64.9,
+   "fim_old": 66.9,
+   "ela": false,
+   "texto": "Você. E **atrás** de você…",
+   "ini": 57.1,
+   "fim": 59.08
+  },
+  {
+   "n": 31,
+   "ini_old": 67.8,
+   "fim_old": 68.3,
+   "ela": false,
+   "texto": "**ela.**",
+   "ini": 59.58,
+   "fim": 59.92
+  },
+  {
+   "n": 32,
+   "ini_old": 69.3,
+   "fim_old": 69.9,
+   "ela": false,
+   "texto": "Você **vira**…",
+   "ini": 60.46,
+   "fim": 61.06
+  },
+  {
+   "n": 33,
+   "ini_old": 70.3,
+   "fim_old": 70.6,
+   "ela": false,
+   "texto": "nada.",
+   "ini": 61.58,
+   "fim": 62.14
+  },
+  {
+   "n": 34,
+   "ini_old": 71.4,
+   "fim_old": 72.9,
+   "ela": false,
+   "texto": "Seu braço bate na **prateleira**…",
+   "ini": 63.26,
+   "fim": 65.14
+  },
+  {
+   "n": 35,
+   "ini_old": 73.4,
+   "fim_old": 76.0,
+   "ela": false,
+   "texto": "as balas caem e se espalham pelo chão.",
+   "ini": 65.74,
+   "fim": 67.72
+  },
+  {
+   "n": 36,
+   "ini_old": 76.5,
+   "fim_old": 79.4,
+   "ela": false,
+   "texto": "Na tela, ela se abaixa… e começa a **catar**.",
+   "ini": 68.12,
+   "fim": 71.28
+  },
+  {
+   "n": 37,
+   "ini_old": 79.8,
+   "fim_old": 80.6,
+   "ela": false,
+   "texto": "Uma… por uma.",
+   "ini": 71.78,
+   "fim": 73.1
+  },
+  {
+   "n": 38,
+   "ini_old": 81.2,
+   "fim_old": 83.1,
+   "ela": false,
+   "texto": "Ela não consegue deixar **doce** no chão.",
+   "ini": 73.54,
+   "fim": 75.5
+  },
+  {
+   "n": 39,
+   "ini_old": 83.7,
+   "fim_old": 86.8,
+   "ela": false,
+   "texto": "Você pega um pacote de balas… e sai pela porta dos **fundos**.",
+   "ini": 75.94,
+   "fim": 78.92
+  },
+  {
+   "n": 40,
+   "ini_old": 87.4,
+   "fim_old": 89.1,
+   "ela": false,
+   "texto": "O hostel está a vinte passos…",
+   "ini": 79.32,
+   "fim": 80.98
+  },
+  {
+   "n": 41,
+   "ini_old": 89.5,
+   "fim_old": 89.8,
+   "ela": false,
+   "texto": "dez.",
+   "ini": 81.18,
+   "fim": 81.4
+  },
+  {
+   "n": 42,
+   "ini_old": 90.4,
+   "fim_old": 91.5,
+   "ela": false,
+   "texto": "Seu celular **vibra**…",
+   "ini": 82.16,
+   "fim": 83.2
+  },
+  {
+   "n": 43,
+   "ini_old": 91.9,
+   "fim_old": 92.5,
+   "ela": false,
+   "texto": "alto demais.",
+   "ini": 83.2,
+   "fim": 84.44
+  },
+  {
+   "n": 44,
+   "ini_old": 93.6,
+   "fim_old": 94.6,
+   "ela": false,
+   "texto": "Ela está na sua **frente**.",
+   "ini": 85.26,
+   "fim": 87.02
+  },
+  {
+   "n": 46,
+   "ini_old": 97.2,
+   "fim_old": 97.8,
+   "ela": false,
+   "texto": "**Perto** demais.",
+   "ini": 87.66,
+   "fim": 88.34
+  },
+  {
+   "n": 47,
+   "ini_old": 98.5,
+   "fim_old": 99.3,
+   "ela": false,
+   "texto": "E sussurra:",
+   "ini": 88.34,
+   "fim": 89.78
+  },
+  {
+   "n": 48,
+   "ini_old": 99.8,
+   "fim_old": 101.5,
+   "ela": true,
+   "texto": "Eu sou **bonita**?",
+   "ini": 90.54,
+   "fim": 93.42
+  },
+  {
+   "n": 49,
+   "ini_old": 103.0,
+   "fim_old": 103.8,
+   "ela": false,
+   "texto": "Se disser **não**…",
+   "ini": 94.68,
+   "fim": 95.92
+  },
+  {
+   "n": 50,
+   "ini_old": 104.3,
+   "fim_old": 105.0,
+   "ela": false,
+   "texto": "a tesoura.",
+   "ini": 96.38,
+   "fim": 97.24
+  },
+  {
+   "n": 51,
+   "ini_old": 105.5,
+   "fim_old": 106.4,
+   "ela": false,
+   "texto": "Se disser **sim**…",
+   "ini": 97.5,
+   "fim": 98.38
+  },
+  {
+   "n": 52,
+   "ini_old": 107.0,
+   "fim_old": 107.9,
+   "ela": false,
+   "texto": "ela tira a máscara.",
+   "ini": 98.7,
+   "fim": 99.84
+  },
+  {
+   "n": 53,
+   "ini_old": 109.5,
+   "fim_old": 110.7,
+   "ela": false,
+   "texto": "\"Mais ou…\" Mais ou **o quê**?",
+   "ini": 100.46,
+   "fim": 102.12
+  },
+  {
+   "n": 54,
+   "ini_old": 111.5,
+   "fim_old": 112.5,
+   "ela": false,
+   "texto": "Você responde:",
+   "ini": 102.6,
+   "fim": 103.42
+  },
+  {
+   "n": 55,
+   "ini_old": 112.9,
+   "fim_old": 113.4,
+   "ela": false,
+   "texto": "mais ou **menos**.",
+   "ini": 103.8,
+   "fim": 105.58
+  },
+  {
+   "n": 56,
+   "ini_old": 114.5,
+   "fim_old": 115.0,
+   "ela": false,
+   "texto": "Ela **trava**.",
+   "ini": 105.92,
+   "fim": 106.52
+  },
+  {
+   "n": 57,
+   "ini_old": 115.6,
+   "fim_old": 116.4,
+   "ela": false,
+   "texto": "Inclina a cabeça…",
+   "ini": 107.02,
+   "fim": 107.96
+  },
+  {
+   "n": 58,
+   "ini_old": 117.2,
+   "fim_old": 119.4,
+   "ela": false,
+   "texto": "Você joga as balas no chão… e **corre**.",
+   "ini": 108.6,
+   "fim": 111.12
+  },
+  {
+   "n": 59,
+   "ini_old": 120.3,
+   "fim_old": 121.8,
+   "ela": false,
+   "texto": "Porta. Chave. **Tranca.**",
+   "ini": 111.7,
+   "fim": 113.72
+  },
+  {
+   "n": 60,
+   "ini_old": 122.9,
+   "fim_old": 125.8,
+   "ela": false,
+   "texto": "No espelho do quarto… escrito no vidro embaçado:",
+   "ini": 114.22,
+   "fim": 117.68
+  },
+  {
+   "n": 61,
+   "ini_old": 126.5,
+   "fim_old": 127.2,
+   "ela": true,
+   "texto": "E **agora**?",
+   "ini": 118.44,
+   "fim": 118.96
+  },
+  {
+   "n": 62,
+   "ini_old": 129.2,
+   "fim_old": 131.8,
+   "ela": false,
+   "texto": "Você teria **respondido**… ou teria **corrido**?",
+   "ini": 120.56,
+   "fim": 124.34
+  }
+ ]
+}
