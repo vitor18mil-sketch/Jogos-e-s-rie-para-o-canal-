@@ -76,6 +76,7 @@ open(os.path.join(A, 'tempo.js'), 'w').write('// gerado por tempos_novos.py: ví
 # legendas (mesma regra do gera_dados.py)
 pal = [{'p': e['p'], 'i': round(e['i'], 3), 'f': round(e['f'], 3), 'forte': e['forte'], 'ela': int(e['ela']), 'sem': FALAS[e['fala']]['n'] == 2} for e in ESP]
 grupos, g = [], []
+QUEBRA_ANTES = {('escrito', 'no'), ('passando', 'do')}   # roteirista, revisão da v5
 for j, w_ in enumerate(pal):
     g.append(j); prox = pal[j + 1] if j + 1 < len(pal) else None
     FUNC = {'a', 'o', 'as', 'os', 'um', 'uma', 'de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'num', 'numa', 'pra', 'e', 'em', 'pela', 'pelo'}
@@ -86,6 +87,8 @@ for j, w_ in enumerate(pal):
     elif len(g) >= 3 or prox['i'] - w_['f'] > 0.45: fim = True
     else: fim = False
     if not fim and len(g) >= 2 and not pont and prox['p'].lower() in FUNC and len(g) + 1 >= 3: fim = True   # quebra ANTES da preposição
+    if prox is not None and not pont and w_['forte'] and prox['forte'] and ESP[j]['fala'] == ESP[j + 1]['fala']: fim = False   # palavras fortes seguidas ficam juntas
+    if prox is not None and (w_['p'].lower(), prox['p'].lower()) in QUEBRA_ANTES: fim = True   # quebras pedidas pelo roteirista
     if fim: grupos.append(g); g = []
 G = []
 for k, g in enumerate(grupos):
