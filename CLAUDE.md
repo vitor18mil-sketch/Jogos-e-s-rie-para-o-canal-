@@ -13,6 +13,9 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   curta em quadros vivos (movimento procedural: respiração, lampião, neblina, câmera) seguindo
   `episodios/01-corpo-seco-quadros.md`. Base de efeitos: `teste/curta2d.py`.
 
+- ElevenLabs: chave em `ELEVENLABS_API_KEY` testada em 19/12/2026 e **funciona** (plano Creator,
+  121.349 caracteres/mês). `api.elevenlabs.io` já liberado na rede do ambiente.
+
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
@@ -49,7 +52,8 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   cortes), o texto e o som são aplicados na montagem. Sem animação de andar como regra:
   ela era trabalhosa demais. Modelo: `episodios/01-corpo-seco-quadros.md`.
 - Divisão: Claude pesquisa, escreve roteiro e pedidos de imagem e monta; o criador gera e aprova.
-- Som: só gravações reais (CC0/PD). Brilho médio do quadro entre 25 e 45/255.
+- Som: gravações reais (CC0/PD) **ou efeitos e ambiente gerados no ElevenLabs** (mudado em 19/12/2026).
+  Narração em voz continua fora. Brilho médio do quadro entre 25 e 45/255.
 
 ### Formato antigo (referência)
 - YouTube: episódios de 8 a 15 min, um por lenda (proposta).
