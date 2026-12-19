@@ -108,6 +108,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   **testada em 19/12/2026: FUNCIONA** (plano Creator ativo, 121.349 caracteres/mês, nada usado ainda). `api.elevenlabs.io`
   já está liberado na rede do ambiente. Nunca pedir a chave no chat.
   Usar o modelo v3 com marcações de emoção ([sussurra], [ofegante]…). Próximo: gerar a narração do Meio-dia 01 e passar pela equipe.
+  **ECONOMIA DE CRÉDITOS (regra do criador, 19/12/2026): a narração tem que sair certa de primeira.**
+  (1) voz escolhida pelo criador ANTES (sem novos testes de voz); (2) texto final com marcações e pronúncia revisado
+  e APROVADO pelo roteirista e pelo diretor de áudio ANTES de gerar; (3) gerar uma fala por arquivo, para refazer só a
+  que errar; (4) conferir cada fala com transcrição automática antes de mostrar; (5) volume, eco e pausas se ajustam
+  depois nos scripts, sem gastar crédito. Testes de voz de 19/12 em `producao/tvs-01-kuchisake/testes_voz/` (247 caracteres).
 
 ## O canal
 - **Nome:** Ecos do Além
