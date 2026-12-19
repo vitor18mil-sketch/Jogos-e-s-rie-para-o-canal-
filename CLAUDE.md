@@ -84,10 +84,24 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
   ofereça caminhos que não exijam confirmação, ou passos pelo navegador do computador.
 - Sempre explicar antes de executar ("Me fale antes de executar sempre").
-- **SEMPRE usar a equipe de agentes antes de entregar QUALQUER coisa** (vídeo, teste, som, capa): o Claude monta; em paralelo,
-  **inspetor de qualidade visual**, **diretor de áudio** (mede voz × fundo, LUFS, pico, sincronia; reprova voz inaudível) e
-  **analista de roteiro/retenção** revisam. Só mandar ao criador depois do APROVADO deles (pedido do criador, 19/12/2026,
-  depois de um teste do Kokoro sair com a voz inaudível).
+- **SEMPRE usar a equipe de agentes** (definida pelo criador em 19/12/2026). Nada vai para o criador sem o APROVADO
+  dos revisores. Cada agente recebe o contexto do episódio e responde em português.
+  **Revisores (antes de toda entrega: vídeo, teste, som, capa):**
+  1. **Inspetor de qualidade** — qualidade visual geral, acabamento, erros, consistência com o kit e a direção de arte.
+  2. **Diretor de áudio** — voz × fundo, LUFS, pico, sincronia, pronúncia; reprova voz inaudível.
+  3. **Roteirista** — texto, interpretação da narração, regras de roteiro do formato, respeito à lenda.
+  4. **Analista frame a frame** — extrai e examina o vídeo quadro a quadro (pernas flutuando, cortes, legenda fora
+     do lugar, brilho, quadros pretos/travados) e entrega a lista de problemas com o tempo exato.
+  5. **Analista de retenção de público** — estuda retenção (gancho, ritmo, cortes, falsa segurança, final/pergunta)
+     e sugere cortes e mudanças com o tempo exato.
+  **Construtores:**
+  6. **Front** — o que aparece na tela: cenários, personagens, monstros, animação, legendas (`palco.js`, `index.html`, kit).
+  7. **Back** — bastidores: scripts, geração de voz (ElevenLabs) e som, dados e tempos (`voz.py`, `som.py`, `gera_dados.py`).
+  8. **End** — finalização: render final, capa, exportação nos formatos das plataformas, checagem antes de postar.
+  **Pesquisa:**
+  9. **Pesquisador de design** — estuda os melhores designers e referências para cenário, personagem, cor, monstros,
+     nomes e tudo mais; traz referências e propostas (só referência: nada copiado).
+  (Interpretação de front/back/end anotada pelo Claude; o criador pode corrigir.)
 - Narração por voz sintética: **Kokoro** (kokoro-onnx, Apache-2.0, vozes pm_alex/pm_santa/pf_dora) instala no ambiente sem
   liberação; torch (download.pytorch.org) é bloqueado. Criador NÃO gostou do Kokoro (19/12/2026) → **narração pela ElevenLabs** (conta no plano Creator, chave de API criada).
   A chave está na variável de ambiente `ELEVENLABS_API_KEY` (51 caracteres, `sk_…`), enviada no header `xi-api-key`;
