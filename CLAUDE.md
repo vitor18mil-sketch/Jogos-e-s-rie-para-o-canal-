@@ -3,9 +3,11 @@
 Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 
 ## ESTADO ATUAL / PRÓXIMO PASSO (atualize ao avançar)
-- Chave do Gemini salva como variável de ambiente `GEMINI_API_KEY`, mas em 07/12/2026 a API respondeu
-  **API_KEY_INVALID** (a chave salva tem 63 caracteres; a do AI Studio tem 39 e começa com `AIza`).
-  Precisa salvar de novo a chave certa antes de gerar. O script já ignora espaços e aspas em volta.
+- Chave do Gemini (`GEMINI_API_KEY`, 53 caracteres) **funciona** (testada em 07/12/2026: `--listar` mostra
+  os modelos de imagem). MAS gerar imagem deu **HTTP 429 com limite 0 no Free Tier**: a conta gratuita
+  da API não gera imagens. Precisa **ativar o faturamento (billing)** no projeto da chave, no
+  navegador do computador: aistudio.google.com → Get API key → projeto → "Set up billing".
+  Alternativa sem custo: gerar as imagens no app do Gemini e enviar para `episodios/01-corpo-seco-imagens/`.
 - Próximo: `python3 ferramentas/gerar_imagens.py --listar` (confere chave e modelos), depois
   `python3 ferramentas/gerar_imagens.py episodios/01-corpo-seco-pedidos.json episodios/01-corpo-seco-imagens --versoes 3`.
   Testar primeiro com `--so 12 --versoes 1`. O script ainda não foi testado com a API real.
@@ -13,14 +15,85 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   curta em quadros vivos (movimento procedural: respiração, lampião, neblina, câmera) seguindo
   `episodios/01-corpo-seco-quadros.md`. Base de efeitos: `teste/curta2d.py`.
 
-- ElevenLabs: chave em `ELEVENLABS_API_KEY` testada em 19/12/2026 e **funciona** (plano Creator,
-  121.349 caracteres/mês). `api.elevenlabs.io` já liberado na rede do ambiente.
+## Formato 2: "Como sobreviver a [criatura]" (proposto em 07/12/2026, piloto em teste)
+- Formato separado e mais barato para o TikTok: ~61–75 s, gancho com uma regra nos 2 primeiros
+  segundos, a criatura em uma frase, 3 regras (uma por cena), o susto final, "Você sobreviveria? Comenta."
+- **Tem narração** (exceção à regra "sem narração"): o criador gera a voz no CapCut Pro, sempre a mesma voz.
+- Regras tiradas da lenda; o que for adaptação nossa é dito na legenda. Nunca apresentar como "história real".
+- Piloto: `episodios/sobreviver-01-corpo-seco.md`. Ep. 1 Corpo-Seco aprovado (v2, 08/12/2026, `producao/sobreviver-01-corpo-seco/`).
+- Ep. 2 Curupira (09/12/2026, `producao/sobreviver-02-curupira/`): mata atlântica à noite, paleta verde-esmeralda/petróleo,
+  luar menta, cabelo de fogo, pés virados para trás. Sons em `sons/07_curupira_freesound_CC0/`.
+- **Cada episódio tem cenário, paleta e características próprias** (pedido do criador); só cartões/letreiros seguem o padrão da série.
+- Render: `sh producao/render.sh <pasta> stills <t…>` / `video <ini> <dur> <saída>`; som: `sh producao/<pasta>/som.sh` (−14 LUFS).
+- **Vinheta da roleta** (a partir do ep. 3): `producao/comum/roleta.js` (bússola no mapa → caça-níquel de criaturas), demo em `producao/vinheta-roleta/`.
+  Ordem: gancho (~3 s) → roleta casada com a fala ("A roleta caiu no… [país]. E a lenda de hoje é… [criatura]") → história.
+- Ep. 3 La Llorona (13/12/2026, `producao/sobreviver-03-llorona/`, v2 APROVADA, capa feita): canal/lago à noite com ahuehuetes, azul-obsidiana e prata;
+  rosto nunca aparece, nenhuma criança, nenhum afogamento. Som: `python3 producao/sobreviver-03-llorona/som.py`; sons em `sons/08_llorona_freesound_CC0/`.
+- **Estilo "história animada" (DECIDIDO em 14/12/2026 para o próximo vídeo):** personagens humanos detalhados em desenho
+  vetorial (referência: vídeo de relato animado enviado pelo criador; só referência, nada de copiar), animação de recorte:
+  boca pela voz, piscadas, expressões, respiração; planos de câmera lentos; susto curto com tremor; legenda palavra a palavra
+  (palavra falada em amarelo). Teste: `producao/teste-boneco/`. Arte dos personagens e cenários gerada pelo criador no Gemini
+  (imagem base + edições "mude só a boca/olhos"); o Claude escreve os pedidos e anima. A criatura segue sem mostrar o rosto quando a lenda pede.
+- Próximos monstros: Cuca, Boitatá, Saci, Mula-sem-cabeça.
+
+## Formato 3: terror narrado de regras com monstros da internet (DECIDIDO em 16/12/2026)
+- **Sem roleta.** Histórias narradas ("Se você ouvir…", "Se estiver sozinho em casa…"), com monstros que atraem o público jovem.
+- Pode: Backrooms (conceito coletivo; nada da série do Kane Pixels), **entidades da wiki dos Backrooms** (CC BY-SA 3.0:
+  crédito com autor+link, vídeo vira derivado CC BY-SA, desenhos nossos — nunca as imagens da wiki), SCP (com crédito CC BY-SA)
+  e **criaturas originais do canal**. NÃO pode: Siren Head (propriedade do Trevor Henderson) e Momo (escultura de
+  Keisuke Aiso + boato de automutilação).
+- Visual: **fita VHS achada** (corredor 3D, câmera na mão, REC, chiado) + **closes animados dos personagens** (selfie).
+  **Personagens e criaturas desenhados pelo Claude** (vetor/recorte, detalhados): o criador NÃO quer gerar no Gemini.
+- Teste do cenário: `producao/teste-backrooms/`. Fita 01: `episodios/backrooms-01-fita.md` (v2: Theo, Lucas, Smilers, Skin-Stealer; falta pegar autores na wiki p/ crédito).
+- Próximas fitas: Partygoers, Hounds. Originais do canal guardados: o Comprido e o Imitador.
+- Fita 01 APROVADA (v2, 17/12/2026): `producao/backrooms-01-fita/`, capa, legendas; perfil e banner em `producao/perfil/`.
+- **Vídeo longo (YouTube 16:9, ~10 min) DECIDIDO em 17/12/2026:** "As Fitas do Theo", continuação da Fita 01 em 5 fitas/capítulos
+  (Level 0, Level 1 estacionamento, Level 2 canos, a festa, a saída). Roteiro: `episodios/backrooms-longo-01-fita-completa.md`.
+  Narração em um áudio por capítulo; montar um capítulo por sessão; cada capítulo vira um Short.
+- Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
+
+## Formato 4: "Roleta de TVs" — DOIS VÍDEOS POR DIA (DECIDIDO em 18/12/2026, é o formato principal agora)
+- Referência: canal alem.animacoes (só referência; NADA copiado: nem desenho, nem "Roleta do Pesadelo", nem vitrines/cartas VS).
+- **Meio-dia — "Sobrevivência":** roleta de TVs sorteia UM monstro; história em 2ª pessoa ("você"), frases curtas
+  (1–3 s), regras/pistas espalhadas no cenário (riscos, bilhetes, placas); cenário escolhido para combinar com o monstro.
+- **Noite — "Vilão x Salvador":** duas paredes de TVs (vilão vermelho, salvador azul); monstros de TODOS os universos
+  misturados (folclore, mitologia, SCP, Backrooms, originais). Salvador vence com esperteza/fraqueza do vilão, poucos golpes fortes.
+- **Roleta = parede de TVs antigas com chiado** (monstros passam de tela em tela até uma travar). Sem bússola/mapa.
+  Bordão fixo durante o giro (meio-dia, escolhido pelo criador: "Hoje o pesadelo… sintonizou em você."; noite: "Duas TVs. Um monstro te caça…
+  o outro te salva."); quando trava, a voz diz o nome e ele aparece na própria TV em teletexto verde. A roleta se ajusta ao áudio.
+- **Protagonista alternado:** um episódio com a menina, o seguinte com o menino (os mesmos dois sempre). Narração em "você".
+- Estilo: 2D vetorial chapado, contorno preto grosso, animação de recorte (piscar, boca, expressões fortes), corte a cada ~3 s,
+  legenda 2–4 palavras com a palavra forte colorida. Toques nossos: trechos de "gravação" (VHS/CCTV), caixas de regra do canal, pergunta no fim.
+- Kit reaproveitável (para dar conta de 2/dia): protagonistas animados, coleção de monstros (começar com ~8), roleta-modelo, cenários.
+- Licença: episódio com SCP/Backrooms leva crédito CC BY-SA e vira CC BY-SA. Proibidos: Siren Head, Momo, Slender Man.
+- Kit pronto (18/12/2026): protagonistas `producao/kit/protagonistas.js` (aprovados), 8 monstros `producao/kit/monstros.js`
+  (Curupira, Cuca, Kuchisake-onna, Banshee, Minotauro, SCP-173, Smiler, O Comprido), roleta `producao/comum/roleta_tvs.js`
+  (demo `producao/vinheta-tvs/`, som `som.py`, sons `sons/11_roleta_tvs_freesound_CC0/`).
+- Meio-dia 01: Kuchisake-onna com a Lia, roteiro `episodios/tvs-01-kuchisake.md` v2. **v1 montada (19/12/2026)** em `producao/tvs-01-kuchisake/`
+  (voz `voz.py` → `gera_dados.py` → `index.html`; som `python3 producao/tvs-01-kuchisake/som.py`; render `sh producao/render.sh tvs-01-kuchisake video 0 135 <saída>`). v1 reprovada (feia, suja, pernas flutuando).
+  **v2 montada (19/12/2026) no estilo "palco de frente"** (`palco.js`): cenários de frente com contorno grosso, texturas e muitos objetos,
+  luz por `noite()` (escuro com buracos de luz), sem grão/vinheta fora do CCTV, closes = zoom da câmera na mesma cena, desfoque via `borrado()`
+  (reduz e amplia; `filter='blur'` trava o render). v2 quase aprovada; **v3 (19/12/2026)** com revisão de 3 agentes (qualidade, áudio, retenção): `producao/tvs01_kuchisake_v3.mp4`.
+  Pendente: decidir os cortes de retenção (~21 s, sem regravar). Equipe de agentes é o modo de trabalho pedido pelo criador.
+- **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** na roleta só o bordão + o nome, nada
+  sobre o monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
+  final sem resolver + pergunta de duas opções; ~1min50–2min; voz grave controlada, ~120 palavras/min.
 
 ## Como o criador trabalha (SEMPRE lembrar)
 - **Trabalha pelo celular.** NÃO consegue confirmar formulários nem aprovações pelo celular
   (pedido de chave/credencial, mudança de ambiente, cartões de permissão). Não dependa disso:
   ofereça caminhos que não exijam confirmação, ou passos pelo navegador do computador.
 - Sempre explicar antes de executar ("Me fale antes de executar sempre").
+- **SEMPRE usar a equipe de agentes antes de entregar QUALQUER coisa** (vídeo, teste, som, capa): o Claude monta; em paralelo,
+  **inspetor de qualidade visual**, **diretor de áudio** (mede voz × fundo, LUFS, pico, sincronia; reprova voz inaudível) e
+  **analista de roteiro/retenção** revisam. Só mandar ao criador depois do APROVADO deles (pedido do criador, 19/12/2026,
+  depois de um teste do Kokoro sair com a voz inaudível).
+- Narração por voz sintética: **Kokoro** (kokoro-onnx, Apache-2.0, vozes pm_alex/pm_santa/pf_dora) instala no ambiente sem
+  liberação; torch (download.pytorch.org) é bloqueado. Criador NÃO gostou do Kokoro (19/12/2026) → **narração pela ElevenLabs** (conta no plano Creator, chave de API criada).
+  A chave está na variável de ambiente `ELEVENLABS_API_KEY` (51 caracteres, `sk_…`), enviada no header `xi-api-key`;
+  **testada em 19/12/2026: FUNCIONA** (plano Creator ativo, 121.349 caracteres/mês, nada usado ainda). `api.elevenlabs.io`
+  já está liberado na rede do ambiente. Nunca pedir a chave no chat.
+  Usar o modelo v3 com marcações de emoção ([sussurra], [ofegante]…). Próximo: gerar a narração do Meio-dia 01 e passar pela equipe.
 
 ## O canal
 - **Nome:** Ecos do Além
@@ -52,8 +125,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   cortes), o texto e o som são aplicados na montagem. Sem animação de andar como regra:
   ela era trabalhosa demais. Modelo: `episodios/01-corpo-seco-quadros.md`.
 - Divisão: Claude pesquisa, escreve roteiro e pedidos de imagem e monta; o criador gera e aprova.
-- Som: gravações reais (CC0/PD) **ou efeitos e ambiente gerados no ElevenLabs** (mudado em 19/12/2026).
-  Narração em voz continua fora. Brilho médio do quadro entre 25 e 45/255.
+- Som: só gravações reais (CC0/PD). Brilho médio do quadro entre 25 e 45/255.
 
 ### Formato antigo (referência)
 - YouTube: episódios de 8 a 15 min, um por lenda (proposta).
