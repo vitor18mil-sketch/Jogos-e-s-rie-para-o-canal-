@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Dossiê Sombrio (estilo próprio da pesquisa: Halftone Dossier + Silhouette Rhythm + grade Swiss + grão de fita).
+// Paleta travada: noite #0B0E14/#11141C · papel #E8E0C8 · vermelho #C8102E · âmbar #F5A623 · texto #F2EFE6
+import { W, H, CHAO, COVA, LAMP, cena, esqueleto, silhueta, olhosPos, camera, contrato, rng, noise, lin, ease, clamp } from './comum.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const NOITE = '#0B0E14', NOITE2 = '#11141C', PAPEL = '#E8E0C8', VERM = '#C8102E', AMBAR = '#F5A623', TXT = '#F2EFE6', SIL = '#05070a';
+
+// grão de arquivo (gerado uma vez)
+const grao = document.createElement('canvas'); grao.width = 540; grao.height = 960;
+{ const q = grao.getContext('2d'), im = q.createImageData(540, 960), r = rng(11);
+  for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 26; } q.putImageData(im, 0, 0); }
+// árvores secas do cerrado (silhuetas tortas), geradas uma vez
+function arvore(q, x, y, h, seed) {
+  const r = rng(seed);
+  const galho = (x0, y0, a, L, w, n) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
+    q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.quadraticCurveTo((x0 + x1) / 2 + (r() - .5) * L * .4, (y0 + y1) / 2, x1, y1); q.stroke();
+    if (n > 0) for (let i = 0; i < 2 + (r() < .4); i++) galho(x1, y1, a + (r() - .5) * 1.6, L * (0.55 + r() * .25), w * 0.62, n - 1); };
+  q.lineCap = 'round'; galho(x, y, -Math.PI / 2 + (r() - .5) * .3, h * .45, h * .07, 4);
+}
+const fundo = document.createElement('canvas'); fundo.width = 1600; fundo.height = 1500;
+{ const q = fundo.getContext('2d'); q.strokeStyle = '#1d2436'; q.fillStyle = '#1d2436';
+  q.beginPath(); q.moveTo(0, 1500); for (let x = 0; x <= 1600; x += 20) q.lineTo(x, 980 - 70 * Math.sin(x / 210) - 30 * Math.sin(x / 67)); q.lineTo(1600, 1500); q.fill();
+  for (let i = 0; i < 7; i++) arvore(q, 120 + i * 230 + (i % 2) * 60, 1000, 260 + (i % 3) * 90, 20 + i); }
+const meio = document.createElement('canvas'); meio.width = 1600; meio.height = 1700;
+{ const q = meio.getContext('2d'); q.fillStyle = '#10141d'; q.strokeStyle = '#10141d';
+  q.beginPath(); q.moveTo(0, 1700); for (let x = 0; x <= 1600; x += 20) q.lineTo(x, 1330 - 12 * Math.sin(x / 90)); q.lineTo(1600, 1700); q.fill();
+  // cruzes tortas de outras covas
+  for (const [x, h, a] of [[230, 150, -.12], [1120, 120, .1], [1340, 170, -.05], [80, 110, .15]]) { q.save(); q.translate(x, 1335); q.rotate(a); q.fillRect(-9, -h, 18, h); q.fillRect(-42, -h * .78, 84, 14); q.restore(); }
+  arvore(q, 1300, 1335, 520, 77); }
+
+// pontos de meio-tom âmbar (luz do lampião), raio pelo brilho
+function meioTom(cx, cy, R, forca) {
+  if (forca <= 0.01) return;
+  g.fillStyle = AMBAR; const p = 13;
+  for (let y = cy - R; y < cy + R; y += p) for (let x = cx - R + ((y / p) % 2) * p / 2; x < cx + R; x += p) {
+    const d = Math.hypot(x - cx, y - cy) / R; if (d > 1) continue;
+    const rr = (1 - d) ** 1.6 * p * 0.62 * forca; if (rr < 0.6) continue;
+    g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill();
+  }
+}
+// o coveiro: recorte escuro, segurando o lampião (mesma pose-base sempre)
+function coveiro(c) {
+  g.save(); g.translate(LAMP.x + 70, CHAO + 150); g.fillStyle = SIL;
+  g.beginPath(); g.ellipse(0, -255, 24, 28, 0, 0, 6.28); g.fill();                 // cabeça
+  g.beginPath(); g.ellipse(0, -282, 52, 9, 0, 0, 6.28); g.fill(); g.fillRect(-24, -312, 48, 32);   // chapéu
+  g.beginPath(); g.moveTo(-34, -225); g.lineTo(34, -225); g.lineTo(44, -60); g.lineTo(-40, -60); g.fill();   // tronco/paletó
+  g.fillRect(-30, -64, 22, 64); g.fillRect(8, -64, 22, 64);                       // pernas
+  g.lineCap = 'round'; g.strokeStyle = SIL; g.lineWidth = 16;
+  g.beginPath(); g.moveTo(-28, -215); g.lineTo(-62, -150); g.lineTo(-70, -128); g.stroke();   // braço do lampião
+  g.restore();
+}
+function lampiao(c) {
+  const hx = LAMP.x, hy = CHAO + 22, q = c.lampQueda;
+  g.save(); g.translate(hx + q * 40, hy + q * 120); g.rotate(q * 1.4);
+  g.strokeStyle = SIL; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -30); g.lineTo(0, -6); g.stroke();
+  g.fillStyle = SIL; g.fillRect(-18, -6, 36, 8); g.fillRect(-18, 46, 36, 8);
+  g.fillStyle = c.luz > 0.05 ? AMBAR : '#2a2a2a'; g.globalAlpha = 0.35 + 0.65 * clamp(c.luz); g.fillRect(-13, 2, 26, 44); g.globalAlpha = 1;
+  g.strokeStyle = SIL; g.lineWidth = 3; g.strokeRect(-14, 2, 28, 44);
+  g.restore();
+}
+// cartão de regra (papel + moldura de selo vermelha + carimbo)
+function cartao(c, t) {
+  const e = lin(t, 8.9, 9.02); if (e <= 0 || c.texto <= 0) return;
+  const s = 1 + 0.35 * (1 - ease(e)), rot = -0.035 * (1 - ease(e)) - 0.012;
+  const tr = t < 9.25 ? 6 * (1 - lin(t, 9.02, 9.25)) * Math.sin(t * 140) : 0;
+  g.save(); g.globalAlpha = c.texto; g.translate(W / 2 + tr, 1190); g.rotate(rot); g.scale(s, s);
+  const w = 860, h = 470;
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-w / 2 + 14, -h / 2 + 18, w, h);
+  g.fillStyle = PAPEL; g.beginPath();                                            // borda serrilhada de selo
+  for (let i = 0; i <= 40; i++) g.lineTo(-w / 2 + i * w / 40, -h / 2 + (i % 2) * 7);
+  for (let i = 0; i <= 22; i++) g.lineTo(w / 2 - (i % 2) * 7, -h / 2 + i * h / 22);
+  for (let i = 0; i <= 40; i++) g.lineTo(w / 2 - i * w / 40, h / 2 - (i % 2) * 7);
+  for (let i = 0; i <= 22; i++) g.lineTo(-w / 2 + (i % 2) * 7, h / 2 - i * h / 22);
+  g.fill();
+  g.strokeStyle = VERM; g.lineWidth = 10; g.strokeRect(-w / 2 + 30, -h / 2 + 30, w - 60, h - 60);
+  g.lineWidth = 3; g.strokeRect(-w / 2 + 48, -h / 2 + 48, w - 96, h - 96);
+  g.textAlign = 'left'; g.fillStyle = VERM; g.font = '900 150px "Inter Display"'; g.fillText('3', -w / 2 + 80, -h / 2 + 200);
+  g.fillStyle = NOITE2; g.font = '800 40px "Inter Display"'; g.fillText('REGRA', -w / 2 + 180, -h / 2 + 125);
+  g.font = '900 74px "Inter Display"'; g.fillText('NUNCA DEIXE', -w / 2 + 80, -h / 2 + 300); g.fillText('ELE TE ', -w / 2 + 80, -h / 2 + 380);
+  g.fillStyle = VERM; g.fillText('TOCAR.', -w / 2 + 80 + g.measureText('ELE TE ').width, -h / 2 + 380);
+  // carimbo
+  g.save(); g.translate(w / 2 - 170, -h / 2 + 120); g.rotate(0.18); g.strokeStyle = VERM; g.fillStyle = VERM; g.globalAlpha *= 0.85;
+  g.lineWidth = 6; g.strokeRect(-115, -40, 230, 80); g.font = '900 46px "Inter Display"'; g.textAlign = 'center'; g.fillText('PERIGO', 0, 16); g.restore();
+  g.restore();
+}
+
+function render(t) {
+  const c = cena(t);
+  const tq = Math.floor(t * 12) / 12, cq = cena(tq);         // personagens em degraus (cut-out)
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, NOITE); ceu.addColorStop(1, NOITE2);
+  g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+  g.save(); camera(g, c);
+  // lua pálida em meio-tom de papel
+  g.fillStyle = '#2b3347'; g.beginPath(); g.arc(800, 560, 75, 0, 6.28); g.fill();
+  // camadas com paralaxe (fundo anda menos que a frente)
+  const par = (k) => { g.save(); g.translate((c.cam.cx - 540) * (1 - k) * 0.6, (c.cam.cy - 1090) * (1 - k) * 0.6); };
+  par(0.5); g.drawImage(fundo, -260, 60); g.restore();
+  par(0.85); g.drawImage(meio, -260, 0); g.restore();
+  // monte da cova + cruz
+  g.fillStyle = '#0a0d13'; g.beginPath(); g.ellipse(COVA, CHAO + 8, 250, 46, 0, Math.PI, 0); g.fill();
+  g.save(); g.translate(COVA - 60, CHAO - 2); g.rotate(-0.06); g.fillStyle = SIL; g.fillRect(-12, -230, 24, 232); g.fillRect(-70, -182, 140, 22); g.restore();
+  // terra rachando: lascas vermelhas? não — só preto contra a luz âmbar do chão
+  // luz do lampião no chão (meio-tom âmbar)
+  meioTom(LAMP.x + c.lampQueda * 40, CHAO + 60 + c.lampQueda * 100, 330, clamp(c.luz) * 0.75);
+  // o Corpo-Seco: silhueta pura + dois olhos âmbar
+  if (cq.emerge > 0.02) {
+    const S = esqueleto(cq);
+    g.save(); if (cq.levanta === 0) { g.beginPath(); g.rect(-2000, -4000, 6000, 4000 + CHAO + 2); g.clip(); }
+    g.fillStyle = SIL; silhueta(g, S, 0);
+    if (cq.olhos > 0) { for (const [x, y] of olhosPos(S, cq.vira)) { g.fillStyle = AMBAR; g.shadowColor = AMBAR; g.shadowBlur = 26; g.beginPath(); g.ellipse(x, y, 7 * cq.olhos, 5 * cq.olhos, 0, 0, 6.28); g.fill(); } g.shadowBlur = 0; }
+    g.restore();
+  }
+  // terra espirrando no tremor
+  if (c.tremor > 0) { const r = rng(Math.floor(t * 12)); g.fillStyle = SIL; for (let i = 0; i < 18 * c.tremor; i++) { g.beginPath(); g.arc(COVA - 200 + r() * 600, CHAO - r() * 40 * c.tremor, 3 + r() * 6, 0, 6.28); g.fill(); } }
+  coveiro(c); lampiao(c);
+  // capim da frente (silhueta, balança)
+  g.fillStyle = SIL; g.beginPath(); g.moveTo(-300, 1700);
+  for (let x = -300; x < 1500; x += 14) { const h = 40 + 40 * Math.abs(Math.sin(x * 0.37)); g.lineTo(x + 6 * Math.sin(t * 1.3 + x), CHAO + 230 - h); g.lineTo(x + 7, CHAO + 230); }
+  g.lineTo(1500, 1700); g.fill(); g.fillRect(-600, CHAO + 228, 2400, 1400);
+  g.restore();
+  // grão de arquivo + vinheta
+  g.globalCompositeOperation = 'overlay'; g.drawImage(grao, 0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  const vin = g.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1150); vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,.7)'); g.fillStyle = vin; g.fillRect(0, 0, W, H);
+  // etiqueta do dossiê (fora das zonas da interface: abaixo de 15% do topo)
+  g.fillStyle = TXT; g.globalAlpha = 0.85; g.font = '700 30px "JetBrains Mono"'; g.textAlign = 'left';
+  g.fillText('ARQUIVO 01 · CORPO-SECO', 70, 330); g.fillStyle = VERM; g.fillRect(70, 346, 120, 6); g.globalAlpha = 1;
+  cartao(c, t);
+  if (c.preto > 0) { g.fillStyle = '#000'; g.globalAlpha = c.preto; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+contrato(render, t => { const c = cena(t); return c.texto > 0.5 ? [{ id: 'regra', text: 'REGRA 3 NUNCA DEIXE ELE TE TOCAR', x0: 110, y0: 955, x1: 970, y1: 1425 }] : []; });
+</script></body></html>
