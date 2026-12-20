@@ -33,7 +33,6 @@ P = lambda x: os.path.join(S, f'04_seus_sons_ja_prontos/sfx_universo_{x}.mp3')
 grilo = entra(os.path.join(S, '07_curupira_freesound_CC0/868987_Night_Frogs_and_Crickets_Rorota_Trail_French_Guiana.mp3'), True)
 vento = entra(os.path.join(S, '01_gravacoes_reais_PD-CC0/vento_uivando_CC0.mp3'), True)
 corda = entra(os.path.join(S, '07_curupira_freesound_CC0/231438_hamp_rope_creaks.mp3'))
-assob = entra(os.path.join(S, '07_curupira_freesound_CC0/241109_spooky_whistling_mp3.mp3'))
 fogo = entra(os.path.join(S, '06_piloto_freesound_CC0/260554_Basic_Fire_whoosh.mp3'))
 cor2 = entra(os.path.join(S, '06_piloto_freesound_CC0/22440_Single_Heartbeat_Clean_HQ_BeatSmith_wav.mp3'))
 ossos = entra(os.path.join(S, '10_scp173_freesound_CC0/403646_Wood_Bones_Break_Slow_Juicy_02_ogg.mp3'))
@@ -42,7 +41,7 @@ range_ = entra(os.path.join(S, '01_gravacoes_reais_PD-CC0/rangidos_madeira_PD.mp
 tenis = entra(os.path.join(S, '05_corpo_seco_freesound_CC0/218304_01-21_Footsteps__sneakers_on_gravel_and_leaves_wav.mp3'))
 madeira = entra(os.path.join(S, '03_freesound_CC0_preview/rachadura_madeira_1_CC0_freesound.mp3'))
 vaca = entra(acha('847404')); gera = entra(acha('169940')); gera2 = entra(acha('169940')); late = entra(acha('353106')); ronco = entra(acha('684528')); vidro = entra(acha('540451'))
-nota = entra(acha('109354')); viol = entra(acha('562834')); mara = entra(acha('263891'), True); saco = entra(acha('221862'))
+viol = entra(acha('562834')); mara = entra(acha('263891'), True); saco = entra(acha('221862'))
 hit, boom, drop = entra(P('impacto_2_hit_cinematografico')), entra(P('impacto_1_boom_profundo')), entra(P('impacto_3_queda_sub_drop'))
 st2, st3 = entra(P('stinger_2_cordas_agudas')), entra(P('stinger_3_sino_grave'))
 gl1, gl2 = entra(P('glitch_1_estatica_tv_curta')), entra(P('glitch_2_digital'))
@@ -81,16 +80,16 @@ evs(car, [(21.35, 0.5, None, None, 'lowpass=f=1500')])
 evs(gl1, [(20.9, 0.35, None, None, 'afade=t=out:st=0.15:d=0.1')])                                                    # lâmpada apagando
 evs(cor2, [(t, 0.45, None, None, 'lowpass=f=1200') for t in [23.8 + i * 0.6 for i in range(5)]])                       # duelo de olhares
 evs(clq, [(11.98, 0.8, None, None, ''), (38.45, 0.8, None, None, ''), (81.05, 0.8, None, None, ''), (116.3, 0.8, None, None, '')])   # comentário chegando
-# o assobio: dó-ré-mi com uma nota de assobio real afinada nota a nota (se baixada), senão o assobio arrepiante
-DOREMI = [29.36, 29.55, 29.86, 30.16, 30.53, 30.98, 31.27]; SEMI = [0, 2, 4, 5, 7, 9, 11]
-if nota is not None:
-    evs(nota, [(t, 0.7, 0.05, 0.4, f'asetrate=44100*{2 ** (s / 12):.4f},aresample=44100,afade=t=out:st=0.25:d=0.1,aecho=0.8:0.6:120:0.25') for t, s in zip(DOREMI, SEMI)]
-        + [(57.97 + i * 0.35, 0.18, 0.05, 0.4, f'asetrate=44100*{2 ** (s / 12):.4f},aresample=44100,lowpass=f=1500,aecho=0.8:0.8:300:0.4') for i, s in enumerate(SEMI)]
-        + [(104.9 + i * 0.2, 0.6, 0.05, 0.3, f'asetrate=44100*{2 ** ((s + (1.6 if i % 2 else -1.3)) / 12):.4f},aresample=44100') for i, s in enumerate(reversed(SEMI))]   # desafinado
-        + [(122.2 + i * 0.25, 0.12, 0.05, 0.4, f'asetrate=44100*{2 ** (s / 12):.4f},aresample=44100,lowpass=f=1200,aecho=0.8:0.9:400:0.5') for i, s in enumerate(SEMI[:3])])
-else:
-    evs(assob, [(28.7, 0.55, 0.0, 4.0, 'afade=t=out:st=3.5:d=0.5'), (57.97, 0.2, 0.0, 3.3, 'lowpass=f=1500,afade=t=out:st=2.5:d=0.8'),
-                (104.9, 0.6, 1.0, 2.6, 'asetrate=44100*0.93,aresample=44100'), (122.2, 0.15, 0.0, 1.8, 'lowpass=f=1200')])
+# o assobio de verdade (assobio.py: nota de assobio humano real afinada) — fica FORA do abaixamento sob a voz
+AS = {k: entra(os.path.join(A, f'assobio_{k}.wav')) for k in ('doremi', 'longe', 'susto', 'desaf', 'tres')}
+PENDA = {}
+def eva(k, lista): PENDA.setdefault(AS[k], []).extend(lista)
+perto, eco = 'aecho=0.8:0.5:90:0.2', 'lowpass=f=1800,aecho=0.8:0.85:350|700:0.45|0.3'
+eva('tres', [(3.98, 0.45, None, None, 'aecho=0.8:0.6:200:0.3'), (33.95, 0.22, None, None, eco), (76.35, 0.2, None, None, eco), (97.42, 0.5, None, None, perto), (129.6, 0.1, None, None, eco)])
+eva('doremi', [(29.36, 0.85, None, None, perto)])                    # dó ré mi fá sol lá si, junto com o narrador
+eva('longe', [(58.0, 0.3, None, None, eco), (122.9, 0.24, None, None, eco)])
+eva('susto', [(77.3, 0.75, None, None, '')])                          # "longe é perto": no ouvido
+eva('desaf', [(104.9, 0.7, None, None, perto)])                       # desafinado e some
 evs(wh1, [(32.0, 0.5, None, None, '')])                                                                                  # no ouvido!
 evs(st2, [(40.0, 0.3, None, None, ''), (98.0, 0.3, None, None, '')])
 evs(ri1, [(43.3, 0.25, None, None, 'afade=t=in:d=1')]); evs(boom, [(45.95, 0.5, None, None, ''), (124.0, 0.45, None, None, '')])
@@ -113,13 +112,17 @@ evs(gl2, [(112.7, 0.4, None, None, '')]); evs(ri2, [(111.0, 0.25, None, None, ''
 evs(st3, [(117.2, 0.35, None, None, '')]); evs(gl1, [(119.85, 0.3, None, None, '')])
 for src, lista in PEND.items():
     for nome, it in zip(uso(src, len(lista)), lista): mix.append(ev(nome, *it))
+ma = []
+for src, lista in PENDA.items():
+    for nome, it in zip(uso(src, len(lista)), lista): ma.append(ev(nome, *it))
+f.append(''.join(ma) + f'amix=inputs={len(ma)}:normalize=0,apad,atrim=0:{DUR},aformat=channel_layouts=stereo[as]')
 # --- mistura: trilha e efeitos abaixam sob a voz ---
 f.append(f"[{voz}]apad,atrim=0:{DUR},aformat=channel_layouts=stereo,asplit=2[vz][vk]")
 f.append(''.join(mix) + f'amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{DUR}[fx]')
 f.append(f"[dro][cur][fx]amix=inputs=3:normalize=0,aformat=channel_layouts=stereo[bed]")
 f.append('[bed][vk]sidechaincompress=threshold=0.1:ratio=2.5:attack=60:release=700:knee=4[duck]')
 f.append(f'[vz]apad,atrim=0:{DUR}[v2]')
-f.append(f'[duck][v2]amix=inputs=2:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000,afade=t=out:st={DUR - 1.2}:d=1.2[s]')
+f.append(f'[duck][v2][as]amix=inputs=3:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000,afade=t=out:st={DUR - 1.2}:d=1.2[s]')
 out, pre = os.path.join(A, 'mix.wav'), os.path.join(A, 'mix_pre.wav')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', ';'.join(f), '-map', '[s]', '-ar', '48000', '-ac', '2', pre], check=True)
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', pre, '-af', 'loudnorm=I=-14:TP=-2:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr

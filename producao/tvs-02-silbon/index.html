@@ -106,7 +106,7 @@ plano(32.05, 36.95, (T, u) => {
   const ex = T < 33.85 ? 'grito' : T < 34.8 ? 'alivio' : 'desconfiado';
   cam(T < 33.85 ? lerp(2.4, 2.8, lin(T, 32.05, 33.85)) : 2.0, 540, 1000 - 380, 540, 860);
   campo(g, T, { casaLonge: false, escuro: 0.88, luzes: [[540, 700, 500, 0.6]], atores: (g) => davi(540, 1000 + 200 + 100, 1.25, { vista: 'frente', expr: ex, T, pisca: T > 33.9 && T < 34.1 ? 1 : pisca(T), olhar: T < 33.85 ? [1, -0.2] : [0, 0], bracos: [0.3, T < 33.85 ? 1.2 : 0.3], tremor: T < 33.85 ? 1 : 0 }) });
-  tela(); if (T < 33.85) notas(g, T, 760, 760, 1, { dx: 40, dy: 30, s: 0.7, alpha: 0.9 }); });
+  tela(); if (T < 33.85) notas(g, T, 760, 760, 1, { dx: 40, dy: 30, s: 0.7, alpha: 0.9 }); else if (T > 33.95 && T < 34.9) notas(g, T, 900, 380, lin(T, 33.95, 34.6), { dx: 16, dy: 12, s: 0.3, alpha: 1 - lin(T, 34.6, 34.9) }); });
 // 10 — comentário da mãe: "quem é o moço alto lá no fundo?"
 plano(36.95, 41.25, (T, u) => { cam(1.0, 540, 960); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
   tela(); celular(g, T, naTela(() => { campo(g, T, { casaLonge: false, escuro: 0.6, silhueta: { x: 860, a: 0.95, h: 420 }, frente: (g) => davi(380, 2500, 2.1, { vista: 'frente', expr: 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) }); }),
@@ -137,7 +137,7 @@ plano(61.62, 63.2, (T, u) => { cam(2.4, 380, 1010, 540, 860); casa(g, T, { luz: 
 plano(63.2, 64.68, (T, u) => { cam(lerp(2.4, 2.1, u), 380, 1010, 540, 860); casa(g, T, { luz: 0, rede: velhoRede(T, { dorme: true, ronco: 0.5 + 0.5 * Math.sin(T * 3) }), luzes: [[400, 1000, 500, 0.7]] }); });
 // 18 — a festa: a cadeira cai, o turista sumiu
 plano(64.68, 67.15, (T, u) => { cam(lerp(1.0, 1.1, u), 540, 1200); const c = ease(lin(T, 64.9, 65.3));
-  festa(g, T, { musica: 0, luzes: 0.6, escuro: 0.88, frente: () => { cadeira(g, 640, CHAO_C + 200, 0.8, c * 1.45); } }); tremer(T, 0); });
+  festa(g, T, { musica: 0, vazia: true, luzes: 0.6, escuro: 0.88, frente: () => { cadeira(g, 640, CHAO_C + 200, 0.8, c * 1.45); } }); tremer(T, 0); });
 // 19 — no telhado, alguém conta: 1… 2… 3… (os ossos do pai dele)
 const CONTA = [68.63, 70.34, 71.67];
 plano(67.15, 74.5, (T, u) => { const n = CONTA.filter((t) => T >= t).length, ultimo = CONTA[n - 1] ?? -9, c = n ? Math.sin(cl((T - ultimo) / 0.8) * Math.PI) : 0;
@@ -191,7 +191,8 @@ function silbonPorta(T, o = {}) { return (g) => { g.save(); const enc = o.pose =
 function giganteBaixo(T, pose, z = 1) { cam(z, 540, 1100);
   const fu = g.createLinearGradient(0, 0, 0, 1920); fu.addColorStop(0, '#020304'); fu.addColorStop(1, '#2a1a10'); g.fillStyle = fu; g.fillRect(-100, -100, 1300, 2200);
   ret(g, 60, -40, 70, 2100, '#5a3a22', 8); ret(g, 950, -40, 70, 2100, '#5a3a22', 8); ret(g, 60, -40, 960, 80, '#4a3020', 8);   // batente da porta, visto de baixo
-  g.save(); g.translate(pose === 'encolhido' ? 600 : 470, 2150); const k = pose === 'encolhido' ? 1.05 : 1.12; g.scale(-k, k); silbon(g, { t: T, pose, assobio: 0 }); g.restore();
+  g.save(); g.translate(pose === 'encolhido' ? 600 : 470, 2150); const k = pose === 'encolhido' ? 1.05 : 1.12; g.scale(-k, k); silbon(g, { t: T, pose, assobio: pose === 'pe' && T < 98.4 ? 1 : 0 }); g.restore();
+  if (pose === 'pe' && T > 97.4 && T < 98.6) { tela(); notas(g, T, 560, 520, lin(T, 97.4, 98.3), { dx: 60, dy: 70, s: 0.8, alpha: 1 - lin(T, 98.3, 98.6) }); }
   noite(g, [[540, 1900, 900, 0.75], [600, 600, 500, 0.35]], 0.55, '6,4,4'); brilho(g, 540, 1950, 600, '255,170,80', 0.25); }
 // 29 — um gigante de seis metros: contra-plongée, ele ocupa a tela toda
 plano(97.38, 99.48, (T, u) => { tremer(T, 8); giganteBaixo(T, 'pe', lerp(1.0, 1.06, u)); });
@@ -232,7 +233,7 @@ plano(114.35, 119.95, (T, u) => { const zz = () => cam(lerp(1.0, 1.8, ease(lin(T
   zz(); celular(g, T, naTela(() => dentro(g, T, { luz: 0.6, frente: (g) => davi(540, 2600, 2.1, { vista: 'frente', expr: T > 117.8 ? 'medo' : 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) })),
     { vistos: '1.000.000', titulo: 'EU VI O SILBÓN (REAL) 😱', comentarios: [{ nome: 'usuario_sem_nome', txt: 'Dó, ré, mi… parte dois?', k: lin(T, 116.3, 116.7), semFoto: true }] }); });
 // 36 — e lá fora, bem longe… alguém assobia
-plano(119.95, 124.0, (T, u) => { cam(lerp(1.0, 1.15, u), 640, 1180); campo(g, T, { casaLonge: { x: 640 }, escuro: 0.84, silhueta: T > 121.1 ? { x: 900, a: 0.85 * (1 - lin(T, 123.0, 123.8)), h: 260 } : null });
+plano(119.95, 124.0, (T, u) => { cam(lerp(1.0, 1.15, u), 640, 1180); campo(g, T, { casaLonge: { x: 640 }, quieto: true, escuro: 0.84, silhueta: T > 121.1 ? { x: 900, a: 0.85 * (1 - lin(T, 123.0, 123.8)), h: 260 } : null });
   tela(); if (T > 122.2) notas(g, T, 880, 860, lin(T, 122.2, 123.4), { dx: 14, dy: 12, s: 0.22 }); preto(lin(T, 123.5, 124.0)); });
 // 37 — cartão final: parte dois ou apaga?
 plano(124.0, TOTAL, (T, u) => {
