@@ -125,7 +125,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   → `node producao/render_pw.mjs producao/tvs-01-kuchisake video <mudo.mp4> 0 "" 4` → ffmpeg junta com mix.wav (sem `-shortest`).
   v6 aprovada pelo criador (20/12/2026). Capa `producao/capa_tvs01_kuchisake.jpg` (`capa.py`, quadro limpo via `QS="&limpo=1"` no render_pw) e textos do post em `producao/tvs-01-kuchisake/post.md`. Próximo: postar.
 - **21/12/2026 — AGORA: Meio-dia 02 El Silbón com o Davi** (terror + sátira + comédia, estilo do kit atual): roteiro v2 APROVADO pelo roteirista e pelo criador,
-  `episodios/tvs-02-silbon.md`. Velho com voz própria de velho (amostras em `producao/tvs-02-silbon/amostras_velho/`, falta o criador escolher). O Natal e o estilo A/B abaixo ficam guardados.
+  `episodios/tvs-02-silbon.md`. Velho = voz **Solomon** (`ZqUOogETML4VGeWGLFLf`, biblioteca ElevenLabs, velho latino rouco, lê português com sotaque espanhol): escolhido pelo criador, que **quer o Solomon em mais vídeos** (personagem recorrente). Texto da narração `producao/tvs-02-silbon/narracao_falas.json` (rascunho, em revisão). O Natal e o estilo A/B abaixo ficam guardados.
 - **20/12/2026 — PARADO AQUI (retomar amanhã):** próximo vídeo = **Noite 01, especial de Natal: Krampus (vilão) x Tomte (salvador), com o Davi**,
   roteiro v3 aprovado pelo roteirista e pelo criador: `episodios/tvs-noite-01-natal.md`. (Banshee/Meio-dia 02 guardado em `episodios/tvs-02-estudo.md`.)
   **O criador achou o estilo do kit "fofinho/cartoon demais" e quer MEDO.** Pesquisa do pesquisador de design: `episodios/referencias/estilo-terror.md`.
