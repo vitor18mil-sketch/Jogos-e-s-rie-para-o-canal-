@@ -3,8 +3,11 @@
 <script type="module">
 // Folha de personagens: Lia e Davi (frente, lado, costas + expressões)
 import { boneco, LIA, DAVI } from './protagonistas.js';
+const _boneco = (...a) => boneco(...a);
 import { MONSTROS } from './monstros.js';
 import { senhora } from './coadjuvantes.js';
+import { silbon, silbonPendurado, vaca, princesa, velho, turista } from './llanos.js';
+import { DAVI as _D } from './protagonistas.js';
 const FOLHA = new URLSearchParams(location.search).get('folha');
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 function folhaMonstros(t) {
@@ -28,7 +31,21 @@ function folhaNatal(t) {   // ?folha=natal: personagens do especial de Natal
   painel(1600, 'A DONA DA POUSADA', 'coadjuvante', '#5a4a3a'); senhora(g, { x: 1560, y: 1300, k: 1.35, T: t, expr: 'neutro' });
   senhora(g, { x: 1470, y: 2060, k: 0.7, T: t, expr: 'serio', fala: 0.7 }); TO.desenha && (g.save(), g.translate(1720, 2060), g.scale(0.4, 0.4), TO.desenha(g, { t }), g.restore());
 }
-function render(t = 0.6) { if (FOLHA === 'monstros') return folhaMonstros(t); if (FOLHA === 'natal') return folhaNatal(t);
+function folhaSilbon(t) {   // ?folha=silbon: personagens do Meio-dia 02
+  const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#1f2a3a'); bg.addColorStop(1, '#0f1420'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
+  const rot = (s, x, y) => { g.textAlign = 'center'; g.font = '900 40px "Inter Display", sans-serif'; g.fillStyle = '#ffd21f'; g.fillText(s, x, y); g.textAlign = 'left'; };
+  rot('EL SILBÓN', 330, 70); g.save(); g.translate(300, 2080); g.scale(1.0, 1.0); silbon(g, { t, assobio: 1 }); g.restore();
+  rot('SEM CHAPÉU · COM MEDO', 820, 70); g.save(); g.translate(800, 2080); g.scale(0.62, 0.62); silbon(g, { t, chapeu: false, pose: 'encolhido' }); g.restore();
+  g.save(); g.translate(800, 860); g.scale(0.36, 0.36); silbon(g, { t, chapeu: false, pose: 'sentado', conta: 0.8 }); g.restore(); rot('NO TELHADO', 800, 960);
+  rot('PENDURADO', 1180, 70); g.save(); g.translate(1180, 120); g.scale(0.5, 0.5); silbonPendurado(g, { t, assobio: 1 }); g.restore();
+  rot('VACA', 1560, 70); g.save(); g.translate(1560, 520); g.scale(0.7, 0.7); vaca(g, { t }); g.restore(); g.save(); g.translate(1560, 900); g.scale(0.5, 0.5); vaca(g, { t, olhos: 1 }); g.restore();
+  rot('PRINCESA', 1100, 1020); g.save(); g.translate(1000, 1400); g.scale(1.3, 1.3); princesa(g, { t, tremor: 1 }); g.restore(); g.save(); g.translate(1260, 1400); g.scale(1.3, 1.3); princesa(g, { t, late: 1, pose: 'pose' }); g.restore();
+  g.save(); g.translate(1130, 1560); g.scale(1.1, 1.1); princesa(g, { t, dorme: true }); g.restore();
+  rot('O VELHO', 1620, 1020); velho(g, { x: 1640, y: 1700, k: 0.62, T: t, rede: true, fala: 0.6 }); velho(g, { x: 1450, y: 2100, k: 0.5, T: t, dorme: true, aponta: 1, fala: 0.9 });
+  rot('TURISTA', 1720, 1780); turista(g, { x: 1760, y: 2130, k: 0.45, T: t, danca: 1 });
+  g.save(); g.translate(1100, 2120); _boneco(g, _D, { x: 0, y: 0, k: 0.62, expr: 'medo' }); g.restore(); rot('DAVI (escala)', 1100, 1700);
+}
+function render(t = 0.6) { if (FOLHA === 'monstros') return folhaMonstros(t); if (FOLHA === 'natal') return folhaNatal(t); if (FOLHA === 'silbon') return folhaSilbon(t);
   const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
   for (const [i, P] of [[0, LIA], [1, DAVI]]) {
     const y0 = i * 1080;
