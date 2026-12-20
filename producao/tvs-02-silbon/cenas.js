@@ -213,11 +213,12 @@ export function dentro(g, T, o = {}) {
   if (o.janela) { g.save(); g.beginPath(); g.rect(90, 520, 300, 330); g.clip(); o.janela(g); g.restore(); }
   // quadro torto da vaca premiada (piada) e calendário
   g.save(); g.translate(560, 420); g.rotate(0.06); ret(g, -90, -70, 180, 140, '#5a3a22', 8); ret(g, -74, -54, 148, 108, '#d8e0c0', 4); poli(g, [[-50, 30], [-40, -10], [20, -16], [40, 10], [40, 30]], '#f2f2ea', 3); circ(g, 40, -6, 12, '#f2f2ea', 3); g.restore();
-  ret(g, 760, 380, 150, 190, '#f2f0e6', 5); ret(g, 760, 380, 150, 46, '#c22a2a', 5); texto(g, 'DIC', 835, 414, 28, '#fff', '900'); for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) ret(g, 772 + j * 27, 440 + i * 30, 20, 20, null, 2);
+  ret(g, 760, 340, 150, 190, '#f2f0e6', 5); ret(g, 760, 340, 150, 46, '#c22a2a', 5); texto(g, 'DIC', 835, 374, 28, '#fff', '900'); for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) ret(g, 772 + j * 27, 400 + i * 30, 20, 20, null, 2);
   // porta aberta (vão escuro) à direita
-  ret(g, 880, 700, 200, Y - 700, '#050608', 8);
-  if (o.porta) { g.save(); g.beginPath(); g.rect(880, 700, 200, Y - 700); g.clip(); o.porta(g); g.restore(); }
-  poli(g, [[880, 700], [1000, 680], [1000, Y + 30], [880, Y]], '#6a4426', 7);
+  ret(g, 800, 640, 290, Y - 640, '#050608', 8);
+  if (o.porta) { g.save(); g.beginPath(); g.rect(800, 640, 290, Y - 640); g.clip(); o.porta(g); g.restore(); }
+  ret(g, 800, 640, 290, Y - 640, null, 8);
+  poli(g, [[800, 640], [700, 610], [700, Y + 40], [800, Y]], '#6a4426', 7); circ(g, 720, 1150, 9, '#c9a24a', 3);
   // lâmpada pendurada
   linha(g, [[540, -10], [540, 260]], L, 4); circ(g, 540, 282, 24, luz > 0.3 ? '#fff2c0' : '#5a5040', 5);
   // chão de cimento queimado vermelho
@@ -262,7 +263,8 @@ export function celular(g, T, conteudo, o = {}) {
   const gr = g.createLinearGradient(0, Y + H - 640, 0, Y + H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = gr; g.fillRect(X, Y + H - 640, W, 640);
   // barra de cima: AO VIVO, vistos, título
   ret(g, X + 60, Y + 80, 190, 64, '#e8262e', 0, 12); texto(g, '● AO VIVO', X + 155, Y + 125, 32, '#fff', '900');
-  ret(g, X + 266, Y + 80, 150, 64, 'rgba(0,0,0,.55)', 0, 12); texto(g, '👁 ' + (o.vistos ?? 3), X + 341, Y + 125, 32, '#fff', '900');
+  g.font = '900 32px "Inter Display", sans-serif'; const vs = '👁 ' + (o.vistos ?? 3), vw = Math.max(150, g.measureText(vs).width + 44);
+  ret(g, X + 266, Y + 80, vw, 64, 'rgba(0,0,0,.55)', 0, 12); texto(g, vs, X + 266 + vw / 2, Y + 125, 32, '#fff', '900');
   if (o.titulo) { g.font = '800 34px "Inter Display", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(o.titulo, X + 64, Y + 196); }
   // comentários (o mais novo embaixo)
   const cs = (o.comentarios || []).filter((c) => (c.k ?? 1) > 0);
