@@ -1,0 +1,202 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="2160" height="1920"></canvas>
+<script type="module">
+// Teste de estilo assustador (20/12/2026): o mesmo Krampus em dois estilos.
+// Esquerda: A "gravura sombria" (tinta, hachura, papel). Direita: B "silhueta e luz" (contraluz, névoa, olhos acesos, granulado).
+// Referências e regras: episodios/referencias/estilo-terror.md
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const W = 1080, H = 1920;
+const hash = (n) => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+const tela = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+
+// membro afinando: pts [[x,y],...], ws [larguras]
+function membro(c, pts, ws) {
+  const E = [], D = [];
+  for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, w = ws[i] / 2;
+    E.push([pts[i][0] - dy / n * w, pts[i][1] + dx / n * w]); D.push([pts[i][0] + dy / n * w, pts[i][1] - dx / n * w]); }
+  c.beginPath(); [...E, ...D.reverse()].forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill();
+  for (let i = 1; i < pts.length - 1; i++) { c.beginPath(); c.arc(pts[i][0], pts[i][1], ws[i] / 2, 0, 6.29); c.fill(); }
+}
+const bez = (p0, p1, p2, p3, n = 14) => { const r = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; r.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]); } return r; };
+const afina = (n, w0, w1) => Array.from({ length: n + 1 }, (_, i) => w0 + (w1 - w0) * (i / n) ** 0.9);
+function poli(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); }
+// massa de pelo: contorno com tufos pendurados (pontas para baixo)
+function pelo(c, pts, alt, seed) {
+  const r = [];
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 26));
+    for (let j = 0; j < n; j++) { const k = j / n, x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k; r.push([x, y]);
+      const h = alt * (0.4 + hash(seed + i * 17 + j) * 0.9); const k2 = (j + 0.5) / n; r.push([a[0] + (b[0] - a[0]) * k2 + (hash(seed + j * 3 + i) - 0.5) * 18, a[1] + (b[1] - a[1]) * k2 + h]); } }
+  poli(c, r);
+}
+
+// SILHUETA do Krampus (tudo preenchido com a cor atual). Origem: pés no chão (0,0). Altura ≈ 1.75 m de pessoa × 1.4.
+// ---------- esqueleto (v2, correções do pesquisador de design) ----------
+// Krampus curvado 20° para a frente (para a direita), pernas de bode, braços com cotovelo e mãos enormes.
+// Unidades: pés no chão (0,0); y negativo para cima. O enquadramento corta no joelho (plano americano).
+const ROSTO = [[-74, -74], [72, -80], [80, -12], [56, 76], [40, 150], [12, 168], [-20, 156], [-44, 78], [-80, -10]];   // focinho afinando (100% → 60%)
+const HX = 250, HY = -1230, HK = 1.25;   // HK: escala da cabeça                       // centro do rosto (mais baixo que a corcova dos ombros)
+const S = 1.02, TX = 400, TY = 1850;              // enquadramento: corta no meio da canela, topo da cabeça ≈ y 640
+function dedos(c, x, y, ang, comp, larg, n, abre, seed, fechado = 0) {
+  for (let i = 0; i < n; i++) { const a = ang + (i / (n - 1) - 0.5) * abre, cu = 0.5 + fechado;
+    const p0 = [x, y], p1 = [x + Math.cos(a) * comp * 0.4, y + Math.sin(a) * comp * 0.4];
+    const p2 = [p1[0] + Math.cos(a + cu * 0.6) * comp * 0.35, p1[1] + Math.sin(a + cu * 0.6) * comp * 0.35];
+    const p3 = [p2[0] + Math.cos(a + cu * 1.3) * comp * (0.3 + hash(seed + i) * 0.1), p2[1] + Math.sin(a + cu * 1.3) * comp * (0.3 + hash(seed + i) * 0.1)];
+    membro(c, [p0, p1, p2, p3], [larg, larg * 0.8, larg * 0.6, 3]); }
+}
+function silhueta(c, t, cab = 0) {
+  const resp = Math.sin(t * 2 * Math.PI / 4) * 8;           // respiração lenta (4 s)
+  c.save();
+  // varas de bétula: feixe irregular passando por cima da cabeça
+  c.lineCap = 'round'; c.strokeStyle = c.fillStyle;
+  for (let i = 0; i < 18; i++) { c.lineWidth = 3 + hash(i * 3) * 3; c.beginPath(); c.moveTo(-30 + hash(i) * 60, -1300 + resp); c.quadraticCurveTo(-80 + hash(i * 5) * 120, -1440, -200 + hash(i * 7) * 260, -1540 - hash(i * 9) * 120 + resp); c.stroke(); }
+  // pernas de bode: coxa para a frente, canela para trás, pata para a frente, casco fendido
+  for (const [ox, sd, oy] of [[0, 1, 0], [165, 2, -10]]) {
+    membro(c, [[ox - 40, -800], [ox + 40, -540], [ox - 110, -310 + oy], [ox - 40, -26 + oy]], [96, 48, 20, 12]);   // tornozelo de bode para trás a 40% da altura
+    poli(c, [[ox - 58, -24 + oy], [ox - 42, -24 + oy], [ox - 40, oy], [ox - 60, oy]]); poli(c, [[ox - 38, -24 + oy], [ox - 22, -24 + oy], [ox - 18, oy], [ox - 36, oy]]);   // casco fendido
+    pelo(c, [[ox - 120, -820], [ox + 80, -820], [ox + 60, -560], [ox - 30, -420], [ox - 110, -560]], 40 + sd * 6, 7 + sd * 13);   // pelo até o meio da canela
+  }
+  c.save(); c.translate(0, resp);
+  // tronco curvado: corcova de pelo, ombros largos (o esquerdo mais alto)
+  pelo(c, [[-90, -840], [-130, -1080], [-90, -1320], [20, -1420], [170, -1430], [290, -1370], [330, -1270], [290, -1100], [210, -960], [190, -840]], 46, 3);
+  // braço de trás (esquerda): cotovelo dobrado, mão enorme de garras
+  membro(c, [[-60, -1300], [-150, -1030], [-100, -740]], [80, 54, 32]);
+  dedos(c, -100, -740, 1.75, 200, 26, 4, 0.9, 1);
+  // braço da frente (direita): segura a corrente com os dedos fechados
+  membro(c, [[280, -1290], [380, -1010], [350, -730]], [80, 54, 32]);
+  dedos(c, 350, -730, 1.45, 180, 26, 4, 0.7, 5, 0.9);
+  // cabeça baixa e projetada (topo abaixo da corcova), inclinação travada (cab em radianos)
+  c.save(); c.translate(HX, HY); c.rotate(cab); c.scale(HK, HK);
+  poli(c, ROSTO);   // rosto alongado (1,4× a testa)
+  // chifres: esquerdo em espiral (1,5 volta), direito quebrado
+  membro(c, bez([-46, -64], [-110, -130], [-120, -230], [-196, -268], 14), afina(14, 46, 4));   // chifre esquerdo: longo, curvado para trás
+  membro(c, bez([46, -64], [100, -110], [120, -150], [118, -176], 10), afina(10, 44, 22));
+  poli(c, [[-80, -10], [-170, 8], [-86, 34]]); poli(c, [[84, -18], [168, -4], [84, 28]]);   // orelhas
+  c.restore();
+  c.restore();
+  // corrente: da mão da frente até fora do quadro (balança ±3°)
+  const bal = Math.sin(t * 1.3) * 0.05; c.lineWidth = 9;
+  for (let i = 0; i < 16; i++) { const k = i / 15, x = 360 + Math.sin(bal) * k * 500 + k * 40, y = -620 + k * 500; c.beginPath(); c.ellipse(x, y, i % 2 ? 10 : 17, i % 2 ? 17 : 10, 0.3, 0, 6.29); c.stroke(); }
+  // sinos na cintura
+  for (const [x, s] of [[-60, 1], [50, 1.25], [160, 0.95]]) { c.save(); c.translate(x, -830 + resp); c.rotate(Math.sin(t * 2 + x) * 0.08); c.scale(s, s);
+    c.beginPath(); c.moveTo(-18, 0); c.lineTo(18, 0); c.quadraticCurveTo(22, 50, 44, 82); c.lineTo(-44, 82); c.quadraticCurveTo(-22, 50, -18, 0); c.fill(); c.beginPath(); c.arc(0, 88, 10, 0, 6.29); c.fill(); c.restore(); }
+  c.restore();
+}
+const respY = (t) => Math.sin(t * 2 * Math.PI / 4) * 8;
+// máscara de madeira entalhada (detalhes por cima), no sistema local do rosto
+function mascara(c, t, tinta, papel, modo) {
+  c.save(); c.translate(HX, HY + respY(t)); c.scale(HK, HK);
+  c.strokeStyle = tinta; c.lineCap = 'round';
+  if (modo === 'A') {   // veios de madeira seguindo a forma
+    c.lineWidth = 1.4; for (let i = 0; i < 14; i++) { const x = -60 + i * 9; c.beginPath(); c.moveTo(x, -70); c.quadraticCurveTo(x * 0.8 + 6, 40, x * 0.35, 150); c.stroke(); } }
+  c.lineWidth = modo === 'A' ? 5 : 4;   // sulcos fundos na testa e nas bochechas
+  for (const [a, b, d] of [[[-62, -46], [-12, -22], 8], [[70, -50], [18, -24], -8], [[-70, 20], [-40, 100], 10], [[78, 16], [50, 100], -10], [[-46, 40], [-30, 70], 6], [[58, 36], [40, 70], -6]]) {
+    c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2 + d, (a[1] + b[1]) / 2 + 8, b[0], b[1]); c.stroke(); }
+  // boca aberta, dentes irregulares e duas presas de baixo
+  c.fillStyle = '#050303'; c.beginPath(); c.moveTo(-50, 92); c.lineTo(54, 88); c.lineTo(34, 146); c.lineTo(-30, 150); c.closePath(); c.fill();
+  c.fillStyle = papel; for (let i = 0; i < 12; i++) { const x = -48 + i * 8.6, h = 6 + hash(i * 4.3) * 14; c.beginPath(); c.moveTo(x, 90); c.lineTo(x + 4, 90 + h); c.lineTo(x + 8, 90); c.fill(); }
+  for (const x of [-22, 18]) { c.beginPath(); c.moveTo(x - 6, 148); c.lineTo(x, 112); c.lineTo(x + 6, 148); c.fill(); }
+  c.restore();
+}
+
+// ============== B: SILHUETA E LUZ ==============
+function estiloB(t) {
+  const c = g; c.save(); c.beginPath(); c.rect(W, 0, W, H); c.clip(); c.translate(W, 0);
+  c.fillStyle = '#05070a'; c.fillRect(0, 0, W, H);
+  // porta clara ATRÁS do tronco e da cabeça: a silhueta se recorta nela
+  const DX = 520, DY = 420, DW = 300, DH = 1000;
+  const halo = c.createRadialGradient(DX + DW / 2, DY + DH / 2, 60, DX + DW / 2, DY + DH / 2, 760); halo.addColorStop(0, 'rgba(159,180,200,.28)'); halo.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = halo; c.fillRect(0, 0, W, H);
+  const pg = c.createLinearGradient(0, DY, 0, DY + DH); pg.addColorStop(0, '#dfe6ec'); pg.addColorStop(1, '#a9b9c6'); c.fillStyle = pg; c.fillRect(DX, DY, DW, DH);
+  c.fillStyle = '#0a0d11'; c.fillRect(DX - 26, DY - 26, 26, DH + 26); c.fillRect(DX + DW, DY - 26, 26, DH + 26); c.fillRect(DX - 26, DY - 26, DW + 52, 26);   // batente
+  // Krampus
+  const off = tela(), o = off.getContext('2d');
+  const desenha = (cor, dx, dy) => { o.save(); o.translate(TX + dx, TY + dy); o.scale(S, S); o.fillStyle = cor; silhueta(o, t, CAB(t)); o.restore(); };
+  desenha('#9fb4c8', -3, -2); desenha('#9fb4c8', 3, -2);   // borda iluminada fina (a porta está atrás)
+  desenha('#040506', 0, 0);
+  o.save(); o.translate(TX, TY); o.scale(S, S);
+  // luz de baixo (brasa/lanterna) só no queixo, dentes e focinho
+  o.save(); o.translate(HX, HY + respY(t)); o.rotate(CAB(t)); o.scale(HK, HK);
+  o.save(); o.beginPath(); ROSTO.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.closePath(); o.clip(); o.globalCompositeOperation = 'source-atop';
+  const lb = o.createLinearGradient(0, 165, 0, 60); lb.addColorStop(0, 'rgba(200,80,30,.62)'); lb.addColorStop(1, 'rgba(200,80,30,0)'); o.fillStyle = lb; o.fillRect(-120, 50, 240, 140); o.restore();
+  o.restore();
+  o.save(); o.translate(0, 0); o.rotate(0); mascaraRot(o, t, 'rgba(0,0,0,.85)', '#b8a888'); o.restore();
+  // olhos: pequenos, sem pupila, desalinhados, um 10% menor
+  o.save(); o.translate(HX, HY + respY(t)); o.rotate(CAB(t)); o.scale(HK, HK);
+  for (const [x, y, r] of [[-30, -14, 1], [34, -11, 0.9]]) { o.save(); o.shadowColor = '#e8e2c0'; o.shadowBlur = 14; o.fillStyle = '#e8e2c0'; o.beginPath(); o.ellipse(x, y, 6 * r, 4 * r, 0, 0, 6.29); o.fill(); o.fill(); o.restore(); }
+  // língua: vermelho escuro, mais curta, saindo de lado
+  const sw = Math.sin(t * 1.7) * 10; o.fillStyle = '#6e140e';
+  membro(o, bez([10, 130], [34 + sw, 180], [56 - sw, 230], [78 + sw, 290], 12), afina(12, 22, 5));
+  o.restore(); o.restore();
+  c.drawImage(off, 0, 0);
+  // névoa em 3 camadas encobrindo da cintura para baixo
+  for (let i = 0; i < 3; i++) { const ny = 1500 + i * 150, dx = Math.sin(t * 0.25 + i * 2) * 90, a = [0.15, 0.25, 0.35][i]; const ng = c.createLinearGradient(0, ny - 280, 0, ny + 280); ng.addColorStop(0, 'rgba(27,36,48,0)'); ng.addColorStop(0.5, `rgba(27,36,48,${a})`); ng.addColorStop(1, `rgba(27,36,48,${a * 0.8})`); c.fillStyle = ng; c.fillRect(-120 + dx, ny - 280, W + 240, H); }
+  const vg = c.createRadialGradient(W * 0.55, H * 0.45, 360, W / 2, H / 2, 1150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  grao(c, t, 0.08);
+  c.restore();
+}
+const CAB = (t) => { const f = Math.floor(t * 12) % 72; return f < 40 ? 0 : f < 42 ? 0.1 * (f - 39) : 0.21; };   // cabeça inclina 12° em 2 quadros e trava
+function mascaraRot(c, t, tinta, papel) { c.save(); c.translate(HX, HY + respY(t)); c.rotate(CAB(t)); c.translate(-HX, -HY - respY(t)); mascara(c, t, tinta, papel, 'B'); c.restore(); }
+let GR = null;
+function grao(c, t, a) {
+  if (!GR) { GR = document.createElement('canvas'); GR.width = W; GR.height = H; const q = GR.getContext('2d'), im = q.createImageData(W, H); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } q.putImageData(im, 0, 0); }
+  c.save(); c.globalAlpha = a; c.globalCompositeOperation = 'overlay'; const f = Math.floor(t * 12); c.drawImage(GR, (f * 37) % 9 - 9, (f * 53) % 9 - 9, W + 18, H + 18); c.restore();
+}
+
+// ============== A: GRAVURA SOMBRIA ==============
+const PAPEL = '#d9cbb0', TINTA = '#14110d';
+function hachura(o, ang, esp, larg, seed, lim = 1500) {
+  o.save(); o.strokeStyle = TINTA; o.lineWidth = larg; o.translate(W / 2, H / 2); o.rotate(ang);
+  for (let y = -lim; y < lim; y += esp) { o.beginPath(); o.moveTo(-lim, y + (hash(y + seed) - 0.5) * 2); for (let x = -lim; x <= lim; x += 150) o.lineTo(x, y + (hash(x * 0.3 + y + seed) - 0.5) * 3); o.stroke(); }
+  o.restore();
+}
+function estiloA(t) {
+  const c = g; c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+  c.fillStyle = PAPEL; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(120,95,60,${0.03 + hash(i) * 0.05})`; c.beginPath(); c.ellipse(hash(i * 2) * W, hash(i * 3) * H, 40 + hash(i * 5) * 160, 30 + hash(i * 7) * 120, hash(i) * 3, 0, 6.29); c.fill(); }
+  // hachura só nos cantos (vinheta), 25%
+  const ceu = tela(), q = ceu.getContext('2d'); hachura(q, 0.78, 6, 1.4, 1); hachura(q, -0.78, 7, 1.2, 2);
+  q.globalCompositeOperation = 'destination-in'; const cg = q.createRadialGradient(W / 2, H * 0.45, 420, W / 2, H / 2, 1100); cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(1, 'rgba(0,0,0,1)'); q.fillStyle = cg; q.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = 0.6; c.drawImage(ceu, 0, 0); c.restore();
+  const f = Math.floor(t * 12), jx = (hash(f) - 0.5) * 2, jy = (hash(f + 5) - 0.5) * 2;
+  const M = (fill, dx = 0, dy = 0) => { const off = tela(), o = off.getContext('2d'); o.translate(TX + jx + dx, TY + jy + dy); o.scale(S, S); o.fillStyle = fill; silhueta(o, t, CAB(t)); return off; };
+  // contorno: grosso no lado da sombra (direita), fino no da luz
+  for (const [dx, dy] of [[-2, 0], [5, 0], [0, -2], [0, 5], [4, 4], [5, -2], [-2, 4]]) c.drawImage(M(TINTA, dx, dy), 0, 0);
+  const forma0 = M('#000');
+  c.drawImage(M(PAPEL), 0, 0);
+  // pelo: centenas de traços curvos seguindo a gravidade, mais densos na sombra (direita)
+  const pl = tela(), a0 = pl.getContext('2d'); a0.strokeStyle = TINTA; a0.lineCap = 'round';
+  for (let i = 0; i < 1400; i++) { const x = hash(i * 1.7) * W, y = 300 + hash(i * 2.9) * 1650, dir = (x - 380) / 700; if (hash(i * 4.1) > 0.25 + dir * 0.6) continue;
+    const l = 14 + hash(i * 6.3) * 40; a0.lineWidth = 1.2 + hash(i) * 1.6; a0.beginPath(); a0.moveTo(x, y); a0.quadraticCurveTo(x + 6 - hash(i * 3) * 12, y + l * 0.5, x + (hash(i * 8) - 0.5) * 14, y + l); a0.stroke(); }
+  hachura(a0, 0.78, 9, 1.5, 7); a0.globalCompositeOperation = 'destination-in'; a0.drawImage(forma0, 0, 0); a0.globalCompositeOperation = 'destination-out'; c.drawImage(pl, 0, 0);
+  // sombra: hachura cruzada no lado oposto à luz (luz de cima-esquerda, 60°)
+  const h2 = tela(), a2 = h2.getContext('2d'); hachura(a2, 0.78, 5, 1.8, 3); hachura(a2, -0.78, 4, 1.6, 4); a2.globalCompositeOperation = 'destination-in'; a2.drawImage(forma0, 0, 0); a2.globalCompositeOperation = 'destination-out'; a2.drawImage(M('#000', -40, -24), 0, 0); c.drawImage(h2, 0, 0);
+  // breu: ~40% do lado direito em tinta sólida
+  const h3 = tela(), a3 = h3.getContext('2d'); a3.drawImage(forma0, 0, 0); a3.globalCompositeOperation = 'source-in'; a3.fillStyle = TINTA; a3.fillRect(0, 0, W, H); a3.globalCompositeOperation = 'destination-out'; a3.drawImage(M('#000', -90, -40), 0, 0); c.drawImage(h3, 0, 0);
+  // máscara de madeira: rosto em papel por cima, entalhado
+  c.save(); c.translate(TX + jx, TY + jy); c.scale(S, S);
+  c.save(); c.translate(HX, HY + respY(t)); c.rotate(CAB(t)); c.scale(HK, HK); c.fillStyle = '#a8987a';
+  poli(c, ROSTO);
+  c.strokeStyle = TINTA; c.lineWidth = 3; c.stroke();
+  // meia-sombra do rosto (lado direito)
+  c.save(); c.clip(); c.fillStyle = TINTA; c.beginPath(); c.moveTo(8, -90); c.lineTo(120, -90); c.lineTo(120, 180); c.lineTo(-4, 180); c.fill(); c.restore();
+  // órbitas pretas inclinadas para dentro + pupila branca de 3 px
+  for (const [x, y, s] of [[-32, -16, -1], [36, -14, 1]]) { c.fillStyle = TINTA; c.beginPath(); c.ellipse(x, y, 10, 7, s * -0.25, 0, 6.29); c.fill(); c.fillStyle = '#efe6cf'; c.beginPath(); c.arc(x + s * 2, y + 1, 2, 0, 6.29); c.fill(); }
+  c.scale(1 / HK, 1 / HK); c.translate(-HX, -HY - respY(t));
+  mascara(c, t, TINTA, PAPEL, 'A');
+  c.translate(HX, HY + respY(t)); c.scale(HK, HK);
+  const sw = Math.sin(t * 1.7) * 10; c.fillStyle = '#6e140e';
+  membro(c, bez([10, 130], [30 + sw, 170], [50 - sw, 220], [66 + sw, 266], 12), afina(12, 20, 5));
+  c.restore(); c.restore();
+  const vg = c.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1150); vg.addColorStop(0, 'rgba(60,40,20,0)'); vg.addColorStop(1, 'rgba(40,26,12,.6)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  c.restore();
+}
+
+function render(t = 1) {
+  estiloA(t); estiloB(t);
+  g.fillStyle = '#000'; g.fillRect(W - 3, 0, 6, H);
+  g.font = '900 54px "Inter Display", sans-serif'; g.textAlign = 'center';
+  g.fillStyle = TINTA; g.fillText('A · GRAVURA SOMBRIA', W / 2, 110);
+  g.fillStyle = '#c9d6e2'; g.fillText('B · SILHUETA E LUZ', W * 1.5, 110);
+}
+window.DUR = 6; window.render = render; window.TEXTS = () => [];
+document.fonts.ready.then(() => { render(1); window.READY = true; });
+</script></body></html>
