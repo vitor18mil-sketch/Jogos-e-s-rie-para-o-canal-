@@ -14,9 +14,9 @@ export function ceu(g, T, hz, o = {}) {
   if (o.lua !== false) { const [lx, ly] = o.lua || [860, 230], r = o.luaR || 62, k = r / 62; brilho(g, lx, ly, 260 * k, '200,230,220', 0.22);
     if (o.luaR) { g.strokeStyle = 'rgba(220,235,220,.12)'; g.lineWidth = 30; g.beginPath(); g.arc(lx, ly, r * 1.75, 0, 6.3); g.stroke(); }
     circ(g, lx, ly, r, '#efe8c8', 6); circ(g, lx - 18 * k, ly - 10 * k, 12 * k, 'rgba(170,190,170,.6)', 0); circ(g, lx + 20 * k, ly + 18 * k, 8 * k, 'rgba(170,190,170,.6)', 0); circ(g, lx + 4 * k, ly - 30 * k, 6 * k, 'rgba(170,190,170,.5)', 0);
-    if (o.nuvens) for (let i = 0; i < 3; i++) { const w = 420 + hash(i * 4) * 200, x0 = ((T * 12 + i * 560 + hash(i) * 200) % 1900) - 500, y = ly - 40 + i * 95 + hash(i * 9) * 30, np = 7;
+    if (o.nuvens) for (let i = 0; i < 3; i++) { const w = 420 + hash(i * 4) * 200, x0 = ((T * 12 + i * 560 + hash(i) * 200) % 1900) - 500, y = ly + 90 + i * 85 + hash(i * 9) * 30, np = 7;
       const puf = []; for (let j = 0; j < np; j++) { const u = j / (np - 1); puf.push([x0 + u * w, y - Math.sin(u * Math.PI) * (26 + hash(i * 7 + j) * 22), 30 + Math.sin(u * Math.PI) * (26 + hash(i + j * 3) * 20)]); }
-      g.fillStyle = 'rgba(14,34,42,.9)'; g.beginPath(); for (const [px, py, r] of puf) { g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.3); } g.rect(x0, y - 4, w, 30); g.fill();
+      g.fillStyle = 'rgba(14,34,42,.8)'; g.beginPath(); for (const [px, py, r] of puf) { g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.3); } g.rect(x0, y - 4, w, 30); g.fill();
       g.strokeStyle = 'rgba(200,230,215,.35)'; g.lineWidth = 4; for (const [px, py, r] of puf) { g.beginPath(); g.arc(px, py, r, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); } } }
 }
 // ---------- vida da planície (pesquisa de design 20/12) ----------
@@ -172,10 +172,10 @@ export function campo(g, T, o = {}) {
   if (o.chapeu) { const { x, y, s } = o.chapeu; g.save(); g.translate(x, y); g.scale(s, s); chapeuGrande(g); g.restore(); }
   if (o.atores) o.atores(g);
   tufos(g, 1700, 1940, T, 26, '#22341e', 23);   // capim da frente, por cima dos pés
-  if (o.moldura !== false) moriche(g, -60, 1960, 1500, T * 1.4, 1.5, '#050a08', '#070e0b');   // palmeira gigante na frente, cortada pela borda
+  if (o.moldura !== false) moriche(g, 70, 1960, 1350, T * 1.4, 1.5, '#0a1410', '#0d1a14');   // palmeira gigante na frente, cortada pela borda
   noite(g, [[LUA[0], LUA[1], o.lua ? 360 : 520, 0.65], [540, hz + 200, 900, 0.4], [200, hz - 40, 320, 0.3], [540, hz - 40, 320, 0.3], [880, hz - 40, 320, 0.3], ...(o.luzes || [])], o.escuro ?? 0.72, '4,10,14');
-  const rl = T % 7, rk = hash(Math.floor(T / 7) + 3) > 0.35 && !quieto ? (rl < 0.08 ? 1 : rl > 0.2 && rl < 0.32 ? 0.7 : 0) : 0;   // relâmpago seco no horizonte
-  if (rk) brilho(g, 300 + hash(Math.floor(T / 7)) * 500, hz - 150, 600, '170,190,255', 0.3 * rk);
+  const rl = T % 7, rk = hash(Math.floor(T / 7) + 3) > 0.35 && !quieto ? Math.max(cl(1 - rl / 0.12), 0.7 * cl(1 - Math.abs(rl - 0.3) / 0.1)) : 0;   // relâmpago seco no horizonte
+  if (rk) brilho(g, 200 + hash(Math.floor(T / 7)) * 600, hz - 40, 380, '170,190,255', 0.14 * rk);
   vagalumes(g, T, [0, hz - 100, 1080, 1800], 22, 5);
   if (o.frente) o.frente(g);
 }

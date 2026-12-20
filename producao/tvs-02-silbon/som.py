@@ -86,7 +86,7 @@ PENDA = {}
 def eva(k, lista): PENDA.setdefault(AS[k], []).extend(lista)
 perto, eco = 'aecho=0.8:0.5:90:0.2', 'lowpass=f=1800,aecho=0.8:0.85:350|700:0.45|0.3'
 eva('tres', [(3.98, 0.45, None, None, 'aecho=0.8:0.6:200:0.3'), (33.95, 0.22, None, None, eco), (76.35, 0.2, None, None, eco), (97.42, 0.5, None, None, perto), (129.6, 0.1, None, None, eco)])
-eva('doremi', [(29.36, 0.85, None, None, perto)])                    # dó ré mi fá sol lá si, junto com o narrador
+eva('doremi', [(29.36, 1.2, None, None, perto)])                    # dó ré mi fá sol lá si, junto com o narrador
 eva('longe', [(58.0, 0.3, None, None, eco), (122.9, 0.24, None, None, eco)])
 eva('susto', [(77.3, 0.75, None, None, '')])                          # "longe é perto": no ouvido
 eva('desaf', [(104.9, 0.7, None, None, perto)])                       # desafinado e some
