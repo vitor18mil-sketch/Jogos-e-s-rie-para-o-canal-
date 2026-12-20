@@ -64,7 +64,7 @@ f.append(f"[gC]lowpass=f=600,volume='{faixas(DENTRO)}':eval=frame[gD]"); mix.app
 f.append(f"[{vento}]atrim=0:{DUR},lowpass=f=2000,volume='{faixas([(67.1, 77.4, 0.35), (119.9, 124.2, 0.3)])}':eval=frame[vt]"); mix.append('[vt]')
 if gera is not None:   # gerador a diesel ligado perto da casa; desliga quando a vaca derruba
     f.append(f"[{gera}]atrim=8:22,asetpts=PTS-STARTPTS,aloop=loop=-1:size=2e6,atrim=0:{DUR},lowpass=f=900,volume='{faixas([(12.6, 20.9, 0.3), (6.0, 12.65, 0.08)])}':eval=frame[ger]"); mix.append('[ger]')
-    evs(gera2, [(20.85, 0.5, 63.0, 66.6, 'lowpass=f=1200,afade=t=out:st=3:d=0.6')])
+    evs(gera2, [(21.3, 0.35, 63.0, 66.6, 'lowpass=f=1200,afade=t=out:st=3:d=0.6')])
 # festa: violão + maracas (música da vila), alta na festa, sumindo longe
 if viol is not None:
     f.append(f"[{viol}]atrim=0:3.3,afade=t=out:st=3.2:d=0.1,aloop=loop=-1:size=2e6,atrim=0:{DUR},volume='{faixas([(47.4, 57.95, 0.55), (57.95, 61.6, 0.08)], 0.2)}':eval=frame[vio]"); mix.append('[vio]')
@@ -75,7 +75,7 @@ f.append(f"[{cur}]atrim=0:{DUR},lowpass=f=2500,volume='{faixas([(4.5, 27.4, 0.22
 f.append(f"[{dro}]atrim=0:{DUR},lowpass=f=1800,volume='{faixas([(27.4, 47.4, 0.3), (57.9, 77.3, 0.34), (78.7, 82.7, 0.3), (97.4, 107.3, 0.32), (114.3, 124.0, 0.32), (124.0, 131, 0.22)])}':eval=frame[dro]")
 # --- efeitos ---
 evs(corda, [(12.7, 0.5, 0.0, 6.5, 'afade=t=out:st=6:d=0.5'), (61.6, 0.25, 2.0, 5.0, 'afade=t=out:st=2.5:d=0.5')])   # rede balançando
-evs(vaca, [(19.7, 0.8, None, None, 'lowpass=f=3000'), (26.62, 1.0, None, None, '')])                                  # muuu (entra; "ganha")
+evs(vaca, [(19.7, 0.4, None, None, 'lowpass=f=3000'), (26.62, 1.0, None, None, '')])                                  # muuu (entra; "ganha")
 evs(madeira, [(21.3, 0.6, None, None, 'lowpass=f=2500')])                                                            # gerador tombando
 evs(car, [(21.35, 0.5, None, None, 'lowpass=f=1500')])
 evs(gl1, [(20.9, 0.35, None, None, 'afade=t=out:st=0.15:d=0.1')])                                                    # lâmpada apagando

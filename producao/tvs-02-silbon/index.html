@@ -125,7 +125,7 @@ plano(47.45, 52.35, (T, u) => {
 // 14 — "dizem que…": o Silbón persegue os bêbados (caixa de lenda, sátira)
 plano(52.35, 57.95, (T, u) => {
   if (T >= 55.6) { cam(lerp(1.6, 1.75, lin(T, 55.6, 57.95)), 540, 1450, 540, 900); festa(g, T, { escuro: 0.86, atores: () => davi(540, 1950, 1.25, { vista: 'frente', expr: 'medo', T, pisca: pisca(T), olhar: [0.6, -0.4], bracos: [-0.9, -0.9], suor: 1, tremor: 0.4 }) });
-    tela(); numero('🙅 MEU UMBIGO NÃO', ease(lin(T, 55.9, 56.15)), 540, 380, 74, '#ffd04a'); return; }
+    tela(); numero('🙅 MEU UMBIGO NÃO', ease(lin(T, 55.9, 56.15)), 540, 560, 90, '#ffd04a'); return; }
   cam(lerp(1.0, 1.1, u), 540, 1200); festa(g, T, { escuro: 0.86, atores: () => turistaDanca(500, CHAO_C + 260, 0.7, T) });
   caixaLenda(ease(lin(T, 52.4, 52.8)), ['O Silbón persegue os bêbados…', T > 55.2 ? '…e chupa o umbigo deles' : '', T > 56.6 ? 'pra beber a cachaça. 🥃' : ''].filter(Boolean)); });
 // 15 — o assobio volta, longe, quase sumindo
@@ -228,17 +228,17 @@ plano(110.92, 114.35, (T, u) => {
   tela(); celular(g, T, naTela(() => dentro(g, T, { frente: (g) => davi(540, 2600, 2.1, { vista: 'frente', expr: 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) })),
     { vistos: v, titulo: 'EU VI O SILBÓN (REAL) 😱', coracoes: T > 112.7 ? 14 : 0 }); });
 // 35 — último comentário, de uma conta sem foto
-plano(114.35, 119.95, (T, u) => { cam(lerp(1.0, 1.8, ease(lin(T, 114.7, 116.4))), 540, 1560, 540, 1150); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
-  tela(); celular(g, T, naTela(() => dentro(g, T, { luz: 0.6, frente: (g) => davi(540, 2600, 2.1, { vista: 'frente', expr: T > 117.8 ? 'medo' : 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) })),
+plano(114.35, 119.95, (T, u) => { const zz = () => cam(lerp(1.0, 1.8, ease(lin(T, 116.2, 116.8))), 540, 1330, 540, 1000); zz(); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
+  zz(); celular(g, T, naTela(() => dentro(g, T, { luz: 0.6, frente: (g) => davi(540, 2600, 2.1, { vista: 'frente', expr: T > 117.8 ? 'medo' : 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) })),
     { vistos: '1.000.000', titulo: 'EU VI O SILBÓN (REAL) 😱', comentarios: [{ nome: 'usuario_sem_nome', txt: 'Dó, ré, mi… parte dois?', k: lin(T, 116.3, 116.7), semFoto: true }] }); });
 // 36 — e lá fora, bem longe… alguém assobia
 plano(119.95, 124.0, (T, u) => { cam(lerp(1.0, 1.15, u), 640, 1180); campo(g, T, { casaLonge: { x: 640 }, escuro: 0.84, silhueta: T > 121.1 ? { x: 900, a: 0.85 * (1 - lin(T, 123.0, 123.8)), h: 260 } : null });
   tela(); if (T > 122.2) notas(g, T, 880, 860, lin(T, 122.2, 123.4), { dx: 14, dy: 12, s: 0.22 }); preto(lin(T, 123.5, 124.0)); });
 // 37 — cartão final: parte dois ou apaga?
 plano(124.0, TOTAL, (T, u) => {
-  cam(lerp(1.15, 1.25, u), 540, 880);
+  cam(lerp(1.15, 1.25, u), 540, 860);
   dentro(g, T, { luz: 0.5, escuro: 0.8, janela: (g) => { g.save(); g.globalAlpha = 0.9; g.fillStyle = '#05080a'; poli(g, [[300, 850], [318, 850], [316, 640], [302, 640]], '#05080a', 0); g.beginPath(); g.ellipse(309, 640, 28, 7, 0, 0, 6.3); g.fill(); g.restore(); brilho(g, 311, 660, 8, '255,200,80', 0.9); },
-    atores: (g) => { sofa(g, 540, CHAO_E + 120, 0.9); davi(540, CHAO_E + 60, 0.85, { vista: 'frente', expr: 'medo', T, pisca: 0.7, bracos: [-0.9, -0.9], olhar: [-0.8, -0.3] }); pr(540, CHAO_E - 230, 0.55, { t: T, dorme: true }); } });
+    atores: (g) => { sofa(g, 540, CHAO_E + 120, 0.9); g.save(); g.beginPath(); g.rect(0, 0, 1080, CHAO_E - 50); g.clip(); davi(540, CHAO_E + 110, 0.85, { vista: 'frente', expr: 'medo', T, pisca: 0.7, bracos: [-0.7, -0.7], olhar: [-0.8, -0.3] }); g.restore(); pr(540, CHAO_E - 60, 1.3, { t: T, dorme: true }); } });
   tela(); const sb_ = g.createLinearGradient(0, 0, 0, 1920); sb_.addColorStop(0, 'rgba(4,8,12,.8)'); sb_.addColorStop(0.62, 'rgba(4,8,12,.6)'); sb_.addColorStop(0.75, 'rgba(4,8,12,0)'); g.fillStyle = sb_; g.fillRect(0, 0, 1080, 1920);
   const a = ease(lin(T, 124.05, 124.4)), b = ease(lin(T, 126.35, 126.7)), c = b;
   g.globalAlpha = a; texto(g, 'Você faz a', 540, 300, 84, '#f2f2ea'); texto(g, 'PARTE 2…', 540, 430, 120, '#ffd04a', '900');
@@ -250,7 +250,7 @@ plano(124.0, TOTAL, (T, u) => {
 // ---------- legendas ----------
 const FONE = [[6.0, 12.65], [36.95, 41.25], [80.62, 82.72], [110.92, 119.95]];   // planos do celular: legenda abaixo do telefone
 // legenda fora do rosto: acima da cabeça (520) ou bem embaixo (1850) quando o personagem ocupa o meio
-const LEG_Y = [[12.65, 14.2, 560], [47.45, 48.85, 560], [52.35, 55.6, 1800], [57.95, 61.62, 560], [77.42, 78.72, 1860], [78.72, 80.62, 1700], [102.72, 104.58, 560]];
+const LEG_Y = [[12.65, 14.2, 560], [47.45, 48.85, 560], [52.35, 55.6, 1500], [57.95, 61.62, 560], [77.42, 78.72, 1580, 1], [78.72, 80.62, 1600], [102.72, 104.58, 560]];
 function legenda(T) {
   if (T > 123.95 || T < 0.05) return;
   const gr = GRUPOS.find((x) => T >= x.ini && T < x.fim + 0.12); if (!gr) return;
@@ -259,7 +259,7 @@ function legenda(T) {
   if (T >= 85.3 && T < 87.45) return;   // CACHORRO!/PIMENTA! já está no letreiro grande
   g.font = 'bold 84px "Inter Display", sans-serif'; g.textBaseline = 'alphabetic';
   const sp = 22, larg = ws.map((i) => g.measureText(PAL[i].p).width), tot = larg.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), esc = Math.min(1, 860 / tot);
-  const k = ease(lin(T, gr.ini, gr.ini + 0.12)); g.save(); g.translate(540, y); g.scale(esc * (0.9 + 0.1 * k), esc * (0.9 + 0.1 * k)); g.globalAlpha = k;
+  const k = ease(lin(T, gr.ini, gr.ini + 0.12)); if (alt && alt[3]) { g.save(); g.globalAlpha = 0.75 * k; ret(g, 540 - tot * esc / 2 - 40, y - 90, tot * esc + 80, 125, '#0b0a0e', 0, 24); g.restore(); } g.save(); g.translate(540, y); g.scale(esc * (0.9 + 0.1 * k), esc * (0.9 + 0.1 * k)); g.globalAlpha = k;
   let x = -tot / 2;
   ws.forEach((i, j) => { const w = PAL[i], ativo = T >= w.i - 0.03, cor = w.forte ? '#ffd21f' : w.ela ? '#ffb070' : '#ffffff';
     g.textAlign = 'left'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#0b0a0e'; g.strokeText(w.p, x, 0); g.fillStyle = ativo ? cor : 'rgba(255,255,255,.55)'; g.fillText(w.p, x, 0); x += larg[j] + sp; });
