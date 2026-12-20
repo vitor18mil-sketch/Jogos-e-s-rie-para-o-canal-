@@ -76,6 +76,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   (reduz e amplia; `filter='blur'` trava o render). v2 quase aprovada; **v3 (19/12/2026)** com revisão de 3 agentes (qualidade, áudio, retenção): `producao/tvs01_kuchisake_v3.mp4`.
   Pendente: decidir os cortes de retenção (~21 s, sem regravar). Equipe de agentes é o modo de trabalho pedido pelo criador.
 - **Análise do canal de referência (20/12/2026):** `episodios/referencias/licoes-alem-animacoes.md` (inglês rende ~8–10x; hits de 2–4 min; monstro com regra sonora vence; solo > versus por enquanto).
+- **Skill do formato (enviada pelo criador, 20/12/2026):** `.claude/skills/confronto-criaturas-retencao/` (molde, som, cama musical em loop, checklist de retenção) — com a seção "Ajustes do Ecos do Além" que prevalece. O mp3 `loop-hipnotico-32s.mp3` citado nela NÃO veio junto.
 - **Regras de roteiro (da análise `episodios/referencias/analise-roleta-rokurokubi.md`):** na roleta só o bordão + o nome, nada
   sobre o monstro antes; começar no meio da cena; regra incompleta como motor; 3 ciclos com falsa segurança; erros pequenos e humanos;
   final sem resolver + pergunta de duas opções; ~1min50–2min; voz grave controlada, ~120 palavras/min.
