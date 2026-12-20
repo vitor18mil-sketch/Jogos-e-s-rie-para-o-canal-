@@ -123,7 +123,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   Narração acelerada 1,10× com sussurros "no ouvido" (estéreo; `monta_narracao.py`). Pipeline: `python3 -I producao/tvs-01-kuchisake/tempos_novos.py`
   (transcreve, gera tempo.js/tempo_falas.json/dados.js; cenas ficam no tempo antigo via `antigo()`) → `python3 producao/tvs-01-kuchisake/som.py`
   → `node producao/render_pw.mjs producao/tvs-01-kuchisake video <mudo.mp4> 0 "" 4` → ffmpeg junta com mix.wav (sem `-shortest`).
-  Legenda do post sugerida: "Escuta de fone… e me diz se não olhou pro lado." Próximo: criador assistir e aprovar; depois capa e postagem.
+  v6 aprovada pelo criador (20/12/2026). Capa `producao/capa_tvs01_kuchisake.jpg` (`capa.py`, quadro limpo via `QS="&limpo=1"` no render_pw) e textos do post em `producao/tvs-01-kuchisake/post.md`. Próximo: postar; depois o Noite 01 ou o Meio-dia 02 (com o menino).
   **ECONOMIA DE CRÉDITOS (regra do criador, 19/12/2026): a narração tem que sair certa de primeira.**
   (1) voz escolhida pelo criador ANTES (sem novos testes de voz); (2) texto final com marcações e pronúncia revisado
   e APROVADO pelo roteirista e pelo diretor de áudio ANTES de gerar; (3) gerar uma fala por arquivo, para refazer só a

@@ -25,7 +25,7 @@ const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--font-re
 async function abre(ini = 0) {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('ERRO NA PÁGINA:', e.message));
-  await page.goto(`${URL0}?ini=${ini}`); await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
+  await page.goto(`${URL0}?ini=${ini}${process.env.QS || ""}`); await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
   return page;
 }
 const quadro = (page, t, fmt = 'image/jpeg') => page.evaluate(([t, fmt]) => { window.render(t); return document.getElementById('c').toDataURL(fmt, 0.95); }, [t, fmt]);

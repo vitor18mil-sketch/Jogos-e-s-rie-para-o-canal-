@@ -285,7 +285,7 @@ function render(t) {
   const p = PLANOS.find((x) => T >= x.a && T < x.b) || PLANOS[PLANOS.length - 1];
   g.save(); p.f(T, cl((T - p.a) / (p.b - p.a))); g.restore();
   tela(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
-  legenda(tn, T); fone(tn);
+  if (!q.get("limpo")) { legenda(tn, T); fone(tn); }   // ?limpo=1: sem legenda (capa)
 }
 window.DUR = DUR; window.render = render; window.TEXTS = () => [];
 document.fonts.ready.then(() => { render(0); window.READY = true; });
