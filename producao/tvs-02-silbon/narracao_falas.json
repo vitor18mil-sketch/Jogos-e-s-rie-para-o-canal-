@@ -292,6 +292,17 @@
    "language_code": "pt",
    "texto": "[excited] Hoje o pesadelo… sintonizou em VOCÊ! El SILBÓN! [mischievously] Hoje o pesadelo sintonizou em VOCÊ! [excited] El… SILBÓN! [excited] Hoje o PESADELO sintonizou em você! [mischievously] El SILBÓN!",
    "_nota": "gancho: 3 tomadas de bordão novo"
+  },
+  {
+   "id": "G3",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b"
+   ],
+   "language_code": "pt",
+   "texto": "[whispers] Hoje o pesadelo… [shouting] sintonizou em VOCÊ!!! El SILBÓN!!! [whispers] Hoje o pesadelo sintonizou… [excited] em VOCÊ!!! El SILBÓN!!! [excited] Hoje o PESADELO sintonizou em VOCÊ!!! El SILBÓN!!!",
+   "_nota": "gancho gritado (criador: 'como se tivesse assustando alguém'), 3 tomadas"
   }
  ]
 }
