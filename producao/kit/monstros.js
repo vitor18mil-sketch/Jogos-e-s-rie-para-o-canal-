@@ -436,6 +436,130 @@ function comprido(g, o) {
   g.restore();
 }
 
+// ======================= 9. KRAMPUS (folclore alpino) =======================
+// o.lingua 0..1 (quanto a língua sai), o.ri 0..1 (boca aberta rindo/rugindo)
+function krampus(g, o) {
+  const t = o.t || 0, r = Math.sin(t * 2.2) * 6, lg = o.lingua ?? 1, ri = o.ri ?? 0.4;
+  const pelo = '#33282c', peloS = '#1c1518', peloL = '#4d3c42', pele = '#7a3428', peleS = '#52201a', chif = '#dccfb2', chifS = '#a39678';
+  const lat = '#c99a3a', latS = '#8f6a22', vime = '#a8824a', vimeS = '#6e5028';
+  sombraChao(g, 240);
+  // franja de pelo: lista de pontos com bico para baixo entre a e b
+  const franja = (x0, x1, y, alt, n, fase = 0) => { const p = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; p.push([x, y + (i % 2 ? alt * (0.7 + 0.5 * hash(i + fase)) : 0)]); } return p; };
+  g.save(); g.translate(0, r);
+  // cesto de vime nas costas (aparece por cima do ombro esquerdo)
+  const ces = [[-300, -1130], [-60, -1170], [-20, -700], [-250, -660]];
+  cel(g, ces, vime, vimeS, 14, 10);
+  g.save(); forma(g, ces); g.clip(); g.strokeStyle = vimeS; g.lineWidth = 6;
+  for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-320, -1140 + i * 56); g.quadraticCurveTo(-170, -1120 + i * 56, -20, -1170 + i * 56); g.stroke(); }
+  for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(-290 + i * 36, -1160); g.lineTo(-250 + i * 30, -650); g.stroke(); } g.restore();
+  elip(g, -180, -1150, 124, 22, -0.15); pinta(g, '#140e10', 7);   // boca do cesto (escura)
+  for (let i = 0; i < 4; i++) { g.strokeStyle = '#d9d2c0'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-230 + i * 30, -1150); g.lineTo(-260 + i * 26, -1250 - hash(i) * 50); g.stroke(); }   // varas de bétula saindo
+  g.restore();
+  // pernas de bode: esquerda com casco, direita com pé humano
+  for (const s of [-1, 1]) {
+    tubo(g, [[s * 70, -500], [s * 112, -330], [s * 58, -170], [s * 74, -46]], 70, s < 0 ? pelo : peloS, peloS, s);
+    for (let i = 0; i < 5; i++) { g.strokeStyle = peloL; g.lineWidth = 4; g.beginPath(); g.moveTo(s * 96 - 16 + i * 7, -420 + i * 46); g.lineTo(s * 92 - 6 + i * 7, -392 + i * 46); g.stroke(); }
+  }
+  // casco fendido (esquerda)
+  forma(g, [[-118, -52], [-30, -52], [-24, 4], [-124, 4]]); pinta(g, '#1a1214', 6);
+  g.strokeStyle = '#4a3a3a'; g.lineWidth = 5; g.beginPath(); g.moveTo(-74, -48); g.lineTo(-74, 4); g.stroke();
+  // pé humano, comprido e ossudo (direita)
+  cel(g, [[40, -60], [110, -64], [176, -22], [182, 4], [38, 4]], pele, peleS, 6, 4);
+  for (let i = 0; i < 4; i++) { elip(g, 150 + i * 9, -4 - i * 2, 9, 8); pinta(g, pele, 4); }
+  g.save(); g.translate(0, r);
+  // saiote de pelo na cintura
+  cel(g, [[-150, -580], [150, -590], ...franja(160, -160, -440, 70, 14).slice(0)], pelo, peloS, 12, 8);
+  // tronco curvado para a frente
+  const tr = [[-140, -560], [-170, -760, -230, -900], [-150, -1000, 150, -1010, 220, -910], [170, -760, 140, -560]];
+  cel(g, tr, pelo, peloS, 26, 16);
+  g.save(); forma(g, tr); g.clip(); g.strokeStyle = peloL; g.lineWidth = 5; g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { const x = -180 + hash(i * 2.1) * 360, y = -960 + hash(i * 5.3) * 380; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + 20, x + 2, y + 40); g.stroke(); } g.restore();
+  // juba de pelo nos ombros
+  cel(g, [[-250, -900], [-180, -1010], [180, -1020], [260, -900], ...franja(250, -250, -860, 70, 16, 3)], pelo, peloS, 14, 8);
+  // corrente atravessada no peito + cinto de sinos
+  const elos = (x0, y0, x1, y1, n) => { for (let i = 0; i <= n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k + Math.sin(k * 3.14) * 30; elip(g, x, y, 20, 12, Math.atan2(y1 - y0, x1 - x0) + (i % 2 ? 1.57 : 0)); g.strokeStyle = L; g.lineWidth = 13; g.stroke(); g.strokeStyle = '#9a9aa4'; g.lineWidth = 6; g.stroke(); } };
+  elos(-190, -900, 150, -600, 13);
+  elos(-150, -590, 150, -590, 12);
+  for (const [x, k] of [[-110, 1], [-20, 1.25], [80, 1]]) {   // sinos de vaca pendurados
+    const sw = Math.sin(t * 5 + x) * 0.18; g.save(); g.translate(x, -580); g.rotate(sw); g.scale(k, k);
+    cel(g, [[-30, 0], [30, 0], [44, 92], [-44, 92]], lat, latS, 6, 4); elip(g, 0, 98, 12, 10); pinta(g, '#3a2a14', 4); g.restore(); }
+  // braço esquerdo com o feixe de varas
+  tubo(g, [[-200, -880], [-260, -720], [-250, -520]], 74, pelo, peloS);
+  for (let i = 0; i < 7; i++) { g.strokeStyle = L; g.lineWidth = 14; g.lineCap = 'round'; const a = -0.35 + i * 0.1; g.beginPath(); g.moveTo(-250, -440); g.lineTo(-250 + Math.sin(a) * 420, -440 - Math.cos(a) * 420); g.stroke(); g.strokeStyle = i % 2 ? '#e6dfcf' : '#cfc6b0'; g.lineWidth = 7; g.stroke();
+    g.strokeStyle = '#2a2420'; g.lineWidth = 4; for (let j = 1; j < 4; j++) { const d = j * 100; g.beginPath(); g.moveTo(-256 + Math.sin(a) * d, -440 - Math.cos(a) * d); g.lineTo(-244 + Math.sin(a) * d, -440 - Math.cos(a) * d); g.stroke(); } }
+  g.beginPath(); g.roundRect(-282, -530, 64, 40, 8); pinta(g, '#7a2a20', 5);   // amarração vermelha
+  elip(g, -250, -470, 52, 46); pinta(g, pele, 6); g.strokeStyle = L; g.lineWidth = 5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-226, -500 + i * 24); g.quadraticCurveTo(-206, -490 + i * 24, -214, -474 + i * 24); g.stroke(); }   // punho fechado nas varas
+  // braço direito pendurado, comprido, segurando a ponta da corrente que arrasta
+  tubo(g, [[200, -880], [282, -680], [270, -380]], 70, pelo, peloS, -1);
+  elos(272, -350, 360, 0, 9);
+  mao(g, 270, -390, -0.15, 74, pele, peleS, '#efe6cc', 4, 0.55);
+  // cabeça (projetada para a frente)
+  const hx = 30, hy = -1060;
+  for (const s of [-1, 1]) {   // chifres de bode, torcidos para trás e para fora
+    const C = [[hx + s * 30, hy - 80], [hx + s * 10, hy - 280, hx + s * 150, hy - 420], [hx + s * 290, hy - 380], [hx + s * 200, hy - 360, hx + s * 120, hy - 260], [hx + s * 110, hy - 140, hx + s * 100, hy - 40]];
+    cel(g, C, chif, chifS, 10 * s, 8);
+    g.save(); forma(g, C); g.clip(); g.strokeStyle = chifS; g.lineWidth = 5; for (let i = 0; i < 8; i++) { const k = i / 8; g.beginPath(); g.moveTo(hx + s * (20 + k * 120), hy - 110 - k * 260); g.lineTo(hx + s * (100 + k * 110), hy - 90 - k * 230); g.stroke(); } g.restore();
+    // orelhas de bode, caídas para o lado
+    cel(g, [[hx + s * 90, hy - 20], [hx + s * 210, hy + 10], [hx + s * 110, hy + 40]], pelo, peloS, 4 * s, 4);
+    elip(g, hx + s * 150, hy + 14, 34, 8, s * 0.2); g.fillStyle = pele; g.fill(); }
+  // rosto: focinho comprido de bode, pele avermelhada, barba de pelo
+  const ro = [[hx - 100, hy - 70], [hx - 110, hy + 40, hx - 70, hy + 130], [hx - 40, hy + 210, hx + 40, hy + 210, hx + 70, hy + 130], [hx + 110, hy + 40, hx + 100, hy - 70], [hx + 50, hy - 120, hx - 50, hy - 120, hx - 100, hy - 70]];
+  cel(g, ro, pele, peleS, 14, 10);
+  cel(g, [[hx - 70, hy + 150], [hx + 70, hy + 150], [hx + 50, hy + 290], [hx + 10, hy + 250], [hx - 10, hy + 300], [hx - 30, hy + 250], [hx - 56, hy + 280]], pelo, peloS, 6, 6);   // barbicha
+  // testa franzida + olhos amarelo-vermelhos com pupila de bode
+  for (const s of [-1, 1]) { olhoBrilho(g, hx + s * 44, hy - 20, 22, 15, '#ff5a1a', t, s * 0.25, 'fenda');
+    forma(g, [[hx + s * 12, hy - 34], [hx + s * 84, hy - 62], [hx + s * 82, hy - 40]]); pinta(g, peleS, 4); }
+  for (const s of [-1, 1]) { elip(g, hx + s * 16, hy + 66, 8, 12, s * 0.3); g.fillStyle = '#2a0e0a'; g.fill(); }   // narinas
+  // boca: sorriso largo com presas; abre com o.ri
+  const ab = 24 + ri * 60, my = hy + 120;
+  forma(g, [[hx - 84, my - 20], [hx + 84, my - 20], [hx + 60, my + ab], [hx - 60, my + ab]]); pinta(g, '#1a0606', 6);
+  dentes(g, hx - 80, my - 18, hx + 80, my - 18, 9, 30, 1);
+  dentes(g, hx - 58, my + ab - 2, hx + 58, my + ab - 2, 7, 24, -1);
+  // língua comprida, vermelha, balançando até o peito
+  if (lg > 0) { const comp = 60 + lg * 340, sw = Math.sin(t * 3.2) * 40 * lg;
+    fita(g, [[hx, my + 10], [hx + sw * 0.3, my + comp * 0.35], [hx - sw * 0.6, my + comp * 0.7], [hx + sw, my + comp]], 28, '#d8344a', '#9e2034', 6);
+    g.strokeStyle = '#9e2034'; g.lineWidth = 4; g.beginPath(); g.moveTo(hx, my + 20); g.lineTo(hx + sw * 0.2, my + comp * 0.5); g.stroke(); }
+  g.restore();
+}
+
+// ======================= 10. TOMTE / NISSE (folclore escandinavo) =======================
+// Pequeno (altura ≈ 560 com k = 1; em cena, usar k ≈ 0,35–0,45 ao lado de uma pessoa). o.raiva 0..1 acende os olhos sob o gorro.
+function tomte(g, o) {
+  const t = o.t || 0, r = Math.sin(t * 2.6) * 4, raiva = o.raiva ?? 0;
+  const la = '#8c8984', laS = '#66635f', barba = '#f2efe6', barbaS = '#c8c4b8', gor = '#c4302b', gorS = '#8a1d1a', bota = '#5a3a24', botaS = '#3e2818', pele = '#eab79a', peleS = '#c98e72';
+  sombraChao(g, 150);
+  // botas de bico virado
+  for (const s of [-1, 1]) { cel(g, [[s * 22, -70], [s * 92, -70], [s * 104, -16], [s * 150, -36], [s * 148, 4], [s * 18, 4]], bota, botaS, 6 * s, 4); }
+  g.save(); g.translate(0, r);
+  // túnica de lã em sino
+  const tu = [[-110, -360], [-150, -200, -170, -70], [0, -50], [170, -70], [150, -200, 110, -360]];
+  cel(g, tu, la, laS, 14, 10);
+  g.save(); forma(g, tu); g.clip(); g.strokeStyle = laS; g.lineWidth = 3; for (let i = 0; i < 40; i++) { const x = -150 + hash(i) * 300, y = -340 + hash(i * 3.3) * 280; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6, y + 8); g.stroke(); } g.restore();   // textura de lã
+  g.beginPath(); g.roundRect(-150, -170, 300, 34, 8); pinta(g, '#4a3220', 5); g.beginPath(); g.roundRect(-22, -176, 44, 46, 6); pinta(g, '#d0a040', 5);   // cinto e fivela
+  // bracinhos com luvas de lã
+  for (const s of [-1, 1]) { tubo(g, [[s * 110, -330], [s * 168, -250], [s * 176, -170]], 50, '#7a7772', '#585550', s); elip(g, s * 168, -158, 30, 26); pinta(g, gorS, 5); }
+  // barba enorme
+  const ba = [[-100, -400], [-150, -300, -120, -170], [-80, -120], [-50, -150], [-20, -100], [10, -140], [40, -96], [70, -136], [110, -110], [150, -230, 100, -400]];
+  cel(g, ba, barba, barbaS, 10, 8);
+  g.strokeStyle = barbaS; g.lineWidth = 4; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = -80 + i * 20; g.beginPath(); g.moveTo(x, -360); g.quadraticCurveTo(x + 10, -260, x - 4, -170); g.stroke(); }
+  // bigode
+  for (const s of [-1, 1]) cel(g, [[0, -392], [s * 60, -404], [s * 104, -370], [s * 70, -360], [s * 30, -370]], barba, barbaS, 4 * s, 4);
+  // bochechas e nariz de batata
+  for (const s of [-1, 1]) { elip(g, s * 62, -424, 26, 18); g.fillStyle = '#e78a7a'; g.fill(); }
+    // olhos escondidos sob a aba (só brilham com raiva)
+  // gorro vermelho comprido, caído para a frente
+  const go = [[-140, -440], [-150, -560, -60, -660], [40, -740, 150, -720], [210, -700, 220, -620], [190, -640, 140, -660], [80, -600, 120, -470], [134, -440]];
+  cel(g, go, gor, gorS, 16, 10);
+  g.beginPath(); g.roundRect(-150, -474, 290, 44, 20); pinta(g, '#b02a26', 6);   // dobra da aba
+  elip(g, 218, -612, 22, 22); pinta(g, '#efe8da', 5);   // pompom
+  // sobrancelhas brancas e olhos na sombra da aba (brilham com raiva)
+  for (const s of [-1, 1]) { cel(g, [[s * 18, -432], [s * 70, -446], [s * 108, -424], [s * 64, -420]], barba, barbaS, 3 * s, 3, 5);
+    if (raiva > 0.05) { g.save(); g.globalAlpha = Math.min(1, raiva); olhoBrilho(g, s * 50, -414, 13, 7, '#ffd23a', t, 0, 'ponto'); g.restore(); }
+    else { g.fillStyle = '#16111a'; elip(g, s * 50, -414, 10, 4); g.fill(); } }
+  elip(g, 0, -400, 40, 34); pinta(g, pele, 6); elip(g, -10, -410, 14, 10); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill();   // nariz por cima
+  g.restore();
+}
+
 export const MONSTROS = [
   { id: 'curupira', nome: 'Curupira', origem: 'Folclore brasileiro', quadro: [30, -560, 520], fundo: ['#2f6a3a', '#08180c'], desenha: curupira },
   { id: 'cuca', nome: 'Cuca', origem: 'Folclore brasileiro', quadro: [170, -690, 660], fundo: ['#5a3a6a', '#140a18'], desenha: cuca },
@@ -445,6 +569,8 @@ export const MONSTROS = [
   { id: 'scp173', nome: 'SCP-173', origem: 'Fundação SCP (CC BY-SA 3.0)', quadro: [0, -610, 620], fundo: ['#5a5e5a', '#101210'], desenha: scp173 },
   { id: 'smiler', nome: 'Smiler', origem: 'Backrooms (CC BY-SA 3.0)', quadro: [0, -420, 720], fundo: ['#3a3a20', '#060604'], desenha: smiler },
   { id: 'comprido', nome: 'O Comprido', origem: 'Original do canal', quadro: [50, -1270, 560], fundo: ['#4a4a5a', '#0a0a10'], desenha: comprido },
+  { id: 'krampus', nome: 'Krampus', origem: 'Folclore alpino', quadro: [0, -760, 1000], fundo: ['#6a2a22', '#140606'], desenha: krampus },
+  { id: 'tomte', nome: 'Tomte', origem: 'Folclore escandinavo', quadro: [20, -380, 520], fundo: ['#2a4a6a', '#060c14'], desenha: tomte },
 ];
 // adaptador para a roleta: desenha o monstro enquadrado numa caixa w×h centrada em (0,0)
 export function emTV(m) {
