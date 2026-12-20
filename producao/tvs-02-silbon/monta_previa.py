@@ -18,7 +18,7 @@ def idx(b, palavra, n=1):
     raise SystemExit(f'não achei {palavra} em {b}')
 A, C, D, E, V1, V2 = (len(P[x]) for x in ['A','C','D','E','V1','V2'])
 ordem = [
-    corte('A', 0, A),
+    corte('A', idx('A', 'e'), A),   # 0a/0b vêm do gancho gritado (opcoes_gancho/2_gancho_gritado.mp3)
     corte('V1', 0, idx('V1', 'se')),                 # 3b
     corte('B', 0, len(P['B'])),
     corte('C', 0, idx('C', 'o', 3) if False else [i for i,w in enumerate(P['C']) if w[0].lower()=='o' and P['C'][i+1][0].lower()=='velho'][0]),
@@ -73,9 +73,19 @@ for k, (b, a, z, gap, ws) in enumerate(trechos):
     lista.append(o)
     for w in ws: saida_pal.append([w[0], round((t + w[1]-a0)/1.10, 3), round((t + w[2]-a0)/1.10, 3), b])
     t += z0 - a0
-json.dump(saida_pal, open('narracao_11labs/palavras_final.json','w'), ensure_ascii=False)
 open(f'{S}/lista.txt', 'w').write(''.join(f"file '{x}'\n" for x in lista))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{S}/lista.txt',
-                '-af', 'atempo=1.10,loudnorm=I=-16:TP=-1.5', '-ar', '44100', 'narracao_11labs/narracao_final.wav'], check=True)
+                '-af', 'atempo=1.10,loudnorm=I=-16:TP=-1.5', '-ar', '44100', f'{S}/corpo.wav'], check=True)
+# gancho gritado (sem atempo) + respiro + corpo
+GANCHO, RESPIRO = 'opcoes_gancho/2_gancho_gritado.mp3', 0.35
+subprocess.run(['ffmpeg','-v','error','-y','-i',GANCHO,'-ac','1','-ar','44100',f'{S}/gancho.wav'],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','anullsrc=r=44100:cl=mono','-t',str(RESPIRO),f'{S}/resp.wav'],check=True)
+open(f'{S}/l2.txt','w').write(''.join(f"file '{S}/{x}'\n" for x in ['gancho.wav','resp.wav','corpo.wav']))
+subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{S}/l2.txt','-ar','44100','narracao_11labs/narracao_final.wav'],check=True)
+import soundfile as sf
+dg = sf.info(f'{S}/gancho.wav').duration
+GP = [['Hoje', 0.0, 0.32], ['o', 0.32, 0.4], ['pesadelo…', 0.4, 1.08], ['sintonizou', 1.26, 2.1], ['em', 2.1, 2.26], ['VOCÊ!!!', 2.26, 2.72], ['El', 3.12, 3.32], ['SILBÓN!!!', 3.32, 3.95]]  # whisper no gancho
+saida_pal = [w + ['G'] for w in GP] + [[w[0], round(w[1] + dg + RESPIRO, 3), round(w[2] + dg + RESPIRO, 3), w[3]] for w in saida_pal]
+json.dump(saida_pal, open('narracao_11labs/palavras_final.json','w'), ensure_ascii=False)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'narracao_11labs/narracao_final.wav', '-b:a', '160k',
                 'narracao_11labs/previa_narracao_completa.mp3'], check=True)
