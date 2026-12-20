@@ -271,6 +271,27 @@
    ],
    "language_code": "es",
    "texto": "[sighs] Eso… Princesa… [sighs] Eso… Princesa…"
+  },
+  {
+   "id": "G1",
+   "voz": "narrador",
+   "falas": [
+    "0b"
+   ],
+   "language_code": "pt",
+   "texto": "[excited] El SILBÓN! [mischievously] El… SILBÓN! [excited] EL SILBÓÓN!",
+   "_nota": "gancho: 3 tomadas do nome (pedido do criador: começo mais chamativo)"
+  },
+  {
+   "id": "G2",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b"
+   ],
+   "language_code": "pt",
+   "texto": "[excited] Hoje o pesadelo… sintonizou em VOCÊ! El SILBÓN! [mischievously] Hoje o pesadelo sintonizou em VOCÊ! [excited] El… SILBÓN! [excited] Hoje o PESADELO sintonizou em você! [mischievously] El SILBÓN!",
+   "_nota": "gancho: 3 tomadas de bordão novo"
   }
  ]
 }
