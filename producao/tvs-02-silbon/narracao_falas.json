@@ -1,41 +1,276 @@
 {
- "_sobre": "Narração do Meio-dia 02 (El Silbón) para a ElevenLabs, modelo eleven_v3, stability 0.0, seed fixa. RASCUNHO v1 (21/12/2026): falta o APROVADO do roteirista e do diretor de áudio. Um arquivo por fala; refazer só a que errar (trocar a seed, no máximo 1 nova tomada). Pausas, eco e volume se ajustam depois no script. Pronúncia: 'Llanos' escrito 'Iános'.",
+ "_sobre": "Narração do Meio-dia 02 (El Silbón). Texto APROVADO pelo roteirista e pelo diretor de áudio (21/12/2026). Gerado POR BLOCO de cena (o ep. 1 deu certo assim) e cortado pela transcrição; refazer só o bloco que errar (trocar a seed, no máximo 1 nova tomada). Pausas, eco e volume se ajustam no script.",
  "vozes": {
   "narrador": "YNOujSUmHtgN6anjqXPf",
   "velho": "ZqUOogETML4VGeWGLFLf"
  },
  "_velho": "Solomon - The Ancient (biblioteca da ElevenLabs, espanhol latino-americano, rouco). Escolhido pelo criador em 21/12/2026; ele quer o Solomon em mais vídeos. Fala português com sotaque espanhol, que é o desejado.",
  "falas": [
-  {"n": "0a", "voz": "narrador", "texto": "[mischievously] Hoje o pesadelo… sintonizou em você."},
-  {"n": "0b", "voz": "narrador", "texto": "[whispers] El Silbón."},
-  {"n": "1",  "voz": "narrador", "texto": "[excited] Iános da Venezuela. Você tá numa live: “A noite mais assombrada do mundo”."},
-  {"n": "2",  "voz": "narrador", "texto": "[sighs] Pessoas assistindo: três. Uma é a sua mãe."},
-  {"n": "3",  "voz": "velho",    "texto": "[slowly] Assobio perto… relaxa. [whispers] Assobio longe…"},
-  {"n": "4",  "voz": "narrador", "texto": "Aí uma vaca derruba o gerador."},
-  {"n": "5",  "voz": "narrador", "texto": "[curious] Você e a vaca. Ela te encara. Você encara de volta. [sighs] Ela ganha."},
-  {"n": "6",  "voz": "narrador", "texto": "[whispers] Aí… um assobio. Dó, ré, mi, fá, sol, lá, si…"},
-  {"n": "7",  "voz": "narrador", "texto": "[whispers] Pertinho do seu ouvido. [exhales] Ufa. Perto… então ele tá longe."},
-  {"n": "8",  "voz": "narrador", "texto": "Comentário da sua mãe: [curious] “Filho, quem é o moço ALTO lá no fundo?”"},
-  {"n": "9",  "voz": "narrador", "texto": "[nervous] Você olha. Nada. Só um chapéu de palha na grama. [gulps] Do tamanho de uma piscina."},
-  {"n": "10", "voz": "narrador", "texto": "[mischievously] Na festa da vila, um turista dança joropo sozinho. Com uma cadeira."},
-  {"n": "11", "voz": "narrador", "texto": "Dizem que o Silbón persegue os bêbados… [whispers] e chupa o umbigo deles pra beber a cachaça."},
-  {"n": "12", "voz": "narrador", "texto": "[whispers] O assobio volta. Agora longe. Quase sumindo."},
-  {"n": "13a","voz": "velho",    "texto": "[whispers] Se ouvir longe…"},
-  {"n": "13b","voz": "narrador", "texto": "O velho não terminou."},
-  {"n": "14", "voz": "narrador", "texto": "[whispers] A cadeira cai. O turista sumiu. No telhado, alguém conta: um… dois… três…"},
-  {"n": "15", "voz": "narrador", "texto": "[whispers] Os ossos do pai dele. Num saco. Pra sempre."},
-  {"n": "16", "voz": "narrador", "texto": "[whispers] Longe é perto."},
-  {"n": "17a","voz": "narrador", "texto": "[nervous] Você corre! Sua mãe:"},
-  {"n": "17b","voz": "narrador", "texto": "[sighs] “Corre que é feio, Davi.”"},
-  {"n": "18a","voz": "narrador", "texto": "Na casa, o velho grita, dormindo:"},
-  {"n": "18b","voz": "velho",    "texto": "[shouting] Cachorro! Pimenta!"},
-  {"n": "19", "voz": "narrador", "texto": "Na mesa, um vidro de pimenta. No sofá, a cachorra do velho: Princesa. [mischievously] Dois quilos."},
-  {"n": "20", "voz": "narrador", "texto": "A Princesa late. [sighs] Fininho."},
-  {"n": "21", "voz": "narrador", "texto": "[curious] Um gigante de seis metros… trava. [mischievously] Com medo de uma chihuahua."},
-  {"n": "22", "voz": "narrador", "texto": "[excited] Você joga a pimenta! Ele assobia desafinado… e some."},
-  {"n": "23", "voz": "narrador", "texto": "[excited] Você posta o vídeo. UM MILHÃO de views!"},
-  {"n": "24", "voz": "narrador", "texto": "Último comentário, de uma conta sem foto: [whispers] “Dó, ré, mi… parte dois?”"},
-  {"n": "25", "voz": "narrador", "texto": "[whispers] E lá fora… bem longe… alguém assobia."},
-  {"n": "26", "voz": "narrador", "texto": "[mischievously] Você faz a parte dois… ou apaga o vídeo e dorme abraçado com a Princesa?"}
+  {
+   "n": "0a",
+   "voz": "narrador",
+   "texto": "[mischievously] Hoje o pesadelo… sintonizou em você."
+  },
+  {
+   "n": "0b",
+   "voz": "narrador",
+   "texto": "[whispers] El Silbón."
+  },
+  {
+   "n": "1",
+   "voz": "narrador",
+   "texto": "[excited] Iános da Venezuela. Você tá numa live: “A noite mais assombrada do mundo”."
+  },
+  {
+   "n": "2",
+   "voz": "narrador",
+   "texto": "[sighs] Pessoas assistindo: três. Uma é a sua mãe."
+  },
+  {
+   "n": "3a",
+   "voz": "narrador",
+   "texto": "Um velho na rede avisa:"
+  },
+  {
+   "n": "3b",
+   "voz": "velho",
+   "texto": "Assobio perto… relaxa. [whispers] Assobio longe…"
+  },
+  {
+   "n": "4",
+   "voz": "narrador",
+   "texto": "Aí uma vaca derruba o gerador."
+  },
+  {
+   "n": "5",
+   "voz": "narrador",
+   "texto": "[curious] Você e a vaca. Ela te encara. Você encara de volta. [sighs] Ela ganha."
+  },
+  {
+   "n": "6",
+   "voz": "narrador",
+   "texto": "[whispers] Aí… um assobio. Dó, ré, mi, fá, sol, lá, si…"
+  },
+  {
+   "n": "7",
+   "voz": "narrador",
+   "texto": "[whispers] Pertinho do seu ouvido. [exhales] Ufa. Perto… então ele tá longe."
+  },
+  {
+   "n": "8",
+   "voz": "narrador",
+   "texto": "Comentário da sua mãe: [curious] “Filho, quem é o moço alto lá no fundo?”"
+  },
+  {
+   "n": "9",
+   "voz": "narrador",
+   "texto": "[nervous] Você olha. Nada. Só um chapéu de palha na grama. [gulps] Do tamanho de uma piscina."
+  },
+  {
+   "n": "10",
+   "voz": "narrador",
+   "texto": "[mischievously] Na festa da vila, um turista dança joropo sozinho. Com uma cadeira."
+  },
+  {
+   "n": "11",
+   "voz": "narrador",
+   "texto": "Dizem que o Silbón persegue os bêbados… [whispers] e chupa o umbigo deles pra beber a cachaça."
+  },
+  {
+   "n": "12",
+   "voz": "narrador",
+   "texto": "[whispers] O assobio volta. Agora longe. Quase sumindo."
+  },
+  {
+   "n": "13a",
+   "voz": "velho",
+   "texto": "[whispers] Se ouvir longe…"
+  },
+  {
+   "n": "13b",
+   "voz": "narrador",
+   "texto": "O velho não terminou."
+  },
+  {
+   "n": "14",
+   "voz": "narrador",
+   "texto": "[whispers] A cadeira cai. O turista sumiu. No telhado, alguém conta: um… dois… três…"
+  },
+  {
+   "n": "15",
+   "voz": "narrador",
+   "texto": "[whispers] Os ossos do pai dele. Num saco. Pra sempre."
+  },
+  {
+   "n": "16",
+   "voz": "narrador",
+   "texto": "[whispers] Longe é perto."
+  },
+  {
+   "n": "17a",
+   "voz": "narrador",
+   "texto": "[nervous] Você corre! Sua mãe:"
+  },
+  {
+   "n": "17b",
+   "voz": "narrador",
+   "texto": "[sighs] “Corre que é feio, Davi.”"
+  },
+  {
+   "n": "18a",
+   "voz": "narrador",
+   "texto": "Na casa, o velho grita, dormindo:"
+  },
+  {
+   "n": "18b",
+   "voz": "velho",
+   "texto": "CACHORRO! PIMENTA!"
+  },
+  {
+   "n": "19",
+   "voz": "narrador",
+   "texto": "Na mesa, um vidro de pimenta. No sofá, a cachorra do velho: Princesa. [mischievously] Dois quilos."
+  },
+  {
+   "n": "20",
+   "voz": "narrador",
+   "texto": "A Princesa late. [sighs] Fininho."
+  },
+  {
+   "n": "21",
+   "voz": "narrador",
+   "texto": "[curious] Um gigante de seis metros… trava. [mischievously] Com medo de uma chihuahua."
+  },
+  {
+   "n": "22",
+   "voz": "narrador",
+   "texto": "[excited] Você joga a pimenta! Ele assobia desafinado… e some."
+  },
+  {
+   "n": "22b",
+   "voz": "velho",
+   "texto": "[sighs] Eso… Princesa…"
+  },
+  {
+   "n": "23",
+   "voz": "narrador",
+   "texto": "[excited] Você posta o vídeo. UM MILHÃO de views!"
+  },
+  {
+   "n": "24",
+   "voz": "narrador",
+   "texto": "Último comentário, de uma conta sem foto: [whispers] “Dó, ré, mi… parte dois?”"
+  },
+  {
+   "n": "25",
+   "voz": "narrador",
+   "texto": "[whispers] E lá fora… bem longe… alguém assobia."
+  },
+  {
+   "n": "26",
+   "voz": "narrador",
+   "texto": "[mischievously] Você faz a parte dois… ou apaga o vídeo e dorme abraçado com a Princesa?"
+  }
+ ],
+ "parametros": {
+  "model_id": "eleven_v3",
+  "language_code": "pt",
+  "voice_settings": {
+   "stability": 0.0
+  },
+  "seed": 20261221,
+  "output_format": "mp3_44100_128"
+ },
+ "blocos": [
+  {
+   "id": "A",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b",
+    "1",
+    "2",
+    "3a"
+   ],
+   "language_code": "pt",
+   "texto": "[mischievously] Hoje o pesadelo… sintonizou em você. [whispers] El Silbón. [excited] Iános da Venezuela. Você tá numa live: “A noite mais assombrada do mundo”. [sighs] Pessoas assistindo: três. Uma é a sua mãe. Um velho na rede avisa:"
+  },
+  {
+   "id": "B",
+   "voz": "narrador",
+   "falas": [
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "language_code": "pt",
+   "texto": "Aí uma vaca derruba o gerador. [curious] Você e a vaca. Ela te encara. Você encara de volta. [sighs] Ela ganha. [whispers] Aí… um assobio. Dó, ré, mi, fá, sol, lá, si… [whispers] Pertinho do seu ouvido. [exhales] Ufa. Perto… então ele tá longe. Comentário da sua mãe: [curious] “Filho, quem é o moço alto lá no fundo?” [nervous] Você olha. Nada. Só um chapéu de palha na grama. [gulps] Do tamanho de uma piscina."
+  },
+  {
+   "id": "C",
+   "voz": "narrador",
+   "falas": [
+    "10",
+    "11",
+    "12",
+    "13b",
+    "14",
+    "15",
+    "16"
+   ],
+   "language_code": "pt",
+   "texto": "[mischievously] Na festa da vila, um turista dança joropo sozinho. Com uma cadeira. Dizem que o Silbón persegue os bêbados… [whispers] e chupa o umbigo deles pra beber a cachaça. [whispers] O assobio volta. Agora longe. Quase sumindo. O velho não terminou. [whispers] A cadeira cai. O turista sumiu. No telhado, alguém conta: um… dois… três… [whispers] Os ossos do pai dele. Num saco. Pra sempre. [whispers] Longe é perto."
+  },
+  {
+   "id": "D",
+   "voz": "narrador",
+   "falas": [
+    "17a",
+    "17b",
+    "18a",
+    "19",
+    "20",
+    "21"
+   ],
+   "language_code": "pt",
+   "texto": "[nervous] Você corre! Sua mãe: [sighs] “Corre que é feio, Davi.” Na casa, o velho grita, dormindo: Na mesa, um vidro de pimenta. No sofá, a cachorra do velho: Princesa. [mischievously] Dois quilos. A Princesa late. [sighs] Fininho. [curious] Um gigante de seis metros… trava. [mischievously] Com medo de uma chihuahua."
+  },
+  {
+   "id": "E",
+   "voz": "narrador",
+   "falas": [
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ],
+   "language_code": "pt",
+   "texto": "[excited] Você joga a pimenta! Ele assobia desafinado… e some. [excited] Você posta o vídeo. UM MILHÃO de views! Último comentário, de uma conta sem foto: [whispers] “Dó, ré, mi… parte dois?” [whispers] E lá fora… bem longe… alguém assobia. [mischievously] Você faz a parte dois… ou apaga o vídeo e dorme abraçado com a Princesa?"
+  },
+  {
+   "id": "V1",
+   "voz": "velho",
+   "falas": [
+    "3b",
+    "13a",
+    "18b"
+   ],
+   "language_code": "pt",
+   "texto": "Assobio perto… relaxa. [whispers] Assobio longe… [whispers] Se ouvir longe… [excited] CACHORRO! PIMENTA!"
+  },
+  {
+   "id": "V2",
+   "voz": "velho",
+   "falas": [
+    "22b",
+    "22b"
+   ],
+   "language_code": "es",
+   "texto": "[sighs] Eso… Princesa… [sighs] Eso… Princesa…"
+  }
  ]
 }
