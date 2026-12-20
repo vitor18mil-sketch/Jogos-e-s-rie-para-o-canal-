@@ -11,13 +11,13 @@ import { PAL, GRUPOS } from './dados.js';
 import { L, hash, ret, poli, circ, linha, brilho, texto, noite } from './palco.js';
 import { casa, campo, festa, telhado, dentro, mesa, vidroPimenta, sofa, celular, notas, CHAO_A, CHAO_B, CHAO_C, CHAO_E } from './cenas.js';
 
-const TOTAL = 133.0, q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL - INI);
+const TOTAL = 131.0, q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL - INI);
 let g = document.getElementById('c').getContext('2d');
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k, lin = (t, a, b) => cl((t - a) / (b - a));
 // roleta: os 8 monstros do kit + o Silbón (Krampus/Tomte ainda não aprovados)
 const SILBON = { id: 'silbon', nome: 'El Silbón', origem: 'Folclore dos Llanos (Venezuela/Colômbia)', quadro: [90, -1380, 1000], fundo: ['#5a4a2a', '#120c06'], desenha: (g, o) => silbon(g, { t: o.t, assobio: 1 }) };
 const LISTA = [...MONSTROS.filter((m) => !['krampus', 'tomte'].includes(m.id)), SILBON];
-const CFG = { modo: 'dia', monstros: LISTA.map(emTV), escolhido: LISTA.length - 1, travas: [2.62], nomes: ['El Silbón'], subs: ['o assobiador dos Llanos'] };
+const CFG = { modo: 'dia', monstros: LISTA.map(emTV), escolhido: LISTA.length - 1, travas: [2.62], nomes: ['El Silbón'], subs: ['o assobiador'] };
 
 // ---------- câmera ----------
 let SHK = [0, 0];
@@ -46,11 +46,18 @@ function selfie(T, o = {}) { casa(g, T, { luz: o.luz ?? 1, escuro: 0.62, frente:
 // placar de sátira
 function placar(txt, a, y = 330) { if (a <= 0) return; tela(); g.save(); g.globalAlpha = a; ret(g, 210, y, 660, 120, '#0c1014', 7, 18); texto(g, txt, 540, y + 82, 64, '#7dff9a', '900', '"JetBrains Mono", monospace'); g.restore(); }
 // caixa "diz a lenda" (regra do canal)
-function caixaLenda(a, linhas, y = 280) { if (a <= 0) return; tela(); g.save(); g.globalAlpha = a; g.translate(0, (1 - a) * -30);
+function caixaLenda(a, linhas, y = 90) { if (a <= 0) return; tela(); g.save(); g.globalAlpha = a; g.translate(0, (1 - a) * -30);
   ret(g, 120, y, 840, 120 + linhas.length * 74, '#f2e6c8', 8, 22); ret(g, 120, y, 840, 90, '#c23a2a', 8, 22); texto(g, '📜 DIZ A LENDA', 540, y + 64, 50, '#fff', '900');
   linhas.forEach((s, i) => texto(g, s, 540, y + 160 + i * 74, 52, '#2a1a10', '800')); g.restore(); }
 function numero(s, a, x, y, px = 260, cor = '#ffd04a') { if (a <= 0) return; g.save(); g.globalAlpha = cl(a); g.translate(x, y); const k = 1 + (1 - cl(a * 2)) * 0.4; g.scale(k, k);
   g.font = `900 ${px}px "Inter Display", sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 22; g.strokeStyle = '#0b0a0e'; g.strokeText(s, 0, 0); g.fillStyle = cor; g.fillText(s, 0, 0); g.restore(); }
+
+// silhueta preta (sem olho): desenha num canvas de apoio com a mesma transformação e pinta de preto
+const _S = document.createElement('canvas'); _S.width = 1080; _S.height = 1920; const _SG = _S.getContext('2d');
+function silhueta(fn, cor = '#040608') { const tr = g.getTransform(); _SG.setTransform(1, 0, 0, 1, 0, 0); _SG.globalCompositeOperation = 'source-over'; _SG.clearRect(0, 0, 1080, 1920); _SG.setTransform(tr);
+  const prev = g; g = _SG; fn(_SG); g = prev; _SG.setTransform(1, 0, 0, 1, 0, 0); _SG.globalCompositeOperation = 'source-in'; _SG.fillStyle = cor; _SG.fillRect(0, 0, 1080, 1920); _SG.globalCompositeOperation = 'source-over';
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(_S, 0, 0); g.restore(); }
+const vultoTelhado = (T, c) => (g2) => silhueta((g3) => { g3.save(); g3.translate(560, 905); g3.scale(0.72, 0.72); silbon(g3, { t: T, pose: 'sentado', chapeu: false, conta: c }); g3.restore(); });
 
 // ---------- planos ----------
 const PLANOS = []; const plano = (a, b, f) => PLANOS.push({ a, b, f });
@@ -116,8 +123,11 @@ plano(47.45, 52.35, (T, u) => {
   if (T < 48.85) { cam(lerp(1.0, 1.05, u), 540, 1100); festa(g, T, { atores: () => turistaDanca(500, CHAO_C + 260, 0.7, T) }); return; }
   cam(lerp(1.5, 1.7, lin(T, 48.85, 52.35)), 560, CHAO_C - 200, 540, 1000); festa(g, T, { atores: () => turistaDanca(500, CHAO_C + 260, 0.7, T) }); });
 // 14 — "dizem que…": o Silbón persegue os bêbados (caixa de lenda, sátira)
-plano(52.35, 57.95, (T, u) => { cam(lerp(1.0, 1.1, u), 540, 1200); festa(g, T, { escuro: 0.86, atores: () => turistaDanca(500, CHAO_C + 260, 0.7, T) });
-  caixaLenda(ease(lin(T, 52.4, 52.8)), ['O Silbón persegue os bêbados…', T > 55.2 ? '…e chupa o umbigo deles' : '', T > 56.6 ? 'pra beber a cachaça. 🍶' : ''].filter(Boolean)); });
+plano(52.35, 57.95, (T, u) => {
+  if (T >= 55.6) { cam(lerp(1.6, 1.75, lin(T, 55.6, 57.95)), 540, 1450, 540, 900); festa(g, T, { escuro: 0.86, atores: () => davi(540, 1950, 1.25, { vista: 'frente', expr: 'medo', T, pisca: pisca(T), olhar: [0.6, -0.4], bracos: [-0.9, -0.9], suor: 1, tremor: 0.4 }) });
+    tela(); numero('🙅 MEU UMBIGO NÃO', ease(lin(T, 55.9, 56.15)), 540, 380, 74, '#ffd04a'); return; }
+  cam(lerp(1.0, 1.1, u), 540, 1200); festa(g, T, { escuro: 0.86, atores: () => turistaDanca(500, CHAO_C + 260, 0.7, T) });
+  caixaLenda(ease(lin(T, 52.4, 52.8)), ['O Silbón persegue os bêbados…', T > 55.2 ? '…e chupa o umbigo deles' : '', T > 56.6 ? 'pra beber a cachaça. 🥃' : ''].filter(Boolean)); });
 // 15 — o assobio volta, longe, quase sumindo
 plano(57.95, 61.62, (T, u) => { cam(lerp(1.0, 1.1, u), 540, 1200); campo(g, T, { casaLonge: { x: 820 }, escuro: 0.8, atores: (g) => davi(330, 2050, 1.15, { vista: 'frente', expr: T < 59.3 ? 'medo' : 'alivio', T, pisca: pisca(T), olhar: [0.7, -0.3] }) });
   tela(); notas(g, T, 760, 1160, 1, { dx: 18, dy: 14, s: 0.28, alpha: 1 - lin(T, 59.6, 61.4) }); });
@@ -131,17 +141,20 @@ plano(64.68, 67.15, (T, u) => { cam(lerp(1.0, 1.1, u), 540, 1200); const c = eas
 // 19 — no telhado, alguém conta: 1… 2… 3… (os ossos do pai dele)
 const CONTA = [68.63, 70.34, 71.67];
 plano(67.15, 74.5, (T, u) => { const n = CONTA.filter((t) => T >= t).length, ultimo = CONTA[n - 1] ?? -9, c = n ? Math.sin(cl((T - ultimo) / 0.8) * Math.PI) : 0;
-  cam(T < 72.7 ? lerp(1.0, 1.15, lin(T, 67.15, 72.7)) : lerp(1.5, 1.7, lin(T, 72.7, 74.5)), 560, 760, 540, 860);
-  telhado(g, T, { sentado: (g) => { g.save(); g.translate(560, 905); g.scale(0.72, 0.72); silbon(g, { t: T, pose: 'sentado', chapeu: false, conta: c }); g.restore(); } });
-  tela(); if (n && T < 72.7) numero(String(n), ease(lin(T, ultimo, ultimo + 0.2)) * (1 - lin(T, ultimo + 1.2, ultimo + 1.6)), 840, 1250); });
+  if (T < 68.55) cam(lerp(1.0, 1.08, lin(T, 67.15, 68.55)), 560, 760, 540, 860);                       // telhado aberto: só um vulto contra a lua
+  else if (T < 71.6) cam(lerp(1.9, 2.05, lin(T, 68.55, 71.6)), 420, 800, 540, 900);                      // o saco e a mão contando os ossos
+  else cam(lerp(1.6, 1.75, lin(T, 71.6, 74.5)), 540, 1500, 540, 1000);                                   // a janela acesa, a sombra passando
+  telhado(g, T, { sentado: vultoTelhado(T, c) });
+  if (T >= 71.6) { g.save(); g.globalAlpha = 0.55; g.fillStyle = '#000'; g.beginPath(); g.ellipse(540 + Math.sin(T * 1.3) * 60, 1500, 70, 160, 0.1, 0, 6.3); g.fill(); g.restore(); }
+  tela(); if (n) numero(String(n), ease(lin(T, ultimo, ultimo + 0.2)) * (1 - lin(T, ultimo + 1.2, ultimo + 1.6)), 840, 620); });
 // 20 — num saco. pra sempre.
 plano(74.5, 77.42, (T, u) => { cam(lerp(2.0, 2.3, u), 380, 820, 540, 900);
-  telhado(g, T, { sentado: (g) => { g.save(); g.translate(560, 905); g.scale(0.72, 0.72); silbon(g, { t: T, pose: 'sentado', chapeu: false, conta: 0 }); g.restore(); } });
+  telhado(g, T, { sentado: vultoTelhado(T, 0) });
   preto(lin(T, 76.4, 77.4) * 0.85); });
 // 21 — SUSTO: "Longe é perto." (ele despenca de cabeça para baixo na sua frente)
 plano(77.42, 78.72, (T, u) => { const k = ease(lin(T, 77.42, 77.6)); tremer(T, (1 - lin(T, 77.5, 78.4)) * 40); cam(1.0, 540, 960);
   casa(g, T, { luz: 0, escuro: 0.9, luzes: [[540, 900, 700, 0.8]],
-    frente: (g) => { davi(540, 2600, 2.2, { vista: 'frente', expr: 'grito', T, tremor: 1, bracos: [1.4, 1.4] }); g.save(); g.translate(560, lerp(-1500, -200, k)); g.scale(1.25, 1.25); silbonPendurado(g, { t: T * 3, assobio: 1 }); g.restore(); } });
+    frente: (g) => { davi(540, 2600, 2.2, { vista: 'frente', expr: 'grito', T, tremor: 1, bracos: [1.4, 1.4] }); g.save(); g.translate(560, lerp(-1500, -390, k)); g.scale(1.25, 1.25); silbonPendurado(g, { t: T * 3, assobio: 1 }); g.restore(); } });
   flash((1 - lin(T, 77.42, 77.6)) * 0.8); });
 // 22 — você corre
 plano(78.72, 80.62, (T, u) => { cam(1.0, 540, 1300); const x = lerp(-150, 1250, lin(T, 78.72, 80.4));
@@ -174,12 +187,17 @@ plano(94.7, 97.38, (T, u) => { const late = T > 95.25 ? Math.abs(Math.sin((T - 9
   dentro(g, T, { atores: (g) => { sofa(g, 300, CHAO_E + 120, 0.8); pr(300, CHAO_E - 40, 0.9, { t: T, late }); } });
   tela(); if (T > 95.25) { for (let i = 0; i < 3; i++) { const k = ((T - 95.25) * 1.4 + i / 3) % 1; g.globalAlpha = 1 - k; texto(g, 'ip!', 800 + k * 160, 760 - k * 200 + i * 40, 60 + k * 30, '#fff', '900'); } g.globalAlpha = 1; } });
 // 29 — um gigante de seis metros (na porta, curvado, olho aceso)
-function silbonPorta(T, o = {}) { return (g) => { g.save(); const enc = o.pose === 'encolhido'; g.translate((enc ? 1010 : 990) + (o.dx || 0), enc ? 2280 : 2060); g.scale(enc ? 0.8 : -0.74, enc ? 0.8 : 0.74); if (o.alpha !== undefined) g.globalAlpha = o.alpha; g.rotate(-0.1); silbon(g, { t: T, pose: o.pose || 'pe', assobio: o.assobio || 0 }); g.restore(); }; }
-plano(97.38, 99.48, (T, u) => { tremer(T, 6); cam(lerp(1.0, 1.08, u), 700, 1100);
-  dentro(g, T, { escuro: 0.82, porta: silbonPorta(T), luzes: [[980, 900, 260, 0.5]], atores: (g) => { sofa(g, 300, CHAO_E + 120, 0.8); pr(300, CHAO_E - 40, 0.9, { t: T, tremor: 0.4 }); davi(640, CHAO_E + 330, 0.95, { vista: 'frente', expr: 'grito', T, tremor: 1, bracos: [1.2, 1.2], olhar: [1, -0.6] }); } }); });
-// 30 — trava. Com medo de uma chihuahua.
+function silbonPorta(T, o = {}) { return (g) => { g.save(); const enc = o.pose === 'encolhido'; g.translate((enc ? 950 : 990) + (o.dx || 0), enc ? 2280 : 2060); g.scale(enc ? 0.8 : -0.74, enc ? 0.8 : 0.74); if (o.alpha !== undefined) g.globalAlpha = o.alpha; g.rotate(-0.1); silbon(g, { t: T, pose: o.pose || 'pe', assobio: o.assobio || 0 }); g.restore(); }; }
+function giganteBaixo(T, pose, z = 1) { cam(z, 540, 1100);
+  const fu = g.createLinearGradient(0, 0, 0, 1920); fu.addColorStop(0, '#020304'); fu.addColorStop(1, '#2a1a10'); g.fillStyle = fu; g.fillRect(-100, -100, 1300, 2200);
+  ret(g, 60, -40, 70, 2100, '#5a3a22', 8); ret(g, 950, -40, 70, 2100, '#5a3a22', 8); ret(g, 60, -40, 960, 80, '#4a3020', 8);   // batente da porta, visto de baixo
+  g.save(); g.translate(pose === 'encolhido' ? 600 : 470, 2150); const k = pose === 'encolhido' ? 1.05 : 1.12; g.scale(-k, k); silbon(g, { t: T, pose, assobio: 0 }); g.restore();
+  noite(g, [[540, 1900, 900, 0.75], [600, 600, 500, 0.35]], 0.55, '6,4,4'); brilho(g, 540, 1950, 600, '255,170,80', 0.25); }
+// 29 — um gigante de seis metros: contra-plongée, ele ocupa a tela toda
+plano(97.38, 99.48, (T, u) => { tremer(T, 8); giganteBaixo(T, 'pe', lerp(1.0, 1.06, u)); });
+// 30 — trava. Com medo de uma chihuahua (minúscula, na frente)
 plano(99.48, 102.72, (T, u) => {
-  if (T < 101.15) { cam(lerp(1.35, 1.45, lin(T, 99.48, 101.15)), 900, 1080, 540, 900); dentro(g, T, { escuro: 0.8, porta: silbonPorta(T, { pose: T > 99.6 ? 'encolhido' : 'pe' }), luzes: [[980, 900, 300, 0.6]] }); placar('🚨 TRAVOU', ease(lin(T, 99.6, 99.85)), 300); return; }
+  if (T < 101.15) { giganteBaixo(T, T > 99.6 ? 'encolhido' : 'pe', 1.0); pr(300, 1900, 0.95, { t: T, late: Math.abs(Math.sin(T * 11)) }); placar('🚨 TRAVOU', ease(lin(T, 99.6, 99.85)), 300); return; }
   cam(lerp(2.6, 2.9, lin(T, 101.15, 102.72)), 300, CHAO_E - 200, 540, 1000);
   dentro(g, T, { atores: (g) => { sofa(g, 300, CHAO_E + 120, 0.8); pr(300, CHAO_E - 40, 0.9, { t: T, late: Math.abs(Math.sin(T * 11)) }); } }); });
 // 31 — você joga a pimenta!
@@ -193,15 +211,24 @@ plano(104.58, 107.35, (T, u) => { cam(lerp(1.35, 1.45, u), 900, 1080, 540, 900);
   dentro(g, T, { escuro: 0.8, porta: silbonPorta(T, { pose: 'encolhido', assobio: 1, alpha: a, dx: Math.sin(T * 40) * 6 * a }), luzes: [[980, 900, 300, 0.6]] });
   tela(); notas(g, T, 700, 900, lin(T, 104.9, 106.3), { torto: true, dx: 50, dy: 60, s: 0.7, alpha: a, cor: '#ff9a3a' }); });
 // 33 — o velho, dormindo em pé: "Eso… Princesa…"
-plano(107.35, 110.92, (T, u) => { cam(lerp(1.5, 1.65, u), 470, CHAO_E - 300, 540, 950);
+plano(107.35, 110.92, (T, u) => {
+  if (T >= 108.8 && T < 109.25 || T >= 110.3) { cam(lerp(2.6, 2.8, u), 330, CHAO_E + 100, 540, 1000); dentro(g, T, { atores: (g) => { pr(330, CHAO_E + 230, 0.9, { t: T, pose: 'pose' }); } });
+    tela(); for (let i = 0; i < 4; i++) { const k = (T * 0.8 + i / 4) % 1; g.globalAlpha = 1 - k; texto(g, '❤', 700 + Math.sin(k * 7 + i) * 40, 900 - k * 400, 70, '#ff6a9a'); } g.globalAlpha = 1; return; }
+  cam(lerp(1.5, 1.65, u), 470, CHAO_E - 300, 540, 950);
   dentro(g, T, { atores: (g) => { sofa(g, 250, CHAO_E + 120, 0.7); velho(g, { x: 640, y: CHAO_E + 150, k: 0.95, T, dorme: true, fala: falaVelho(T) }); pr(330, CHAO_E + 230, 0.5, { t: T, pose: 'pose' }); } }); });
 // 34 — você posta: UM MILHÃO de views
-plano(110.92, 114.35, (T, u) => { cam(1.0, 540, 960); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
+plano(110.92, 114.35, (T, u) => {
+  if (T >= 112.3) { cam(1.0, 540, 960); const pulo = Math.abs(Math.sin(T * 7)) * 120;
+    dentro(g, T, { atores: (g) => davi(540, CHAO_E + 330 - pulo, 1.0, { vista: 'frente', expr: 'sorriso', T, bracos: [2.6, 2.6], olhar: [0, -0.5] }) });
+    const v = (Math.floor(ease(lin(T, 112.5, 113.5)) * 999997) + 3).toLocaleString('pt-BR');
+    tela(); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 260, 1080, 360); numero('👁 ' + v, 1, 540, 500, v.length > 6 ? 150 : 190, '#ffffff'); texto(g, 'VIEWS', 540, 590, 64, '#ffd04a', '900');
+    for (let i = 0; i < 18; i++) { const k = (T * 0.6 + hash(i)) % 1; g.globalAlpha = 1 - k; texto(g, '❤', hash(i * 3) * 1080, 1900 - k * 1500, 60 + hash(i) * 40, '#ff4a6a'); } g.globalAlpha = 1; return; }
+  cam(1.0, 540, 960); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
   const v = T < 112.7 ? '3' : (Math.floor(ease(lin(T, 112.7, 113.4)) * 999997) + 3).toLocaleString('pt-BR');
   tela(); celular(g, T, naTela(() => dentro(g, T, { frente: (g) => davi(540, 2600, 2.1, { vista: 'frente', expr: 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) })),
     { vistos: v, titulo: 'EU VI O SILBÓN (REAL) 😱', coracoes: T > 112.7 ? 14 : 0 }); });
 // 35 — último comentário, de uma conta sem foto
-plano(114.35, 119.95, (T, u) => { cam(lerp(1.0, 1.3, ease(lin(T, 116.3, 117.3))), 540, 1500, 540, 1300); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
+plano(114.35, 119.95, (T, u) => { cam(lerp(1.0, 1.8, ease(lin(T, 114.7, 116.4))), 540, 1560, 540, 1150); campo(g, T + 50, { casaLonge: false, escuro: 0.86 });
   tela(); celular(g, T, naTela(() => dentro(g, T, { luz: 0.6, frente: (g) => davi(540, 2600, 2.1, { vista: 'frente', expr: T > 117.8 ? 'medo' : 'sorriso', T, pisca: pisca(T), bracos: [0.2, 1.9] }) })),
     { vistos: '1.000.000', titulo: 'EU VI O SILBÓN (REAL) 😱', comentarios: [{ nome: 'usuario_sem_nome', txt: 'Dó, ré, mi… parte dois?', k: lin(T, 116.3, 116.7), semFoto: true }] }); });
 // 36 — e lá fora, bem longe… alguém assobia
@@ -209,22 +236,27 @@ plano(119.95, 124.0, (T, u) => { cam(lerp(1.0, 1.15, u), 640, 1180); campo(g, T,
   tela(); if (T > 122.2) notas(g, T, 880, 860, lin(T, 122.2, 123.4), { dx: 14, dy: 12, s: 0.22 }); preto(lin(T, 123.5, 124.0)); });
 // 37 — cartão final: parte dois ou apaga?
 plano(124.0, TOTAL, (T, u) => {
-  const fu = g.createLinearGradient(0, 0, 0, 1920); fu.addColorStop(0, '#061019'); fu.addColorStop(1, '#14200f'); g.fillStyle = fu; g.fillRect(0, 0, 1080, 1920);
-  const a = ease(lin(T, 124.05, 124.4)), b = ease(lin(T, 126.35, 126.7)), c = ease(lin(T, 129.4, 129.8));
-  g.globalAlpha = a; texto(g, 'Você faz a', 540, 520, 84, '#f2f2ea'); texto(g, 'PARTE 2…', 540, 650, 120, '#ffd04a', '900');
-  g.globalAlpha = b; texto(g, 'ou APAGA o vídeo', 540, 800, 84, '#f2f2ea'); texto(g, 'e dorme com a Princesa?', 540, 910, 70, '#ff8ad0', '800');
-  g.globalAlpha = c; for (const [i, s, cor] of [[0, 'A) PARTE 2', '#2a7ad8'], [1, 'B) APAGAR', '#d23a3a']]) { const y = 1080 + i * 170; ret(g, 190, y, 700, 130, cor, 7, 22); texto(g, s, 540, y + 88, 66, '#fff', '900'); }
-  g.globalAlpha = c * (0.6 + 0.4 * Math.sin(T * 5)); texto(g, 'COMENTA ▼', 540, 1520, 60, '#7dff9a', 'bold', '"JetBrains Mono", monospace'); g.globalAlpha = 1;
-  if (c > 0) { g.save(); g.globalAlpha = c; g.translate(880, 1800); g.scale(0.45, 0.45); princesa(g, { t: T, dorme: true }); g.restore(); }
+  cam(lerp(1.15, 1.25, u), 540, 880);
+  dentro(g, T, { luz: 0.5, escuro: 0.8, janela: (g) => { g.save(); g.globalAlpha = 0.9; g.fillStyle = '#05080a'; poli(g, [[300, 850], [318, 850], [316, 640], [302, 640]], '#05080a', 0); g.beginPath(); g.ellipse(309, 640, 28, 7, 0, 0, 6.3); g.fill(); g.restore(); brilho(g, 311, 660, 8, '255,200,80', 0.9); },
+    atores: (g) => { sofa(g, 540, CHAO_E + 120, 0.9); davi(540, CHAO_E + 60, 0.85, { vista: 'frente', expr: 'medo', T, pisca: 0.7, bracos: [-0.9, -0.9], olhar: [-0.8, -0.3] }); pr(540, CHAO_E - 230, 0.55, { t: T, dorme: true }); } });
+  tela(); const sb_ = g.createLinearGradient(0, 0, 0, 1920); sb_.addColorStop(0, 'rgba(4,8,12,.8)'); sb_.addColorStop(0.62, 'rgba(4,8,12,.6)'); sb_.addColorStop(0.75, 'rgba(4,8,12,0)'); g.fillStyle = sb_; g.fillRect(0, 0, 1080, 1920);
+  const a = ease(lin(T, 124.05, 124.4)), b = ease(lin(T, 126.35, 126.7)), c = b;
+  g.globalAlpha = a; texto(g, 'Você faz a', 540, 300, 84, '#f2f2ea'); texto(g, 'PARTE 2…', 540, 430, 120, '#ffd04a', '900');
+  g.globalAlpha = b; texto(g, 'ou APAGA o vídeo', 540, 570, 84, '#f2f2ea'); texto(g, 'e dorme abraçado com a Princesa?', 540, 670, 62, '#ff8ad0', '800');
+  g.globalAlpha = c; for (const [i, s2, cor] of [[0, 'A) PARTE 2', '#2a7ad8'], [1, 'B) APAGAR', '#d23a3a']]) { const y = 760 + i * 160; ret(g, 190, y, 700, 130, cor, 7, 22); texto(g, s2, 540, y + 88, 66, '#fff', '900'); }
+  g.globalAlpha = c * (0.6 + 0.4 * Math.sin(T * 5)); texto(g, 'COMENTA ▼', 540, 1130, 60, '#7dff9a', 'bold', '"JetBrains Mono", monospace'); g.globalAlpha = 1;
 });
 
 // ---------- legendas ----------
 const FONE = [[6.0, 12.65], [36.95, 41.25], [80.62, 82.72], [110.92, 119.95]];   // planos do celular: legenda abaixo do telefone
+// legenda fora do rosto: acima da cabeça (520) ou bem embaixo (1850) quando o personagem ocupa o meio
+const LEG_Y = [[12.65, 14.2, 560], [47.45, 48.85, 560], [52.35, 55.6, 1800], [57.95, 61.62, 560], [77.42, 78.72, 1860], [78.72, 80.62, 1700], [102.72, 104.58, 560]];
 function legenda(T) {
   if (T > 123.95 || T < 0.05) return;
   const gr = GRUPOS.find((x) => T >= x.ini && T < x.fim + 0.12); if (!gr) return;
   const ws = gr.w.filter((i) => !PAL[i].sem); if (!ws.length) return;
-  const roleta = T < 4.47, fone_ = FONE.some(([a, b]) => T >= a && T < b), y = roleta ? 1700 : fone_ ? 1862 : 1470;
+  const fone_ = FONE.some(([a, b]) => T >= a && T < b), alt = LEG_Y.find(([a, b]) => T >= a && T < b), y = alt ? alt[2] : T < 4.47 ? 1700 : fone_ ? 1862 : 1470;
+  if (T >= 85.3 && T < 87.45) return;   // CACHORRO!/PIMENTA! já está no letreiro grande
   g.font = 'bold 84px "Inter Display", sans-serif'; g.textBaseline = 'alphabetic';
   const sp = 22, larg = ws.map((i) => g.measureText(PAL[i].p).width), tot = larg.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), esc = Math.min(1, 860 / tot);
   const k = ease(lin(T, gr.ini, gr.ini + 0.12)); g.save(); g.translate(540, y); g.scale(esc * (0.9 + 0.1 * k), esc * (0.9 + 0.1 * k)); g.globalAlpha = k;
