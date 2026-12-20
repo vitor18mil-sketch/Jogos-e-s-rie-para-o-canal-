@@ -123,7 +123,13 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   Narração acelerada 1,10× com sussurros "no ouvido" (estéreo; `monta_narracao.py`). Pipeline: `python3 -I producao/tvs-01-kuchisake/tempos_novos.py`
   (transcreve, gera tempo.js/tempo_falas.json/dados.js; cenas ficam no tempo antigo via `antigo()`) → `python3 producao/tvs-01-kuchisake/som.py`
   → `node producao/render_pw.mjs producao/tvs-01-kuchisake video <mudo.mp4> 0 "" 4` → ffmpeg junta com mix.wav (sem `-shortest`).
-  v6 aprovada pelo criador (20/12/2026). Capa `producao/capa_tvs01_kuchisake.jpg` (`capa.py`, quadro limpo via `QS="&limpo=1"` no render_pw) e textos do post em `producao/tvs-01-kuchisake/post.md`. Próximo: postar; depois o Noite 01 ou o Meio-dia 02 (com o menino).
+  v6 aprovada pelo criador (20/12/2026). Capa `producao/capa_tvs01_kuchisake.jpg` (`capa.py`, quadro limpo via `QS="&limpo=1"` no render_pw) e textos do post em `producao/tvs-01-kuchisake/post.md`. Próximo: postar.
+- **20/12/2026 — PARADO AQUI (retomar amanhã):** próximo vídeo = **Noite 01, especial de Natal: Krampus (vilão) x Tomte (salvador), com o Davi**,
+  roteiro v3 aprovado pelo roteirista e pelo criador: `episodios/tvs-noite-01-natal.md`. (Banshee/Meio-dia 02 guardado em `episodios/tvs-02-estudo.md`.)
+  **O criador achou o estilo do kit "fofinho/cartoon demais" e quer MEDO.** Pesquisa do pesquisador de design: `episodios/referencias/estilo-terror.md`.
+  Teste do Krampus em 2 estilos (A gravura sombria × B silhueta e luz): `producao/teste-estilo-terror/` (imagem `comparacao_krampus.jpg`);
+  o pesquisador recomenda o B. **Falta o criador escolher A ou B**; depois redesenhar Tomte, dona da pousada e Lia/Davi no estilo escolhido
+  (a primeira versão fofa do Krampus/Tomte/senhora no kit — `monstros.js`, `coadjuvantes.js` — NÃO foi aprovada). Falta também a voz da dona (Keren ou outra).
   **ECONOMIA DE CRÉDITOS (regra do criador, 19/12/2026): a narração tem que sair certa de primeira.**
   (1) voz escolhida pelo criador ANTES (sem novos testes de voz); (2) texto final com marcações e pronúncia revisado
   e APROVADO pelo roteirista e pelo diretor de áudio ANTES de gerar; (3) gerar uma fala por arquivo, para refazer só a
