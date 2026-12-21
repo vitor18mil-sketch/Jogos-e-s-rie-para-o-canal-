@@ -1,7 +1,7 @@
 # Noite 01 — Especial de Natal: Krampus x Tomte (textos do post)
 
 Capa: `producao/capa_tvsN01_natal.jpg` (gerada por `capa.py`, a partir do quadro limpo do Krampus com o cesto em 47,8 s; o texto fica embaixo, dentro da área segura).
-Vídeo: `producao/tvsN01_natal_v3.mp4` (125 s). Há também uma versão leve para o celular: `tvsN01_natal_v3_leve.mp4`.
+Vídeo: `producao/tvsN01_natal_v4.mp4` (126 s). Há também uma versão leve para o celular: `tvsN01_natal_v4_leve.mp4`.
 A música de fundo e as vozes foram geradas por IA (ElevenLabs): marque "conteúdo com IA" se a plataforma pedir.
 Postar até o dia 24/12, de preferência entre 19h e 20h. Responda os comentários nas primeiras horas.
 

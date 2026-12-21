@@ -19,7 +19,7 @@ ECO = 'volume=8dB,aecho=0.8:0.75:200|420:0.6|0.4'
 GANHO = {'D1': 4, 'D2': 4}
 CAUDA = 1.0   # cauda do eco correndo por cima da pausa
 ordem = [
-    trecho('A1G', antes=0.0, gap=9),   # gancho agressivo (monta_gancho.py, tomada A1T3; o A1 antigo era arrastado)
+    trecho('A1G', antes=0.0, gap=9),   # gancho agressivo (monta_gancho.py, tomada A1T2; o A1 antigo era arrastado)
     trecho('A2', antes=0.75, gap=0.35),
     trecho('D1', antes=0.4),
     trecho('B', antes=0.4),
