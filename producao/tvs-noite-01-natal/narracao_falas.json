@@ -15,16 +15,23 @@
  "_vozes": "narrador = Victor Power; dona = Hilde (biblioteca ElevenLabs, senhora, sotaque alemão ~ nórdico), escolhida pelo Claude a pedido do criador (21/12/2026)",
  "blocos": [
   {
-   "id": "A",
+   "id": "A1",
    "voz": "narrador",
    "falas": [
     "0a",
     "0b",
-    "0c",
+    "0c"
+   ],
+   "texto": "[mischievously] Duas tevês. Um monstro te caça… [whispers] o outro te salva. KRÂMPUS! [whispers] Tômte."
+  },
+  {
+   "id": "A2",
+   "voz": "narrador",
+   "falas": [
     "1",
     "2a"
    ],
-   "texto": "[mischievously] Duas TVs. Um monstro te caça… [whispers] o outro te salva. [excited] Krampus! [whispers] Tomte. [curious] Vinte e três e quarenta e oito. Noite de Natal. Uma pousada nas montanhas da Áustria. A dona, uma senhora norueguesa, te dá um mingau e um pote de manteiga:"
+   "texto": "Onze e quarenta e oito da noite. Noite de Natal. Uma pousada nas montanhas da Áustria. A dona, uma senhora norueguesa, te dá um mingau e um pote de manteiga:"
   },
   {
    "id": "D1",
@@ -32,7 +39,7 @@
    "falas": [
     "2b"
    ],
-   "texto": "Põe tudo no celeiro. É pro tomte."
+   "texto": "[sighs] Põe tudo no celeiro, tá? É pro tômte."
   },
   {
    "id": "B",
@@ -50,22 +57,29 @@
     "4b",
     "14a"
    ],
-   "texto": "[whispers] Hoje tem desfile dos Krampus. Se um deles não tirar a máscara… não saia da…",
+   "texto": "[whispers] Hoje tem desfile dos Krâmpus. Se um deles não tirar a máscara… não saia da…",
    "_nota": "o pedaço 'não saia da…' é reaproveitado na fala 14 (eco), sem gerar de novo"
   },
   {
-   "id": "C",
+   "id": "C1",
    "voz": "narrador",
    "falas": [
     "5",
     "6",
     "7",
-    "8",
+    "8"
+   ],
+   "texto": "[nervous] Os sinos abafaram o resto. [mischievously] Você sai pra filmar o desfile. O desfile acaba. Todo mundo tira a máscara. [whispers] Menos um. Na neve… marca de casco."
+  },
+  {
+   "id": "C2",
+   "voz": "narrador",
+   "falas": [
     "9",
     "10",
     "11"
    ],
-   "texto": "[nervous] Os sinos abafaram o resto. [mischievously] Você sai pra filmar o desfile. O desfile acaba. Todo mundo tira a máscara. [whispers] Menos um. [nervous] Na neve… marca de casco. [whispers] Nas costas, um cesto. Pra levar criança… que nunca mais volta. [nervous] Você se esconde atrás de um trenó. Os sinos passam… [whispers] e param. [gulps] Seu celular acende."
+   "texto": "[whispers] Nas costas, um cesto. Pra levar criança… que nunca mais volta. [nervous] Você se esconde atrás de um trenó. Os sinos passam… e param. Seu celular acende."
   },
   {
    "id": "E",
@@ -76,7 +90,7 @@
     "14b",
     "15"
    ],
-   "texto": "[excited] A corrente enrola no seu pé. Ele te arrasta! [nervous] A porta da pousada. Você agarra o batente. [whispers] Da casa. [nervous] Ele puxa. Seus dedos escorregam."
+   "texto": "[excited] A corrente enrola no seu pé. Ele te arrasta! [nervous] A porta da pousada. Você agarra o batente. Da casa. Ele puxa. Seus dedos escorregam."
   },
   {
    "id": "F",
@@ -86,18 +100,34 @@
     "17",
     "18"
    ],
-   "texto": "[whispers] Aí… silêncio. Nem o vento. [whispers] O Krampus você ouve chegando. O tomte… você não ouve nunca. [curious] Um velhinho do tamanho de uma criança. Barba branca. Gorro vermelho."
+   "texto": "[whispers] Aí… silêncio. Nem o vento. O Krâmpus você ouve chegando. O tômte… você não ouve nunca. [curious] Um velhinho do tamanho de uma criança. Barba branca. Gorro vermelho."
   },
   {
-   "id": "G",
+   "id": "G1",
    "voz": "narrador",
    "falas": [
     "19",
     "20",
-    "21",
+    "21a"
+   ],
+   "texto": "[mischievously] O Krâmpus ri. Balança a corrente… no nada. O tômte não tá mais lá. [whispers] Ele aparece atrás. Segura a corrente. Com uma mão. E arranca os sinos."
+  },
+  {
+   "id": "G2",
+   "voz": "narrador",
+   "falas": [
+    "21b"
+   ],
+   "texto": "[excited] Um. Dois. Três. Quatro. Cinco. Seis. Sete.",
+   "_nota": "se sair irregular, cortar e montar número a número"
+  },
+  {
+   "id": "G3",
+   "voz": "narrador",
+   "falas": [
     "22"
    ],
-   "texto": "[mischievously] O Krampus ri. Balança a corrente… no nada. O tomte não tá mais lá. [whispers] Ele aparece atrás. Segura a corrente. Com uma mão. [excited] E arranca os sinos. Um. Dois. Três. Quatro. Cinco. Seis. Sete. [whispers] Sem sino… ele não tem mais como te achar. Some na floresta. Mudo."
+   "texto": "[whispers] Sem sino… ele não tem mais como te achar. Some na floresta. Mudo."
   },
   {
    "id": "H",
@@ -109,7 +139,7 @@
     "26",
     "27"
    ],
-   "texto": "[exhales] Acabou. [curious] O tomte não sorri. Olha a tigela. E você. [nervous] Na cozinha… o pote de manteiga. Fechado. Você esqueceu. [whispers] Na lenda, por uma tigela sem manteiga… o tomte matou a vaca da fazenda. [mischievously] Você levaria a manteiga lá fora, onde o Krampus tá… ou ficaria aqui dentro, com o tomte?"
+   "texto": "[exhales] Acabou. [curious] O tômte não sorri. Olha a tigela. E você. [nervous] Na cozinha… o pote de manteiga. Fechado. Você esqueceu. [whispers] Na lenda, por uma tigela sem manteiga… o tômte matou a vaca da fazenda. [mischievously] Você levaria a manteiga lá fora, onde o Krâmpus tá… ou ficaria aqui dentro, com o tômte?"
   }
  ]
 }
