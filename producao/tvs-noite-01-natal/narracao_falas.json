@@ -1,0 +1,115 @@
+{
+ "parametros": {
+  "model_id": "eleven_v3",
+  "language_code": "pt",
+  "voice_settings": {
+   "stability": 0.0
+  },
+  "seed": 20261222,
+  "output_format": "mp3_44100_128"
+ },
+ "vozes": {
+  "narrador": "YNOujSUmHtgN6anjqXPf",
+  "dona": "VNHNa6nN6yJdVF3YRyuF"
+ },
+ "_vozes": "narrador = Victor Power; dona = Hilde (biblioteca ElevenLabs, senhora, sotaque alemão ~ nórdico), escolhida pelo Claude a pedido do criador (21/12/2026)",
+ "blocos": [
+  {
+   "id": "A",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b",
+    "0c",
+    "1",
+    "2a"
+   ],
+   "texto": "[mischievously] Duas TVs. Um monstro te caça… [whispers] o outro te salva. [excited] Krampus! [whispers] Tomte. [curious] Vinte e três e quarenta e oito. Noite de Natal. Uma pousada nas montanhas da Áustria. A dona, uma senhora norueguesa, te dá um mingau e um pote de manteiga:"
+  },
+  {
+   "id": "D1",
+   "voz": "dona",
+   "falas": [
+    "2b"
+   ],
+   "texto": "Põe tudo no celeiro. É pro tomte."
+  },
+  {
+   "id": "B",
+   "voz": "narrador",
+   "falas": [
+    "3",
+    "4a"
+   ],
+   "texto": "[mischievously] Você deixa o mingau. O pote fica na cozinha. E ri. [sighs] Ela avisa:"
+  },
+  {
+   "id": "D2",
+   "voz": "dona",
+   "falas": [
+    "4b",
+    "14a"
+   ],
+   "texto": "[whispers] Hoje tem desfile dos Krampus. Se um deles não tirar a máscara… não saia da…",
+   "_nota": "o pedaço 'não saia da…' é reaproveitado na fala 14 (eco), sem gerar de novo"
+  },
+  {
+   "id": "C",
+   "voz": "narrador",
+   "falas": [
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
+   ],
+   "texto": "[nervous] Os sinos abafaram o resto. [mischievously] Você sai pra filmar o desfile. O desfile acaba. Todo mundo tira a máscara. [whispers] Menos um. [nervous] Na neve… marca de casco. [whispers] Nas costas, um cesto. Pra levar criança… que nunca mais volta. [nervous] Você se esconde atrás de um trenó. Os sinos passam… [whispers] e param. [gulps] Seu celular acende."
+  },
+  {
+   "id": "E",
+   "voz": "narrador",
+   "falas": [
+    "12",
+    "13",
+    "14b",
+    "15"
+   ],
+   "texto": "[excited] A corrente enrola no seu pé. Ele te arrasta! [nervous] A porta da pousada. Você agarra o batente. [whispers] Da casa. [nervous] Ele puxa. Seus dedos escorregam."
+  },
+  {
+   "id": "F",
+   "voz": "narrador",
+   "falas": [
+    "16",
+    "17",
+    "18"
+   ],
+   "texto": "[whispers] Aí… silêncio. Nem o vento. [whispers] O Krampus você ouve chegando. O tomte… você não ouve nunca. [curious] Um velhinho do tamanho de uma criança. Barba branca. Gorro vermelho."
+  },
+  {
+   "id": "G",
+   "voz": "narrador",
+   "falas": [
+    "19",
+    "20",
+    "21",
+    "22"
+   ],
+   "texto": "[mischievously] O Krampus ri. Balança a corrente… no nada. O tomte não tá mais lá. [whispers] Ele aparece atrás. Segura a corrente. Com uma mão. [excited] E arranca os sinos. Um. Dois. Três. Quatro. Cinco. Seis. Sete. [whispers] Sem sino… ele não tem mais como te achar. Some na floresta. Mudo."
+  },
+  {
+   "id": "H",
+   "voz": "narrador",
+   "falas": [
+    "23",
+    "24",
+    "25",
+    "26",
+    "27"
+   ],
+   "texto": "[exhales] Acabou. [curious] O tomte não sorri. Olha a tigela. E você. [nervous] Na cozinha… o pote de manteiga. Fechado. Você esqueceu. [whispers] Na lenda, por uma tigela sem manteiga… o tomte matou a vaca da fazenda. [mischievously] Você levaria a manteiga lá fora, onde o Krampus tá… ou ficaria aqui dentro, com o tomte?"
+  }
+ ]
+}
