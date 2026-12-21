@@ -1,0 +1,5 @@
+Cama musical fixa do canal — gerada pelo criador na ElevenLabs (Eleven Music, music_v1), plano Creator (uso comercial online permitido), 21/12/2026.
+cama_B_ninar.mp3: ESCOLHIDA (pedido B em gera_cama.py); cama_loop.wav = loop sem emenda (loop_cama.py), −20 LUFS. Aprovada pelo diretor de áudio.
+cama_A_caixinha.mp3: descartada (saiu só um zumbido grave constante, sem a caixinha).
+Música gerada por IA: marcar "conteúdo com IA" quando a plataforma pedir.
+Uso: baixa sob a voz (ducking −18 a −20 dB), sobe na revelação, na entrada do salvador e no ritual; silêncio ~1 s antes do susto.
