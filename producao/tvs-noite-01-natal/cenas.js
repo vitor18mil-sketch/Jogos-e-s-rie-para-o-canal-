@@ -279,7 +279,8 @@ export function floresta(g, T, o = {}) {
   for (let i = 0; i < 16; i++) pinheiro(g, -40 + i * 75 + hash(i * 3) * 30, hz + 40, 300 + hash(i) * 150, '#0e2030', '#7a92bc', 0.7);
   const ch = g.createLinearGradient(0, hz, 0, 1920); ch.addColorStop(0, '#8ea2c6'); ch.addColorStop(1, '#d8e2f2'); g.fillStyle = ch; g.fillRect(-10, hz + 30, 1100, 1920 - hz);
   if (o.atores) o.atores(g);
-  for (const [x, h] of [[90, 1400], [960, 1500], [300, 900], [760, 1000]]) pinheiro(g, x, 1960, h, '#08141e', '#6a80a8');
+  for (let i = 0; i < 9; i++) { const x = hash(i * 7 + 1) * 1080, y = 1250 + i * 75; g.fillStyle = '#b8c8e4'; g.beginPath(); g.ellipse(x, y, 90 + hash(i) * 60, 22, 0, 0, 6.3); g.fill(); }   // montinhos de neve
+  for (const [x, h] of [[-60, 1150], [1140, 1200]]) pinheiro(g, x, 1960, h, '#08141e', '#6a80a8');
   // raios de lua entre as árvores
   g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const x = 380 + i * 160; const gr = g.createLinearGradient(x, 300, x - 200, 1800); gr.addColorStop(0, 'rgba(150,180,240,.10)'); gr.addColorStop(1, 'rgba(150,180,240,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 300); g.lineTo(x + 60, 300); g.lineTo(x - 140, 1800); g.lineTo(x - 260, 1800); g.fill(); } g.restore();
   neve(g, T);

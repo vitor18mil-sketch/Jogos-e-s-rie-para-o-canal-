@@ -64,7 +64,7 @@ plano(W(39), W(48), (T, u) => { cam(lerp(2.1, 2.3, u), 430, CHAO_K + 200 - 660, 
 // 3 — você deixa o mingau no celeiro; o pote fica na cozinha; e ri
 plano(W(48), W(52), (T, u) => { cam(lerp(1.0, 1.1, u), 560, 1500); celeiro(g, T, { tigela: 1, atores: () => davi(330, CHAO_C + 420, 0.85, { vista: 'frente', expr: 'sorriso', T, pisca: pisca(T), olhar: [0.6, 0.4], bracos: [0.6, 0.3] }) }); });
 plano(W(52), W(57), (T, u) => { cam(lerp(2.6, 2.8, u), 870, CHAO_K + 100, 540, 1000); cozinha(g, T, { tigela: null, pote: 'fechado', relogio: '23:52' }); });
-plano(W(57), W(58), (T, u) => { cam(2.2, 330, CHAO_C + 420 - 620, 540, 820); celeiro(g, T, { tigela: 1, atores: () => davi(330, CHAO_C + 420, 0.85, { vista: 'frente', expr: 'sorriso', T, pisca: 1, fala: 0.7 + 0.3 * Math.sin(T * 30), bracos: [1.2, 0.3] }) }); });
+plano(W(57), W(58), (T, u) => { cam(2.2, 330, CHAO_C + 420 - 620, 540, 820); celeiro(g, T, { tigela: 1, atores: () => davi(330, CHAO_C + 420, 0.85, { vista: 'frente', expr: 'sorriso', T, pisca: 0.45, fala: 0, bracos: [1.2, 0.3] }) }); });
 // 4 — ela avisa (na porta, sussurrando): "Hoje tem desfile dos Krampus. Se um deles não tirar a máscara… não saia da…"
 plano(W(58), W(75), (T, u) => { cam(lerp(1.5, 1.8, u), 540, 1100, 540, 900);
   porta(g, T, { escuro: 0.55, frente: () => { dona(540, 1760, 1.05, T, { expr: T > W(68) ? 'medo' : 'serio', olhar: [0, 0.2] }); noite(g, [[540, 900, 520, 0.8]], 0.35, '10,6,12'); } }); flash(0.5 * (1 - lin(T, W(58), W(58) + 0.3))); });
@@ -135,14 +135,16 @@ plano(W(195), W(204), (T) => { const voa = ease(lin(T, W(202), W(204))); tremer(
 const CONTA = [208, 209, 210, 211, 212, 213, 214];
 plano(W(204), W(215), (T) => { cam(1.0, 540, 1300); const n = CONTA.filter((i) => T >= W(i)).length, uk = n ? T - W(CONTA[n - 1]) : 9;
   tremer(T, uk < 0.15 ? 10 : 0);
-  celeiro(g, T, { escuro: 0.74, parado: TP, atores: () => {
-    g.save(); g.translate(720, 1780); g.rotate(-1.3); kr(0, 0, 0.62, { t: T, ri: 0, lingua: 0.2 }); g.restore();
-    tt(380, 1880, 0.6, { t: T, raiva: 1 });
-    for (let i = 0; i < n; i++) { const cai = i === n - 1 ? ease(cl(uk / 0.35)) : 1; sino(g, 160 + i * 120, lerp(1500, 1840 + (i % 2) * 30, cai), 0.7, cai < 1 ? (1 - cai) * 2 : 0.4 + i * 0.2); } } });
+  celeiro(g, T, { escuro: 0.6, parado: TP, luzes: [[480, 1700, 520, 0.8]], atores: () => {
+    g.save(); g.translate(170, 1740); g.rotate(1.35); kr(0, 0, 0.5, { t: T, ri: 0, lingua: 0.2 }); g.restore();
+    tt(900, 1900, 0.56, { t: T, raiva: 1 });
+    for (let i = 0; i < n; i++) { const cai = i === n - 1 ? ease(cl(uk / 0.35)) : 1; sino(g, 150 + i * 92, lerp(1560, 1880 + (i % 2) * 20, cai), 0.6, cai < 1 ? (1 - cai) * 2 : 0.4 + i * 0.2); } } });
+  flash(0.45 * (1 - lin(T, W(204), W(204) + 0.25)));
   if (n) { tela(); numero(String(n), cl(1 - (uk - 0.6) / 0.3), 540, 760); } });
 // 22 — sem sino… ele não tem mais como te achar. Some na floresta. Mudo.
 plano(W(215), W(228), (T, u) => { cam(lerp(1.0, 1.1, u), 540, 1300); const f = ease(lin(T, W(224), W(227)));
-  floresta(g, T, { atores: () => kr(lerp(700, 160, f), 1500, lerp(0.5, 0.3, f), { t: T, ri: 0, lingua: 0 }, -1) }); });
+  const fx = lerp(640, 230, f), fy = lerp(1760, 1300, f), fs = lerp(0.62, 0.3, f);
+  floresta(g, T, { luzes: [[fx, fy - 420 * fs, 520 * fs + 140, 0.7]], atores: () => { g.fillStyle = 'rgba(20,30,60,.35)'; g.beginPath(); g.ellipse(fx, fy, 230 * fs, 40 * fs, 0, 0, 6.3); g.fill(); kr(fx, fy, fs, { t: T, ri: 0, lingua: 0 }, -1); } }); });
 // 23 — acabou (você no chão da pousada, respirando)
 plano(W(228), W(230), (T) => { cam(1.3, 540, 1600); cozinha(g, T, { tigela: null, pote: null, mesa: false, atores: () => { g.save(); g.translate(930, CHAO_K + 230); g.rotate(-1.5); davi(0, 0, 0.85, { vista: 'frente', expr: 'alivio', T, pisca: pisca(T), bracos: [1.5, 1.5] }); g.restore(); } }); });
 // 24 — o tomte não sorri. Olha a tigela. E você.
@@ -163,16 +165,18 @@ plano(W(262), TOTAL, (T, u) => {
   tela(); const sb_ = g.createLinearGradient(0, 0, 0, 1920); sb_.addColorStop(0, 'rgba(4,6,14,.85)'); sb_.addColorStop(0.6, 'rgba(4,6,14,.6)'); sb_.addColorStop(0.75, 'rgba(4,6,14,0)'); g.fillStyle = sb_; g.fillRect(0, 0, 1080, 1920);
   const a = ease(lin(T, W(262), W(262) + 0.3)), b = ease(lin(T, W(272), W(272) + 0.3));
   g.globalAlpha = a; texto(g, 'Você levaria a manteiga…', 540, 300, 74, '#f2f2ea', '800');
-  ret(g, 150, 380, 780, 150, '#c2302a', 7, 24); texto(g, 'A) LÁ FORA', 540, 470, 76, '#fff', '900'); texto(g, 'onde o Krampus tá', 540, 515, 40, '#ffd9d0', '700');
-  g.globalAlpha = b; ret(g, 150, 580, 780, 150, '#2a6ad8', 7, 24); texto(g, 'B) FICA AQUI', 540, 670, 76, '#fff', '900'); texto(g, 'dentro, com o tomte', 540, 715, 40, '#d6e6ff', '700');
+  ret(g, 150, 380, 780, 150, '#c2302a', 7, 24); texto(g, 'A) LÁ FORA', 540, 470, 76, '#fff', '900'); texto(g, 'onde o Krampus tá', 540, 518, 50, '#ffffff', '800');
+  g.globalAlpha = b; ret(g, 150, 580, 780, 150, '#2a6ad8', 7, 24); texto(g, 'B) FICA AQUI', 540, 670, 76, '#fff', '900'); texto(g, 'dentro, com o tomte', 540, 718, 50, '#ffffff', '800');
   g.globalAlpha = b * (0.6 + 0.4 * Math.sin(T * 5)); texto(g, 'COMENTA ▼', 540, 860, 60, '#7dff9a', 'bold', '"JetBrains Mono", monospace'); g.globalAlpha = 1; });
 
 // ---------- legendas ----------
-const LEG_Y = [[W(39), W(48), 1520], [W(58), W(75), 1560], [W(145), W(148), 1560], [W(204), W(215), 1560], [W(230), W(239), 1580], [W(262), TOTAL, 1500]];
+const LEG_Y = [[W(39), W(48), 1520], [W(58), W(75), 1560], [W(145), W(148), 1560], [W(204), W(215), 1560], [W(230), W(239), 1800], [W(262), TOTAL, 1500]];
+const CORTES = [W(228)];
 function legenda(T) {
   if (T < 0.05 || T >= SINO_FINAL) return;
   const gr = GRUPOS.find((x) => T >= x.ini && T < x.fim + 0.12); if (!gr) return;
   const ws = gr.w.filter((i) => !PAL[i].sem && PAL[i].p); if (!ws.length) return;
+  if (CORTES.some((c) => gr.ini < c && T >= c)) return;   // a legenda não atravessa o corte de cena
   if (T >= W(208) && T < WF(214) + 0.1) return;   // a contagem já aparece em número grande
   const alt = LEG_Y.find(([a, b]) => T >= a && T < b), y = alt ? alt[2] : T < W(12) ? 1760 : 1470;
   g.font = 'bold 84px "Inter Display", sans-serif'; g.textBaseline = 'alphabetic';
