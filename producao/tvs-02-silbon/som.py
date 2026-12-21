@@ -48,8 +48,7 @@ gl1, gl2 = entra(P('glitch_1_estatica_tv_curta')), entra(P('glitch_2_digital'))
 wh1, wh2 = entra(P('whoosh_1_rapido')), entra(P('whoosh_2_reverso_sombrio'))
 ri1, ri2 = entra(P('riser_1_cordas_3s')), entra(P('riser_2_sub_grave_2s'))
 clq, car = entra(P('clique_1_mouse')), entra(P('carimbo_2_medio'))
-dro = entra(os.path.join(S, '04_seus_sons_ja_prontos/trilha_universo_trilha_02_drone_suspense_loop_30s.mp3'), True)
-cur = entra(os.path.join(S, '04_seus_sons_ja_prontos/trilha_universo_trilha_03_misterio_curioso_loop_32s.mp3'), True)
+cama = entra(os.path.join(S, '13_cama_musical_elevenlabs/cama_loop_C.wav'), True)   # cama musical fixa do canal (loop sem emenda)
 
 mix.append(f'[{rol}]')
 # --- camas ---
@@ -69,9 +68,11 @@ if viol is not None:
     f.append(f"[{viol}]atrim=0:3.3,afade=t=out:st=3.2:d=0.1,aloop=loop=-1:size=2e6,atrim=0:{DUR},volume='{faixas([(47.4, 57.95, 0.55), (57.95, 61.6, 0.08)], 0.2)}':eval=frame[vio]"); mix.append('[vio]')
 if mara is not None:
     f.append(f"[{mara}]atrim=0:{DUR},highpass=f=2000,volume='{faixas([(47.4, 57.95, 0.35)], 0.2)}':eval=frame[mar]"); mix.append('[mar]')
-# trilhas: curiosa (sátira) e drone (tensão), abafadas
-f.append(f"[{cur}]atrim=0:{DUR},lowpass=f=2500,volume='{faixas([(4.5, 27.4, 0.22), (47.4, 57.95, 0.28), (82.7, 97.4, 0.24), (107.3, 114.3, 0.22)])}':eval=frame[cur]")
-f.append(f"[{dro}]atrim=0:{DUR},lowpass=f=1800,volume='{faixas([(27.4, 47.4, 0.3), (57.9, 77.3, 0.34), (78.7, 82.7, 0.3), (97.4, 107.3, 0.32), (114.3, 124.0, 0.32), (124.0, 131, 0.22)])}':eval=frame[dro]")
+# cama musical do canal: entra no nome do monstro, baixa sob a voz, quase some na festa; silêncio ~1 s antes do susto e do assobio final
+CAMA = [(3.9, 6.2, 0.85), (6.2, 47.4, 0.5), (47.4, 57.95, 0.12), (57.95, 76.3, 0.55), (77.42, 82.7, 0.6), (82.7, 97.4, 0.45),
+        (97.4, 107.3, 0.6), (107.3, 121.8, 0.45), (124.0, 131, 0.7)]
+f.append(f"[{cama}]atrim=0:{DUR},equalizer=f=2000:t=o:w=2:g=-3,lowpass=f=6000,volume='{faixas(CAMA, 0.15)}':eval=frame,asplit=2[dro][cur0]")
+f.append("[cur0]volume=0[cur]")
 # --- efeitos ---
 evs(corda, [(12.7, 0.5, 0.0, 6.5, 'afade=t=out:st=6:d=0.5'), (61.6, 0.25, 2.0, 5.0, 'afade=t=out:st=2.5:d=0.5')])   # rede balançando
 evs(vaca, [(19.7, 0.4, None, None, 'lowpass=f=3000'), (26.62, 1.0, None, None, '')])                                  # muuu (entra; "ganha")
