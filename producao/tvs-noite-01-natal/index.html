@@ -1,0 +1,199 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Roleta de TVs — Noite 01, especial de Natal: Krampus (vilão) x Tomte (salvador), com o Davi.
+// Cenários alpinos em cenas.js; personagens do kit com detalhe + volume (aprovados pelo criador em 21/12/2026).
+// Os planos usam W(i) = início da palavra i da narração (palavras_final.json → dados.js), então acompanham a voz.
+import { roletaTVs } from './roleta_tvs.js';
+import { MONSTROS, emTV } from './monstros.js';
+import { boneco, DAVI } from './protagonistas.js';
+import { senhora } from './coadjuvantes.js';
+import { volume } from './volume.js';
+import { PAL, GRUPOS } from './dados.js';
+import { L, hash, ret, poli, circ, linha, brilho, texto, noite } from './palco.js';
+import { vila, cozinha, celeiro, porta, floresta, tigela, pote, sino, treno, tocha, fantasiado, neve, pinheiro, CHAO_V, CHAO_K, CHAO_C } from './cenas.js';
+
+const W = (i) => PAL[i].i, WF = (i) => PAL[i].f;
+const FIM_VOZ = WF(278), SINO_FINAL = FIM_VOZ + 1.25, TOTAL = SINO_FINAL + 0.9;
+const q = new URLSearchParams(location.search), INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || TOTAL - INI);
+const g = document.getElementById('c').getContext('2d');
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k, lin = (t, a, b) => cl((t - a) / (b - a));
+// ---------- roleta: duas paredes (vilão vermelho, salvador azul) ----------
+const iK = MONSTROS.findIndex((m) => m.id === 'krampus'), iT = MONSTROS.findIndex((m) => m.id === 'tomte');
+const CFG = { modo: 'noite', monstros: MONSTROS.map(emTV), escolhido: iK, escolhido2: iT, travas: [W(10) + 0.02, W(11) + 0.02], nomes: ['Krampus', 'Tomte'], subs: ['o demônio do Natal', 'o guardião da casa'] };
+// ---------- câmera ----------
+let SHK = [0, 0];
+function cam(z, fx, fy, sx = 540, sy = 900) { let tx = sx - fx * z, ty = sy - fy * z; tx = cl(tx, 1080 - 1080 * z, 0); ty = cl(ty, 1920 - 1920 * z, 0); g.setTransform(z, 0, 0, z, tx + SHK[0], ty + SHK[1]); }
+const tela = () => g.setTransform(1, 0, 0, 1, 0, 0);
+function tremer(T, a) { if (a > 0) SHK = [(hash(T * 91) - 0.5) * a, (hash(T * 57 + 3) - 0.5) * a]; }
+function preto(a) { if (a > 0) { tela(); g.fillStyle = `rgba(0,0,0,${cl(a)})`; g.fillRect(0, 0, 1080, 1920); } }
+function flash(a, cor = '255,255,255') { if (a > 0) { tela(); g.fillStyle = `rgba(${cor},${cl(a)})`; g.fillRect(0, 0, 1080, 1920); } }
+// ---------- atores ----------
+const K = MONSTROS[iK], TM = MONSTROS[iT];
+const pisca = (T, s = 0) => { const k = (T + s) % 3.4; return k < 0.14 ? Math.sin(k / 0.14 * Math.PI) : 0; };
+const davi = (x, y, k, o) => volume(g, (c) => boneco(c, DAVI, Object.assign({ x, y, k }, o)), { caixa: [x - 220 * k, y - 880 * k, x + 220 * k, y], forca: 0.8 });
+function kr(x, y, s, o = {}, flip = 1) { g.save(); g.translate(x, y); g.scale(s * flip, s); volume(g, (c) => K.desenha(c, o), { caixa: [-320, -1450, 320, 0] }); g.restore(); }
+function tt(x, y, s, o = {}, flip = 1) { g.save(); g.translate(x, y); g.scale(s * flip, s); volume(g, (c) => TM.desenha(c, o), { caixa: [-180, -740, 220, 0] }); g.restore(); }
+const FALA_DONA = PAL.filter((w) => w.ela && w.p).map((w) => [w.i, w.f]);
+const falaDona = (T) => FALA_DONA.some(([a, b]) => T >= a - 0.03 && T < b) ? 0.3 + 0.55 * Math.abs(Math.sin(T * 21)) : 0;
+const dona = (x, y, k, T, o = {}) => volume(g, (c) => senhora(c, Object.assign({ x, y, k, T, fala: falaDona(T), pisca: pisca(T, 2) }, o)), { caixa: [x - 200 * k, y - 900 * k, x + 200 * k, y] });
+function numero(s, a, x, y, px = 300, cor = '#ffd04a') { if (a <= 0) return; g.save(); g.globalAlpha = cl(a); g.translate(x, y); const k = 1 + (1 - cl(a * 2)) * 0.5; g.scale(k, k);
+  g.font = `900 ${px}px "Inter Display", sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 24; g.strokeStyle = '#0b0a0e'; g.strokeText(s, 0, 0); g.fillStyle = cor; g.fillText(s, 0, 0); g.restore(); }
+// sombra preta de qualquer desenho (silhueta na parede)
+const _S = document.createElement('canvas'); _S.width = 1080; _S.height = 1920; const _SG = _S.getContext('2d');
+function silhueta(fn, cor = 'rgba(6,4,8,.85)') { const tr = g.getTransform(); _SG.setTransform(1, 0, 0, 1, 0, 0); _SG.clearRect(0, 0, 1080, 1920); _SG.setTransform(tr); fn(_SG);
+  _SG.setTransform(1, 0, 0, 1, 0, 0); _SG.globalCompositeOperation = 'source-in'; _SG.fillStyle = cor; _SG.fillRect(0, 0, 1080, 1920); _SG.globalCompositeOperation = 'source-over'; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(_S, 0, 0); g.restore(); }
+// cinto de sinos em close (pelo escuro atrás)
+function closeSinos(T, k = 1) { g.fillStyle = '#120a0c'; g.fillRect(0, 0, 1080, 1920);
+  g.strokeStyle = '#2a1a1c'; g.lineWidth = 6; for (let i = 0; i < 160; i++) { const x = hash(i) * 1080, y = hash(i * 3) * 1920; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y + 40, x + 2, y + 80); g.stroke(); }
+  ret(g, -20, 760, 1120, 90, '#3a2214', 8); for (let i = 0; i < 8; i++) circ(g, 60 + i * 140, 805, 12, '#9a8a6a', 4);
+  for (const [x, s] of [[230, 2.4], [560, 3.0], [880, 2.4]]) sino(g, x, 850, s, Math.sin(T * 9 * k + x) * 0.35 * k);
+  noite(g, [[540, 1100, 800, 0.7]], 0.4, '10,4,6'); brilho(g, 540, 1300, 500, '255,150,60', 0.25); }
+// ---------- planos ----------
+const PLANOS = []; const plano = (a, b, f) => PLANOS.push({ a, b, f });
+// 0 — roleta: "Duas TVs. Um monstro te caça… o outro te salva. KRAMPUS! … Tomte."
+plano(0, W(12) - 0.1, (T) => { roletaTVs(g, T, CFG); preto(lin(T, W(12) - 0.45, W(12) - 0.1)); });
+// 1 — 23h48. Noite de Natal. A vila nas montanhas (abre no relógio da torre e recua)
+plano(W(12) - 0.1, W(25), (T) => { const k = ease(lin(T, W(16), W(19) + 0.6)); cam(lerp(2.4, 1.0, k), 560, 660, 540, lerp(700, 900, k)); vila(g, T, { hora: '23:48', tochas: 1 }); });
+// 2 — a dona dá o mingau e o pote (cozinha); close dela na fala
+plano(W(25), W(39), (T, u) => { cam(lerp(1.0, 1.08, u), 540, 1300);
+  cozinha(g, T, { tigela: 1, pote: 'aberto', relogio: '23:49', atores: () => { dona(430, CHAO_K + 200, 0.95, T, { expr: 'neutro', olhar: [0.6, 0] }); davi(840, CHAO_K + 260, 0.78, { vista: 'frente', expr: 'neutro', T, pisca: pisca(T), olhar: [-0.7, 0] }); } }); });
+plano(W(39), W(48), (T, u) => { cam(lerp(2.1, 2.3, u), 430, CHAO_K + 200 - 660, 540, 820);
+  cozinha(g, T, { tigela: 1, pote: 'aberto', relogio: '23:49', atores: () => dona(430, CHAO_K + 200, 0.95, T, { expr: 'serio', olhar: [0.5, 0.1] }) }); });
+// 3 — você deixa o mingau no celeiro; o pote fica na cozinha; e ri
+plano(W(48), W(52), (T, u) => { cam(lerp(1.0, 1.1, u), 560, 1500); celeiro(g, T, { tigela: 1, atores: () => davi(330, CHAO_C + 420, 0.85, { vista: 'frente', expr: 'sorriso', T, pisca: pisca(T), olhar: [0.6, 0.4], bracos: [0.6, 0.3] }) }); });
+plano(W(52), W(57), (T, u) => { cam(lerp(2.6, 2.8, u), 870, CHAO_K + 100, 540, 1000); cozinha(g, T, { tigela: null, pote: 'fechado', relogio: '23:52' }); });
+plano(W(57), W(58), (T, u) => { cam(2.2, 330, CHAO_C + 420 - 620, 540, 820); celeiro(g, T, { tigela: 1, atores: () => davi(330, CHAO_C + 420, 0.85, { vista: 'frente', expr: 'sorriso', T, pisca: 1, fala: 0.7 + 0.3 * Math.sin(T * 30), bracos: [1.2, 0.3] }) }); });
+// 4 — ela avisa (na porta, sussurrando): "Hoje tem desfile dos Krampus. Se um deles não tirar a máscara… não saia da…"
+plano(W(58), W(75), (T, u) => { cam(lerp(1.5, 1.8, u), 540, 1100, 540, 900);
+  porta(g, T, { escuro: 0.55, frente: () => { dona(540, 1760, 1.05, T, { expr: T > W(68) ? 'medo' : 'serio', olhar: [0, 0.2] }); noite(g, [[540, 900, 520, 0.8]], 0.35, '10,6,12'); } }); flash(0.5 * (1 - lin(T, W(58), W(58) + 0.3))); });
+// 5 — os sinos abafaram o resto
+plano(W(75), W(80), (T) => { tremer(T, 10); closeSinos(T); });
+// 6 — você sai pra filmar o desfile
+const desfile = (T, sem = false, olhos = 0) => () => { for (let i = 0; i < 6; i++) { const x = ((i * 190 + T * 60) % 1300) - 120, sx = i % 2 ? -1 : 1;
+  fantasiado(g, x, CHAO_V - 120 + (i % 3) * 30, 0.62, T, { semMascara: sem, chifre: '#4a3a34' }); } };
+plano(W(80), W(86), (T, u) => { cam(lerp(1.0, 1.06, u), 540, 1300); vila(g, T, { desfile: desfile(T), igreja: true, hora: '23:55', frente: () => davi(540, 2140, 1.25, { vista: 'costas', T, bracos: [0.3, 1.9] }) }); });
+// 7 — o desfile acaba. Todo mundo tira a máscara. Menos um.
+const T7 = W(86);
+plano(W(86), W(96), (T, u) => { const z = T < W(94) ? 1.0 : lerp(1.0, 2.6, ease(lin(T, W(94), W(95) + 0.3)));
+  cam(z, 560, CHAO_V - 330, 540, 900);
+  vila(g, T, { hora: '23:58', desfile: () => { for (let i = 0; i < 5; i++) { const x = 120 + i * 210; fantasiado(g, x, CHAO_V - 60 + (i % 2) * 40, 0.62, T7 + (T - T7) * 0.2, { semMascara: T > W(89) + 0.2 + i * 0.12, chifre: '#4a3a34' }); }
+      fantasiado(g, 560, CHAO_V - 330, 0.36, T, { olhos: T > W(94) ? 1 : 0.15, tocha: false }); } }); });
+// 8 — na neve… marca de casco
+plano(W(96), W(101), (T, u) => { cam(lerp(2.2, 2.5, u), 540, 1640, 540, 960); vila(g, T, { tochas: 0.6, pegadas: Array.from({ length: 10 }, (_, i) => [520 + (i % 2 ? 40 : -40) - i * 4, 1900 - i * 70, 1.4 - i * 0.08]), escuro: 0.6 }); });
+// 9 — nas costas, um cesto. Pra levar criança… que nunca mais volta.
+plano(W(101), W(113), (T, u) => { const z = lerp(1.25, 1.55, u); cam(z, 480, 1050, 540, 900);
+  vila(g, T, { tochas: 0.4, escuro: 0.82, igreja: false, atores: () => kr(560, 1880, 0.95, { t: T, ri: 0.1, lingua: 0.6 }), luzes: [[440, 900, 400, 0.6]] }); });
+// 10 — você se esconde atrás de um trenó; os sinos passam… e param.
+plano(W(113), W(125), (T, u) => { cam(1.0, 540, 1300); const pass = lin(T, W(120), W(124)), para = T > W(124) + 0.1;
+  vila(g, T, { tochas: 0.5, escuro: 0.84, igreja: false, atores: () => { if (T > W(120) - 0.6) silhueta((c) => { c.save(); c.translate(lerp(1300, 820, ease(pass)), 1700); c.scale(0.9, 0.9); K.desenha(c, { t: T, lingua: 0 }); c.restore(); }, 'rgba(4,4,10,.92)');
+    davi(430, 1960, 1.0, { vista: 'frente', expr: 'medo', T, pisca: para ? 0 : pisca(T), olhar: [para ? 1 : 0.4, -0.3], bracos: [-0.9, -0.9], suor: 1, tremor: para ? 1 : 0.3 }); treno(g, 440, 1930, 1.25); } }); });
+// 11 — seu celular acende (a luz te entrega)
+plano(W(125), W(128), (T, u) => { cam(2.0, 430, 1960 - 640, 540, 880); const ac = T > W(126) + 0.1 ? 1 : 0;
+  vila(g, T, { tochas: 0.4, escuro: 0.9, igreja: false, luzes: ac ? [[430, 1500, 380, 1]] : [], atores: () => { davi(430, 1960, 1.0, { vista: 'frente', expr: ac ? 'grito' : 'medo', T, pisca: 0, olhar: [0, 0.6], bracos: [0.4, 1.2], suor: 1 }); treno(g, 440, 1930, 1.25); } });
+  if (ac) { brilho(g, 520, 1540, 200, '190,220,255', 0.7); ret(g, 500, 1520, 50, 80, '#e8f4ff', 4, 8); } });
+// 12 — a corrente enrola no seu pé; ele te arrasta
+plano(W(128), W(137), (T, u) => { const k = ease(lin(T, W(134), W(136) + 0.6)); tremer(T, T > W(134) ? 26 : 4); cam(1.0, 540, 960);
+  vila(g, T, { tochas: 0.6, escuro: 0.8, igreja: false, atores: () => { const dx = lerp(760, 900, k);
+    linha(g, [[dx + 10, 1700], [1100, 1560]], '#8a8a96', 10);
+    g.save(); g.translate(dx, 1720); g.rotate(-1.5); davi(0, 0, 0.68, { vista: 'frente', expr: 'grito', T, pisca: 0, bracos: [2.0, 2.0], olhar: [0.6, -0.4] }); g.restore();
+    kr(1050, 1900, 0.8, { t: T, ri: 0.8, lingua: 1 });
+    if (k > 0) for (let i = 0; i < 16; i++) { const a = (T * 3 + i / 16) % 1; g.fillStyle = `rgba(235,242,255,${0.8 * (1 - a)})`; g.beginPath(); g.arc(dx - 200 - a * 300 + hash(i) * 60, 1740 - a * 200 * hash(i * 3), 6 + hash(i) * 8, 0, 6.3); g.fill(); } } }); });
+// 13 — a porta da pousada: você agarra o batente
+const fora = (T) => (c) => { c.save(); c.translate(560, 1500); c.scale(0.55, 0.55); K.desenha(c, { t: T, ri: 0.6, lingua: 1 }); c.restore(); };
+plano(W(137), W(145), (T, u) => { cam(lerp(1.0, 1.15, u), 540, 1200); tremer(T, 6); porta(g, T, { maos: { k: 0 }, fora: fora(T) }); });
+// 14 — "Não saia da…" (eco da dona) → "Da casa."
+plano(W(145), W(148), (T, u) => { cam(lerp(1.9, 2.1, u), 540, 1080, 540, 900); porta(g, T, { escuro: 0.7, frente: () => dona(540, 1760, 1.05, T, { expr: 'medo', olhar: [0, 0] }) });
+  tela(); g.fillStyle = 'rgba(40,60,120,.35)'; g.fillRect(0, 0, 1080, 1920); flash(0.6 * (1 - lin(T, W(145), W(145) + 0.25))); });
+plano(W(148), W(150), (T) => { cam(1.15, 540, 1200); tremer(T, 8); porta(g, T, { maos: { k: 0.2 }, fora: fora(T) }); });
+// 15 — ele puxa; seus dedos escorregam
+plano(W(150), W(155), (T) => { const k = lerp(0.2, 1, ease(lin(T, W(152), WF(154)))); tremer(T, 16 + k * 14); cam(lerp(1.3, 1.6, k), 540, 1300, 540, 1000); porta(g, T, { maos: { k }, fora: fora(T) }); });
+// 16 — aí… silêncio. Nem o vento. (tudo para; o relógio vira 00:00)
+const TP = W(155);
+plano(W(155), W(160), (T) => { const zero = T > W(157) - 0.25; cam(zero ? 2.4 : 1.0, 560, 660, 540, zero ? 700 : 900);
+  vila(g, T, { parado: TP, hora: zero ? '00:00' : '23:59', escuro: 0.78, igreja: true }); if (zero) flash(0.25 * (1 - lin(T, W(157) - 0.25, W(157) + 0.1)), '200,220,255'); });
+// 17 — o Krampus você ouve chegando. O tomte… você não ouve nunca. (a tigela vazia, limpa)
+plano(W(160), W(171), (T, u) => { cam(lerp(1.4, 2.4, ease(u)), 570, CHAO_C + 300, 540, 1000); celeiro(g, T, { tigela: 0, escuro: 0.8, parado: TP }); });
+// 18 — um velhinho do tamanho de uma criança. Barba branca. Gorro vermelho.
+plano(W(171), W(182), (T, u) => { const z = T < W(178) ? 1.0 : lerp(1.6, 2.2, lin(T, W(178), W(182))); cam(z, 560, CHAO_C + 200, 540, T < W(178) ? 1000 : 1100);
+  celeiro(g, T, { tigela: 0, escuro: 0.78, parado: TP, atores: () => { tt(560, CHAO_C + 440, 0.75, { t: T, raiva: lin(T, W(180), W(181)) }); } }); });
+// 19 — o Krampus ri. Balança a corrente… no nada. O tomte não tá mais lá.
+plano(W(182), W(195), (T, u) => { cam(1.0, 540, 1300); const gira = T > W(187) ? Math.cos((T - W(187)) * 7) : 1, some = T > W(187) - 0.1;
+  vila(g, T, { tochas: 0.5, escuro: 0.78, igreja: false, parado: TP, atores: () => {
+    if (!some) tt(300, 1880, 0.55, { t: T, raiva: 1 });
+    const sw = Math.sin(T * 6) * 120; linha(g, [[700, 1350], [480 + sw, 1700], [300 + sw * 1.4, 1820]], '#8a8a96', 10);
+    kr(740, 1900, 0.85, { t: T, ri: T < W(186) ? 1 : 0.5, lingua: 1 }, gira >= 0 ? 1 : -1); } }); });
+// 20 — ele aparece atrás. Segura a corrente. Com uma mão. (o Krampus voa por cima da cerca)
+plano(W(195), W(204), (T) => { const voa = ease(lin(T, W(202), W(204))); tremer(T, voa > 0 && voa < 1 ? 30 : 0); cam(1.0, 540, 1300);
+  celeiro(g, T, { escuro: 0.76, parado: TP, atores: () => {
+    const kx = lerp(700, 1300, voa), ky = 1880 - Math.sin(voa * Math.PI) * 700;
+    linha(g, [[260, 1660], [kx - 120, ky - 520]], '#8a8a96', 12);
+    g.save(); g.translate(kx, ky); g.rotate(voa * 2.4); kr(0, 0, 0.75, { t: T, ri: 0, lingua: 0.4 }, -1); g.restore();
+    tt(250, 1900, 0.62, { t: T, raiva: 1 }); } }); });
+// 21 — e arranca os sinos: um… sete (cada número, um sino cai na neve)
+const CONTA = [208, 209, 210, 211, 212, 213, 214];
+plano(W(204), W(215), (T) => { cam(1.0, 540, 1300); const n = CONTA.filter((i) => T >= W(i)).length, uk = n ? T - W(CONTA[n - 1]) : 9;
+  tremer(T, uk < 0.15 ? 10 : 0);
+  celeiro(g, T, { escuro: 0.74, parado: TP, atores: () => {
+    g.save(); g.translate(720, 1780); g.rotate(-1.3); kr(0, 0, 0.62, { t: T, ri: 0, lingua: 0.2 }); g.restore();
+    tt(380, 1880, 0.6, { t: T, raiva: 1 });
+    for (let i = 0; i < n; i++) { const cai = i === n - 1 ? ease(cl(uk / 0.35)) : 1; sino(g, 160 + i * 120, lerp(1500, 1840 + (i % 2) * 30, cai), 0.7, cai < 1 ? (1 - cai) * 2 : 0.4 + i * 0.2); } } });
+  if (n) { tela(); numero(String(n), cl(1 - (uk - 0.6) / 0.3), 540, 760); } });
+// 22 — sem sino… ele não tem mais como te achar. Some na floresta. Mudo.
+plano(W(215), W(228), (T, u) => { cam(lerp(1.0, 1.1, u), 540, 1300); const f = ease(lin(T, W(224), W(227)));
+  floresta(g, T, { atores: () => kr(lerp(700, 160, f), 1500, lerp(0.5, 0.3, f), { t: T, ri: 0, lingua: 0 }, -1) }); });
+// 23 — acabou (você no chão da pousada, respirando)
+plano(W(228), W(230), (T) => { cam(1.3, 540, 1600); cozinha(g, T, { tigela: null, pote: null, mesa: false, atores: () => { g.save(); g.translate(930, CHAO_K + 230); g.rotate(-1.5); davi(0, 0, 0.85, { vista: 'frente', expr: 'alivio', T, pisca: pisca(T), bracos: [1.5, 1.5] }); g.restore(); } }); });
+// 24 — o tomte não sorri. Olha a tigela. E você.
+plano(W(230), W(239), (T, u) => { cam(lerp(1.9, 2.4, u), 560, CHAO_K + 400 - 420, 540, 900);
+  cozinha(g, T, { tigela: 0, mesa: false, atores: () => { tigela(g, 300, CHAO_K + 340, 1, 0); tt(600, CHAO_K + 400, 0.85, { t: T, raiva: T > W(237) ? 1 : 0 }); } }); });
+// 25 — na cozinha… o pote de manteiga. Fechado. Você esqueceu.
+plano(W(239), W(246), (T, u) => { cam(lerp(2.4, 2.9, u), 870, CHAO_K + 100, 540, 1000); cozinha(g, T, { tigela: null, pote: 'fechado', relogio: '00:01' }); });
+plano(W(246), W(248), (T) => { cam(2.4, 540, CHAO_K + 250 - 640, 540, 860); cozinha(g, T, { mesa: false, atores: () => davi(540, CHAO_K + 250, 0.9, { vista: 'frente', expr: 'medo', T, pisca: 0, olhar: [0.7, 0.2], suor: 1, tremor: 0.6 }) }); });
+// 26 — na lenda, por uma tigela sem manteiga… o tomte matou a vaca da fazenda. (a sombra do tomte cresce na parede)
+plano(W(248), W(262), (T, u) => { cam(1.0, 540, 1300); const cres = ease(lin(T, W(250), W(259) + 0.4));
+  cozinha(g, T, { tigela: null, pote: 'fechado', escuro: 0.75, atores: () => {
+    silhueta((c) => { c.save(); c.translate(560, 1450); c.scale(lerp(0.9, 2.2, cres), lerp(0.9, 2.2, cres)); TM.desenha(c, { t: T }); c.restore(); }, 'rgba(10,4,8,.8)');
+    tt(240, CHAO_K + 330, 0.55, { t: T, raiva: 1 }); } }); });
+// 27 — a pergunta: levar a manteiga lá fora, onde o Krampus tá… ou ficar aqui dentro, com o tomte?
+plano(W(262), TOTAL, (T, u) => {
+  if (T >= SINO_FINAL) { preto(1); return; }   // 28 — o sino toca sozinho lá fora: corte seco para preto
+  cam(lerp(1.0, 1.08, u), 540, 1300); vila(g, T, { tochas: 0, escuro: 0.86, igreja: true, hora: '00:03', atores: () => { pote(g, 540, 1700, 1.6, false); } });
+  tela(); const sb_ = g.createLinearGradient(0, 0, 0, 1920); sb_.addColorStop(0, 'rgba(4,6,14,.85)'); sb_.addColorStop(0.6, 'rgba(4,6,14,.6)'); sb_.addColorStop(0.75, 'rgba(4,6,14,0)'); g.fillStyle = sb_; g.fillRect(0, 0, 1080, 1920);
+  const a = ease(lin(T, W(262), W(262) + 0.3)), b = ease(lin(T, W(272), W(272) + 0.3));
+  g.globalAlpha = a; texto(g, 'Você levaria a manteiga…', 540, 300, 74, '#f2f2ea', '800');
+  ret(g, 150, 380, 780, 150, '#c2302a', 7, 24); texto(g, 'A) LÁ FORA', 540, 470, 76, '#fff', '900'); texto(g, 'onde o Krampus tá', 540, 515, 40, '#ffd9d0', '700');
+  g.globalAlpha = b; ret(g, 150, 580, 780, 150, '#2a6ad8', 7, 24); texto(g, 'B) FICA AQUI', 540, 670, 76, '#fff', '900'); texto(g, 'dentro, com o tomte', 540, 715, 40, '#d6e6ff', '700');
+  g.globalAlpha = b * (0.6 + 0.4 * Math.sin(T * 5)); texto(g, 'COMENTA ▼', 540, 860, 60, '#7dff9a', 'bold', '"JetBrains Mono", monospace'); g.globalAlpha = 1; });
+
+// ---------- legendas ----------
+const LEG_Y = [[W(39), W(48), 1520], [W(58), W(75), 1560], [W(145), W(148), 1560], [W(204), W(215), 1560], [W(230), W(239), 1580], [W(262), TOTAL, 1500]];
+function legenda(T) {
+  if (T < 0.05 || T >= SINO_FINAL) return;
+  const gr = GRUPOS.find((x) => T >= x.ini && T < x.fim + 0.12); if (!gr) return;
+  const ws = gr.w.filter((i) => !PAL[i].sem && PAL[i].p); if (!ws.length) return;
+  if (T >= W(208) && T < WF(214) + 0.1) return;   // a contagem já aparece em número grande
+  const alt = LEG_Y.find(([a, b]) => T >= a && T < b), y = alt ? alt[2] : T < W(12) ? 1760 : 1470;
+  g.font = 'bold 84px "Inter Display", sans-serif'; g.textBaseline = 'alphabetic';
+  const sp = 22, larg = ws.map((i) => g.measureText(PAL[i].p).width), tot = larg.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), esc = Math.min(1, 860 / tot);
+  const k = ease(lin(T, gr.ini, gr.ini + 0.12)); g.save(); g.translate(540, y); g.scale(esc * (0.9 + 0.1 * k), esc * (0.9 + 0.1 * k)); g.globalAlpha = k;
+  let x = -tot / 2;
+  ws.forEach((i, j) => { const w = PAL[i], ativo = T >= w.i - 0.03, cor = w.forte ? '#ffd21f' : w.ela ? '#ffb070' : '#ffffff';
+    g.textAlign = 'left'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#0b0a0e'; g.strokeText(w.p, x, 0); g.fillStyle = ativo ? cor : 'rgba(255,255,255,.55)'; g.fillText(w.p, x, 0); x += larg[j] + sp; });
+  g.restore();
+}
+function fone(T) { const a = ease(lin(T, 0.15, 0.45)) * (1 - ease(lin(T, 2.4, 2.7))); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; ret(g, 380, 185, 320, 84, 'rgba(10,8,14,.72)', 0, 42); g.font = 'bold 44px "Inter Display", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f2f2ea'; g.fillText('🎧 use fone', 540, 228); g.restore(); }
+function render(t) {
+  const T = INI + t; SHK = [0, 0];
+  tela(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.textAlign = 'left';
+  const p = PLANOS.find((x) => T >= x.a && T < x.b) || PLANOS[PLANOS.length - 1];
+  g.save(); p.f(T, cl((T - p.a) / (p.b - p.a))); g.restore();
+  tela(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.textAlign = 'left';
+  if (!q.get('limpo')) { legenda(T); fone(T); }
+}
+window.DUR = DUR; window.render = render; window.TEXTS = () => [];
+window.MARCAS = { W: PAL.map((w) => w.i), FIM_VOZ, SINO_FINAL, TOTAL };
+document.fonts.ready.then(() => { render(0); window.READY = true; });
+</script></body></html>
