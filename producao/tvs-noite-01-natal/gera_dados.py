@@ -3,7 +3,7 @@
 import json, os
 AQUI = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(AQUI, 'narracao_11labs/palavras_final.json')))
-FIX = {46: None, 65: 'Se', 75: 'Os', 82: 'pra', 1: 'TVs.', 5: 'caça…', 10: 'KRAMPUS!', 11: 'TOMTE.', 12: 'Onze e', 13: 'quarenta e oito', 38: 'manteiga:', 39: '“Põe', 45: 'pro', 47: 'tomte.”', 53: 'pote', 57: 'E ri.', 59: 'avisa:',
+FIX = {46: None, 65: 'Se', 75: 'Os', 82: 'pra', 1: 'TVs!', 5: 'caça!', 10: 'KRAMPUS!', 11: 'TOMTE.', 12: 'Onze e', 13: 'quarenta e oito', 38: 'manteiga:', 39: '“Põe', 45: 'pro', 47: 'tomte.”', 53: 'pote', 57: 'E ri.', 59: 'avisa:',
   60: '“Hoje', 64: 'Krampus.', 71: 'máscara…', 74: 'da…”', 85: 'desfile.', 88: 'acaba.', 89: 'Todo', 94: 'Menos', 96: 'Na', 97: 'neve…', 98: 'marca', 101: 'Nas', 103: 'um', 104: 'cesto.', 105: 'Pra', 107: None,
   109: 'que', 119: 'trenó.', 120: 'Os', 121: 'sinos', 123: 'e', 125: 'Seu', 133: 'pé.', 134: 'Ele', 136: 'arrasta!', 140: 'pousada.', 141: 'Você', 144: 'batente.', 145: '“Não', 147: 'da…”', 148: 'Da', 149: 'casa.',
   150: 'Ele', 151: 'puxa.', 152: 'Seus', 155: 'Aí…', 156: 'silêncio.', 157: 'Nem', 159: 'vento.', 160: 'O', 161: 'Krampus', 164: 'chegando.', 165: 'O', 166: 'tomte…', 177: 'criança.', 178: 'Barba', 179: 'branca.', 180: 'Gorro',

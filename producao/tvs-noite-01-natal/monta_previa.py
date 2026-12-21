@@ -19,8 +19,8 @@ ECO = 'volume=8dB,aecho=0.8:0.75:200|420:0.6|0.4'
 GANHO = {'D1': 4, 'D2': 4}
 CAUDA = 1.0   # cauda do eco correndo por cima da pausa
 ordem = [
-    trecho('A1', antes=0.0),
-    trecho('A2', antes=0.6),
+    trecho('A1G', antes=0.0, gap=9),   # gancho agressivo (monta_gancho.py, tomada A1T3; o A1 antigo era arrastado)
+    trecho('A2', antes=0.75, gap=0.35),
     trecho('D1', antes=0.4),
     trecho('B', antes=0.4),
     trecho('D2', antes=0.35),
@@ -61,7 +61,8 @@ for k, (b, a, z, gap, fx, ws) in enumerate(pedacos):
     f = f'{S}/p{k:03d}.wav'
     af = f"volume={GANHO.get(b, 0)}dB," + (fx + f',apad=pad_dur={CAUDA}' if fx else 'anull')
     fim = [] if ultimo and not fx else ['-to', f'{z + PAD1:.3f}']
-    subprocess.run(['ffmpeg','-v','error','-y','-i',f'narracao_11labs/{b}.mp3','-ss',f'{a0:.3f}',*fim,'-af',af,'-ac','1','-ar','44100',f],check=True)
+    arq = f'narracao_11labs/{b}.wav' if b == 'A1G' else f'narracao_11labs/{b}.mp3'
+    subprocess.run(['ffmpeg','-v','error','-y','-i',arq,'-ss',f'{a0:.3f}',*fim,'-af',af,'-ac','1','-ar','44100',f],check=True)
     lista.append(f)
     for w in ws: saida.append([w[0], round((t + w[1] - a0) / 1.10, 3), round((t + w[2] - a0) / 1.10, 3), b])
     t += sf.info(f).duration   # duração real (o fim do bloco pode cortar antes do previsto)

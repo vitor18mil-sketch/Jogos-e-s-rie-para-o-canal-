@@ -140,6 +140,39 @@
     "27"
    ],
    "texto": "[exhales] Acabou. [curious] O tômte não sorri. Olha a tigela. E você. [nervous] Na cozinha… o pote de manteiga. Fechado. Você esqueceu. [whispers] Na lenda, por uma tigela sem manteiga… o tômte matou a vaca da fazenda. [mischievously] Você levaria a manteiga lá fora, onde o Krâmpus tá… ou ficaria aqui dentro, com o tômte?"
+  },
+  {
+   "id": "A1T1",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b",
+    "0c"
+   ],
+   "texto": "[shouting] Duas TEVÊS! Um monstro te CAÇA! [whispers] O outro, te salva. [shouting] KRÂMPUS!!! [whispers] Tômte.",
+   "_nota": "gancho agressivo (criador: começo arrastado, 'fala mais agressiva'), aprovado pelo roteirista e diretor de áudio 21/12/2026"
+  },
+  {
+   "id": "A1T2",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b",
+    "0c"
+   ],
+   "texto": "[excited] Duas tevês! Um monstro te caça! [whispers] O outro te salva. [shouting] KRÂMPUS!!! [whispers] Tômte.",
+   "_nota": "gancho agressivo (criador: começo arrastado, 'fala mais agressiva'), aprovado pelo roteirista e diretor de áudio 21/12/2026"
+  },
+  {
+   "id": "A1T3",
+   "voz": "narrador",
+   "falas": [
+    "0a",
+    "0b",
+    "0c"
+   ],
+   "texto": "[shouting] DUAS TEVÊS! Um monstro te CAÇA! [whispers] O outro te salva. [shouting] KRÂMPUS!!! [whispers] Tômte.",
+   "_nota": "gancho agressivo (criador: começo arrastado, 'fala mais agressiva'), aprovado pelo roteirista e diretor de áudio 21/12/2026"
   }
  ]
 }
