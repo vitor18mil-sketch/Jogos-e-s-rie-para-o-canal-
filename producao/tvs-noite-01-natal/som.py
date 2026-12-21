@@ -72,10 +72,10 @@ f.append(f"[{lareira}]atrim=0:{DUR},volume='{faixas([(COZ, CEL, 1.2), (POTE, RI,
 f.append(f"[{tocha}]atrim=0:{DUR},volume='{faixas([(VILA0, COZ, 0.25), (DESF, PEG, 0.45), (TRENO, SIL, 0.3), (KRI, FLOR, 0.25)], 0.2)}':eval=frame[tc]"); mix.append('[tc]')
 f.append(f"[{multi}]atrim=0:{DUR},highpass=f=180,volume='{faixas([(DESF, W(93), 0.55), (W(93), W(94) + 0.4, 0.15)], 0.25)}':eval=frame[mt]"); mix.append('[mt]')
 # sinos ao longe: antes de qualquer imagem do Krampus (regra: se você ouve, ele está vindo); somem no silêncio e na fuga
-f.append(f"[{rebanho}]atrim=0:{DUR},highpass=f=900,lowpass=f=5000,volume='{faixas([(VILA0, COZ, 2.0), (CEL, POTE, 2.0), (DONA, SINOS, 2.5), (PEG, TRENO, 2.0)], 0.4)}':eval=frame[rb]"); mix.append('[rb]')
+f.append(f"[{rebanho}]atrim=0:{DUR},highpass=f=900,lowpass=f=5000,volume='{faixas([(VILA0, COZ, 2.0), (CEL, POTE, 4.0), (DONA, SINOS, 2.5), (PEG, TRENO, 2.0)], 0.4)}':eval=frame[rb]"); mix.append('[rb]')
 # --- cama musical do canal: sobe na roleta, na entrada do tomte e na contagem; silêncio no plano 16 e antes do sino final ---
 CAMA = [(0, VILA0 + 0.3, 0.85), (VILA0 + 0.3, SINOS, 0.45), (SINOS, CEL_ON, 0.5), (CEL_ON, SIL - 0.3, 0.55), (VAZIA + 0.8, TOMTE, 0.3),
-        (TOMTE, KRI, 0.6), (KRI, CONTA0, 0.5), (CONTA0, FLOR - 0.4, 0.75), (FLOR, SOMBRA, 0.42), (SOMBRA, FIM_VOZ + 0.1, 0.55)]
+        (TOMTE, KRI, 0.6), (KRI, CONTA0, 0.5), (CONTA0, NUM[-1] + 0.6, 0.75), (NUM[-1] + 0.6, FLOR + 0.6, 0.3), (FLOR + 0.6, SOMBRA, 0.42), (SOMBRA, FIM_VOZ + 0.1, 0.55)]
 f.append(f"[{cama}]atrim=0:{DUR},equalizer=f=2000:t=o:w=2:g=-3,lowpass=f=6000,volume='{faixas(CAMA, 0.2)}':eval=frame[dro]")
 # --- efeitos ---
 evs(igreja, [(VILA0 + 0.05, 0.45, None, None, 'aecho=0.8:0.7:400:0.3')])      # relógio da torre
@@ -138,8 +138,8 @@ evs(cor, [(t, 0.5, None, None, 'lowpass=f=1100') for t in [W(232) + i * 0.8 for 
 evs(st3, [(POTE2 + 0.1, 0.35, None, None, '')]); evs(hit, [(W(247) + 0.1, 0.45, None, None, 'lowpass=f=2000')])
 # 26 — a sombra cresce; a vaca (abafada, longe) e o golpe
 evs(ri1, [(VACA - 3.2, 0.25, None, None, 'afade=t=in:d=1')])
-evs(vaca, [(WF(261) + 0.35, 0.7, None, None, 'lowpass=f=1200,aecho=0.8:0.8:300:0.4')])
-evs(boom, [(W(261) + 0.4, 0.55, None, None, '')])
+evs(vaca, [(WF(261) + 0.02, 1.1, None, None, 'lowpass=f=1200,aecho=0.8:0.8:300:0.4')])
+evs(boom, [(WF(261) + 0.55, 0.4, None, None, '')])
 # 28 — 1 s de silêncio e um sino toca sozinho lá fora (o oitavo?)
 evs(sino, [(SINO_FINAL, 3.0, 0.4, 2.2, GRAVE + ',aecho=0.8:0.85:350|700:0.4|0.25,afade=t=out:st=0.45:d=0.4')])
 for src, lista in PEND.items():
