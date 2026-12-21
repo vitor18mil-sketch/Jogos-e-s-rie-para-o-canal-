@@ -26,12 +26,12 @@ export function volume(g, desenha, o = {}) {
   TMP = camada(TMP, W, H); const t = TMP.getContext('2d');
   // 1+2) sombra e brilho suaves
   t.drawImage(CAM, 0, 0);
-  const sg = t.createLinearGradient(ax, ay, bx, by); sg.addColorStop(0, 'rgb(255,255,255)'); sg.addColorStop(0.5, 'rgb(246,242,246)'); sg.addColorStop(1, `rgb(${Math.round(255 - 80 * forca)},${Math.round(255 - 84 * forca)},${Math.round(255 - 60 * forca)})`);
+  const sg = t.createLinearGradient(ax, ay, bx, by); sg.addColorStop(0, 'rgb(255,255,255)'); sg.addColorStop(0.55, 'rgb(255,255,255)'); sg.addColorStop(1, `rgb(${Math.round(255 - 50 * forca)},${Math.round(255 - 50 * forca)},${Math.round(255 - 38 * forca)})`);
   t.globalCompositeOperation = 'multiply'; t.fillStyle = sg; t.fillRect(0, 0, W, H);
   const hg = t.createLinearGradient(ax, ay, mx, my); hg.addColorStop(0, `rgba(${rim},${0.28 * forca})`); hg.addColorStop(1, `rgba(${rim},0)`);
   t.globalCompositeOperation = 'screen'; t.fillStyle = hg; t.fillRect(0, 0, W, H);
   // 4) grão
-  t.globalCompositeOperation = 'overlay'; t.globalAlpha = 0.35 * forca; t.fillStyle = t.createPattern(grao(), 'repeat'); t.fillRect(0, 0, W, H); t.globalAlpha = 1;
+  t.globalCompositeOperation = 'overlay'; t.globalAlpha = 0.15 * forca; t.fillStyle = t.createPattern(grao(), 'repeat'); t.fillRect(0, 0, W, H); t.globalAlpha = 1;
   t.globalCompositeOperation = 'destination-in'; t.drawImage(CAM, 0, 0);   // devolve a silhueta exata
   // 3) luz de recorte DENTRO do contorno: faixa entre w e w+k de profundidade, medida a partir da borda do lado da luz
   const esc = Math.hypot(M.a, M.b), w = (o.contorno ?? 7) * esc * 0.9, k = Math.max(2.5, (o.largura ?? 9) * esc);
@@ -40,8 +40,7 @@ export function volume(g, desenha, o = {}) {
     x.globalCompositeOperation = 'destination-out'; x.drawImage(CAM, ux * (w + kk), uy * (w + kk));
     x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgba(${cor},${a})`; x.fillRect(0, 0, W, H); t.globalCompositeOperation = 'screen'; t.drawImage(b, 0, 0); };
   const n = Math.hypot(lx, ly) || 1;
-  faixa(rim, -lx / n, -ly / n, k, 0.45 * forca);
-  faixa(contra, lx / n, ly / n, k * 0.6, 0.22 * forca);
+  if (o.recorte) { faixa(rim, -lx / n, -ly / n, k, 0.45 * forca); faixa(contra, lx / n, ly / n, k * 0.6, 0.22 * forca); }   // desligado por padrão: lia como contorno duplo
   t.globalCompositeOperation = 'source-over';
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(TMP, 0, 0); g.restore();
 }

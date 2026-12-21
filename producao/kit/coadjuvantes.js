@@ -25,8 +25,8 @@ export function senhora(g, o = {}) {
   // saia comprida + avental branco com barra bordada
   const SA = [[-120, -330], [120, -330], [160, -30], [-160, -30]];
   cel(g, SA, saia, saiaS, 14, 8);
-  g.save(); forma(g, SA); g.clip(); g.strokeStyle = 'rgba(8,12,30,.55)'; g.lineWidth = 5; g.lineCap = 'round';
-  for (let i = -5; i <= 5; i++) { g.beginPath(); g.moveTo(i * 22, -320); g.quadraticCurveTo(i * 26 + 4, -180, i * 30, -30); g.stroke(); } g.restore();
+  g.save(); forma(g, SA); g.clip(); g.lineCap = 'round';
+  for (const i of [-4, -2, 2, 4]) { g.strokeStyle = '#0e1428'; g.lineWidth = 7; g.beginPath(); g.moveTo(i * 26, -300); g.quadraticCurveTo(i * 30 + 4, -180, i * 36, -66); g.stroke(); g.strokeStyle = 'rgba(120,150,210,.45)'; g.lineWidth = 4; g.beginPath(); g.moveTo(i * 26 + 9, -296); g.quadraticCurveTo(i * 30 + 13, -180, i * 36 + 10, -70); g.stroke(); } g.restore();
   faixaNordica(g, SA, -170, 170, -66, 30, '#8a1f22', '#f1d27a', '#2a7a5a');
   degrade(g, SA, -40, -300, 100, -40, '5,5,20', 0.35);
   const av = [[-82, -320], [82, -320], [100, -60], [-100, -60]];
@@ -51,8 +51,8 @@ export function senhora(g, o = {}) {
   trico(g, xa, [-160, -550, 160, -300], 'rgba(10,35,25,.45)', 16, 2);
   faixaNordica(g, xa, -160, 160, -540, 26, '#e9e3d6', '#c4342e', '#1f4033');
   g.save(); forma(g, xa); g.clip();
-  for (const [x, y] of [[-80, -466], [0, -416], [80, -466], [-40, -366], [40, -366]]) rosaSelbu(g, x, y, 24, '#ece6d8');
-  g.fillStyle = 'rgba(236,230,216,.85)'; for (const [x, y] of [[-40, -460], [40, -460], [-80, -410], [80, -410], [0, -360], [0, -476]]) { g.fillRect(x - 3, y - 3, 6, 6); }
+  for (const [x, y] of [[-80, -466], [0, -416], [80, -466]]) { rosaSelbu(g, x, y, 24, '#ece6d8'); g.fillStyle = xale; g.fillRect(x - 3, y - 3, 6, 6); }
+  g.fillStyle = 'rgba(236,230,216,.85)'; for (const [x, y] of [[-40, -460], [40, -460], [-80, -410], [80, -410], [0, -476]]) { g.fillRect(x - 3, y - 3, 6, 6); }
   g.restore(); luz(g, xa, -70, -510, 120, '200,255,220', 0.18); degrade(g, xa, 0, -480, 60, -320, '0,10,5', 0.35);
   for (let i = 0; i < 9; i++) { const x = -110 + i * 26; g.strokeStyle = xaleS; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, -390 + Math.abs(x) * 0.35); g.lineTo(x + 2, -350 + Math.abs(x) * 0.35); g.stroke(); }   // franja
   // braços e mãos juntas na frente do avental

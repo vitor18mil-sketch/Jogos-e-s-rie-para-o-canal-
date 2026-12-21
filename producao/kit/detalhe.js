@@ -74,7 +74,7 @@ export function faixaNordica(g, pts, x0, x1, y, h, fundo, cor1, cor2) {
 export function rosaSelbu(g, x, y, r, cor) {
   g.save(); g.translate(x, y); g.fillStyle = cor;
   for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4); g.beginPath(); g.moveTo(0, -r * 0.12); g.lineTo(r * 0.34, -r * 0.5); g.lineTo(0, -r); g.lineTo(-r * 0.34, -r * 0.5); g.closePath(); g.fill(); g.restore(); }
-  g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.rect(-r * 0.1, -r * 0.1, r * 0.2, r * 0.2); g.fill(); g.restore();
+  g.restore();
 }
 // brilho especular (faixa clara curta), para metal, couro, nariz etc.
 export function reflexo(g, x0, y0, x1, y1, w, a = 0.7) {
