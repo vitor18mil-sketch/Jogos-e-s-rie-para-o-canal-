@@ -15,7 +15,7 @@ W, H = img.size
 # escurece embaixo (texto sobre os sinos e as pernas; o rosto do Krampus fica limpo em cima)
 sombra = Image.new('L', (W, H), 0); d = ImageDraw.Draw(sombra)
 for y in range(H):
-    k = max(0.0, (y - 1000) / 380); d.line([(0, y), (W, y)], fill=int(225 * min(1, k)))
+    k = max(0.0, (y - 850) / 380); d.line([(0, y), (W, y)], fill=int(225 * min(1, k)))
 img = Image.composite(Image.new('RGB', (W, H), (6, 8, 12)), img, sombra)
 g = ImageDraw.Draw(img)
 
@@ -35,7 +35,7 @@ f = ImageFont.truetype(MONO, 40); et = 'NOITE 01 · ESPECIAL DE NATAL'; lw = g.t
 g.rectangle([CX - lw / 2 - 22, 150, CX + lw / 2 + 22, 210], fill=(0, 0, 0))
 g.text((CX - lw / 2, 156), et, font=f, fill=VERDE)
 
-y = texto(1230, 'SE OUVIR SINOS NO NATAL…', INTER % 'Black', 66, BRANCO)
+y = texto(1080, 'SE OUVIR SINOS NO NATAL…', INTER % 'Black', 66, BRANCO)
 y = texto(y + 16, 'NÃO SAIA', INTER % 'Black', 140, AMAR, contorno=12, sombra_px=18)
 y = texto(y + 4, 'DA CASA.', INTER % 'Black', 140, AMAR, contorno=12, sombra_px=18)
 saida = os.path.join(A, '..', 'capa_tvsN01_natal.jpg')

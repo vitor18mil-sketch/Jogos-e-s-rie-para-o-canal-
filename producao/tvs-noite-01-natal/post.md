@@ -10,12 +10,12 @@ Postar até o dia 24/12, de preferência entre 19h e 20h. Responda os comentári
 Se ouvir sinos na noite de Natal… não saia da casa. 🔔
 
 Um demônio que se anuncia com sinos. Um guardião que nunca faz barulho. E um pote de manteiga que você esqueceu.
-A) Levar a manteiga lá fora  B) Ficar aqui dentro com o tomte
+A) Lá fora, onde o Krampus tá  B) Fica aqui, dentro, com o tomte
 Comenta a sua letra 👇
 
 O Krampus é do folclore dos Alpes (Áustria e Baviera); o tomte é do folclore da Escandinávia. Esta é uma ficção de terror inspirada nas duas lendas.
 
-#terror #krampus #natal #lendas #historiasdeterror #folclore #medo #animacao
+#terror #krampus #natal #lendas #historiasdeterror #folclore #tomte #animacao
 ```
 
 ## YouTube Shorts
@@ -28,7 +28,7 @@ Descrição:
 Se ouvir sinos na noite de Natal… não saia da casa. 🔔
 
 Um demônio que se anuncia com sinos. Um guardião que nunca faz barulho. E um pote de manteiga que você esqueceu.
-A) Levar a manteiga lá fora  B) Ficar aqui dentro com o tomte
+A) Lá fora, onde o Krampus tá  B) Fica aqui, dentro, com o tomte
 Comenta a sua letra 👇
 
 O Krampus é do folclore dos Alpes (Áustria e Baviera); o tomte é do folclore da Escandinávia. Esta é uma ficção de terror inspirada nas duas lendas.

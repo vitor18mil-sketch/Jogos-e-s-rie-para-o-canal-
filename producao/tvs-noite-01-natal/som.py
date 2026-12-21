@@ -72,7 +72,7 @@ f.append(f"[{lareira}]atrim=0:{DUR},volume='{faixas([(COZ, CEL, 1.2), (POTE, RI,
 f.append(f"[{tocha}]atrim=0:{DUR},volume='{faixas([(VILA0, COZ, 0.25), (DESF, PEG, 0.45), (TRENO, SIL, 0.3), (KRI, FLOR, 0.25)], 0.2)}':eval=frame[tc]"); mix.append('[tc]')
 f.append(f"[{multi}]atrim=0:{DUR},highpass=f=180,volume='{faixas([(DESF, W(93), 0.55), (W(93), W(94) + 0.4, 0.15)], 0.25)}':eval=frame[mt]"); mix.append('[mt]')
 # sinos ao longe: antes de qualquer imagem do Krampus (regra: se você ouve, ele está vindo); somem no silêncio e na fuga
-f.append(f"[{rebanho}]atrim=0:{DUR},highpass=f=900,lowpass=f=5000,volume='{faixas([(VILA0, COZ, 2.0), (CEL, POTE, 4.0), (DONA, SINOS, 2.5), (PEG, TRENO, 2.0)], 0.4)}':eval=frame[rb]"); mix.append('[rb]')
+f.append(f"[{rebanho}]atrim=0:{DUR},highpass=f=900,lowpass=f=5000,volume='{faixas([(VILA0, COZ, 2.0), (CEL, POTE, 7.0), (DONA, SINOS, 2.5), (PEG, TRENO, 2.0)], 0.4)}':eval=frame[rb]"); mix.append('[rb]')
 # --- cama musical do canal: sobe na roleta, na entrada do tomte e na contagem; silêncio no plano 16 e antes do sino final ---
 CAMA = [(0, VILA0 + 0.3, 0.85), (VILA0 + 0.3, SINOS, 0.45), (SINOS, CEL_ON, 0.5), (CEL_ON, SIL - 0.3, 0.55), (VAZIA + 0.8, TOMTE, 0.3),
         (TOMTE, KRI, 0.6), (KRI, CONTA0, 0.5), (CONTA0, NUM[-1] + 0.6, 0.75), (NUM[-1] + 0.6, FLOR + 0.6, 0.3), (FLOR + 0.6, SOMBRA, 0.42), (SOMBRA, FIM_VOZ + 0.1, 0.55)]
@@ -149,12 +149,15 @@ for src, lista in PEND.items():
 CORTE = f"volume='if(between(t,{SIL:.3f},{VAZIA:.3f}),0,1)':eval=frame"
 f.append(f"[{voz}]apad,atrim=0:{DUR},aformat=channel_layouts=stereo,asplit=2[vz][vk]")
 f.append(''.join(mix) + f'amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{DUR}[fx]')
-f.append(f"[dro][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo[bed]")
+f.append(f"[dro][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo,equalizer=f=770:t=q:w=1.5:g=-14:enable='between(t,{NUM[-1] + 0.5:.3f},{FLOR + 0.45:.3f})'[bed]")   # tom de ~770 Hz que cobria o "Sem"
 f.append('[bed][vk]sidechaincompress=threshold=0.1:ratio=2.5:attack=60:release=700:knee=4[duck0]')
 f.append(f'[duck0]{CORTE}[duck]')
-f.append(f'[duck][vz]amix=inputs=2:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000[s]')
+SO_FUNDO = os.environ.get('SO_FUNDO')   # diagnóstico: só o fundo (sem voz, sem normalizar)
+if SO_FUNDO: f.append('[vz]volume=0[vz0]')
+f.append(f'[duck][{"vz0" if SO_FUNDO else "vz"}]amix=inputs=2:normalize=0,aresample=192000,alimiter=limit=0.45:attack=2:release=60:level=disabled,aresample=48000[s]')
 out, pre = os.path.join(A, 'mix.wav'), os.path.join(A, 'mix_pre.wav')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', ';'.join(f), '-map', '[s]', '-ar', '48000', '-ac', '2', pre], check=True)
+if SO_FUNDO: os.replace(pre, SO_FUNDO); raise SystemExit(0)
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', pre, '-af', 'loudnorm=I=-14:TP=-2:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
 m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
 ln = f"loudnorm=I=-14:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
