@@ -21,7 +21,7 @@ O Krampus é do folclore dos Alpes (Áustria e Baviera); o tomte é do folclore 
 ## YouTube Shorts
 Título:
 ```
-Krampus 🔔 Se ouvir sinos no Natal… não saia da casa. Você levaria a manteiga? #shorts
+Krampus 🔔 Se ouvir sinos no Natal… não saia da casa. Você sairia ou ficaria? #shorts
 ```
 Descrição:
 ```
