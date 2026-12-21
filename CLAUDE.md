@@ -132,7 +132,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   roteiro **v4** (21/12/2026, molde Vilão x Salvador: 23h48, sinos × silêncio, tomte arranca 7 sinos contando, sino final; aprovado pelo roteirista) `episodios/tvs-noite-01-natal.md`. (Banshee/Meio-dia 02 guardado em `episodios/tvs-02-estudo.md`.)
   **O criador achou o estilo do kit "fofinho/cartoon demais" e quer MEDO.** Pesquisa do pesquisador de design: `episodios/referencias/estilo-terror.md`.
   Teste do Krampus em 2 estilos (A gravura sombria × B silhueta e luz): `producao/teste-estilo-terror/` (imagem `comparacao_krampus.jpg`);
-  o pesquisador recomenda o B. **Falta o criador escolher A ou B**; depois redesenhar Tomte, dona da pousada e Lia/Davi no estilo escolhido
+  o pesquisador recomenda o B. **21/12: o criador recusou A e B** ("o estilo de antes, com as cores, porém com mais detalhes e não tão chapado") → Krampus, Tomte e dona redesenhados no kit com detalhe (`kit/detalhe.js`) + volume (`kit/volume.js`), antes×depois `teste-estilo-terror/natal_detalhado_antes_depois.jpg` APROVADO pelo inspetor; aguardando o criador; depois redesenhar Tomte, dona da pousada e Lia/Davi no estilo escolhido
   (a primeira versão fofa do Krampus/Tomte/senhora no kit — `monstros.js`, `coadjuvantes.js` — NÃO foi aprovada). Falta também a voz da dona (Keren ou outra).
   **ECONOMIA DE CRÉDITOS (regra do criador, 19/12/2026): a narração tem que sair certa de primeira.**
   (1) voz escolhida pelo criador ANTES (sem novos testes de voz); (2) texto final com marcações e pronúncia revisado
