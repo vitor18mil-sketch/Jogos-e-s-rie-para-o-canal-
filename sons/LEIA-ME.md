@@ -1,4 +1,4 @@
-# ECOS DO ALÉM — Pacote de sons para o Claude editar o Ep. 01 Corpo-Seco
+# ECOS DO ALÉM — Pacote de sons
 
 Criado em 2026-12-07 por Muse, a pedido do Vitor, para mandar para o Claude (o "cloud") editar o vídeo.
 
@@ -22,7 +22,6 @@ Total desta versão: ~20 MB. Todos os arquivos foram abertos e conferidos com `f
 ## Como mandar para o Claude
 
 1. Manda o ZIP inteiro (`ecos_pacote_sons_para_claude.zip`).
-2. Cola junto o arquivo `PROMPT_PARA_CLAUDE.txt` — ele já diz ao Claude quais pastas usar, as regras do ECOS e o mapa de cenas.
 3. Se o Claude disser que algum som "não é bom", manda ele trocar SÓ dentro destas pastas — não buscar som aleatório na internet sem licença.
 
 ## Regras do ECOS que o Claude tem que respeitar (estão no prompt também)
@@ -45,10 +44,8 @@ Total desta versão: ~20 MB. Todos os arquivos foram abertos e conferidos com `f
 
 ## Arquivos de referência
 
-- `MANIFESTO.csv` — lista completa: arquivo, duração, licença, uso sugerido no Corpo-Seco, fonte.
+- `MANIFESTO.csv` — lista completa: arquivo, duração, licença, uso sugerido, fonte.
 - `LICENCAS_E_FONTES.md` — licença de cada fonte, o que pode / não pode, e os links que precisam de login.
-- `MAPA_USO_CORPO_SECO.md` — cena por cena do Ep. 01: qual som usar, onde, e a que volume.
-- `PROMPT_PARA_CLAUDE.txt` — cola no Claude junto com o ZIP.
 # VERSÃO 30 MB — o que mudou (e o que NÃO mudou)
 
 Esta é a versão enxuta do pacote, feita em 2026-12-07 a pedido do Vitor: o ZIP tem que ter 30 MB ou menos para mandar para o Claude.

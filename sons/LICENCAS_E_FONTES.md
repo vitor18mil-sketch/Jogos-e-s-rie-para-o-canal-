@@ -1,4 +1,4 @@
-# Licenças e fontes — ECOS DO ALÉM, Ep. 01 Corpo-Seco
+# Licenças e fontes — ECOS DO ALÉM
 
 Verificado em 2026-12-07. Licença é por ARQUIVO, não por site — confere sempre o arquivo antes de publicar. Isto não é aconselhamento jurídico, é o resumo das páginas oficiais de cada fonte.
 
@@ -47,7 +47,7 @@ Verificado em 2026-12-07. Licença é por ARQUIVO, não por site — confere sem
 - Não pode: vender/distribuir o arquivo solto; usar marca/logotipo.
 - Por que não está no ZIP: o site bloqueia download automático (curl retorna 000 / bot wall) e eu não tenho chave de API. No navegador funciona normal, sem conta.
 - Risco real: alguns sons/músicas do Pixabay estão registrados no Content ID do YouTube. Se der claim, o Pixabay dá um certificado de licença para contestar. Guarda para cada arquivo: link da página, nome do arquivo e data do download.
-- Buscas prontas para o Corpo-Seco: `pixabay.com/sound-effects/search/creaking%20door/` , `/search/thunder%20rain/` , `/search/horror%20drone/` , `/search/heartbeat/` , `/search/whisper/`
+- Buscas prontas: `pixabay.com/sound-effects/search/creaking%20door/` , `/search/thunder%20rain/` , `/search/horror%20drone/` , `/search/heartbeat/` , `/search/whisper/`
 
 ### Biblioteca de Áudio do YouTube — a mais segura para YouTube
 - Dentro do YouTube Studio > Biblioteca de áudio: https://studio.youtube.com — precisa da SUA conta Google/YouTube. Eu não tenho acesso a ela, por isso não baixei nada de lá.
