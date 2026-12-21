@@ -6,6 +6,9 @@ import { boneco, LIA, DAVI } from './protagonistas.js';
 const _boneco = (...a) => boneco(...a);
 import { MONSTROS } from './monstros.js';
 import { senhora } from './coadjuvantes.js';
+import { volume } from './volume.js';
+import { MONSTROS as MON_V } from './antigo/monstros.js';
+import { senhora as senhoraV } from './antigo/coadjuvantes.js';
 import { silbon, silbonPendurado, vaca, princesa, velho, turista } from './llanos.js';
 import { DAVI as _D } from './protagonistas.js';
 const FOLHA = new URLSearchParams(location.search).get('folha');
@@ -21,7 +24,7 @@ function folhaMonstros(t) {
 }
 function folhaNatal(t) {   // ?folha=natal: personagens do especial de Natal
   const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
-  const K = MONSTROS.find(m => m.id === 'krampus'), TO = MONSTROS.find(m => m.id === 'tomte');
+  const K = MONSTROS.find(m => m.id === 'krampus'), TO = MONSTROS.find(m => m.id === 'tomte'), KV = MON_V.find(m => m.id === 'krampus'), TOV = MON_V.find(m => m.id === 'tomte');
   const painel = (cx, nome, origem, cor) => { const fg = g.createRadialGradient(cx, 1300, 20, cx, 1300, 760); fg.addColorStop(0, cor + 'aa'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.fillRect(cx - 320, 40, 640, 2080);
     g.textAlign = 'center'; g.font = '900 64px "Inter Display", sans-serif'; g.fillStyle = '#ffd21f'; g.fillText(nome, cx, 120); g.font = '600 32px "Inter Display", sans-serif'; g.fillStyle = '#c9cde0'; g.fillText(origem, cx, 168); g.textAlign = 'left'; };
   painel(340, 'KRAMPUS', 'vilão · folclore alpino', K.fundo[0]); g.save(); g.translate(330, 2030); g.scale(0.98, 0.98); K.desenha(g, { t }); g.restore();
@@ -45,7 +48,19 @@ function folhaSilbon(t) {   // ?folha=silbon: personagens do Meio-dia 02
   rot('TURISTA', 1720, 1780); turista(g, { x: 1760, y: 2130, k: 0.45, T: t, danca: 1 });
   g.save(); g.translate(1100, 2120); _boneco(g, _D, { x: 0, y: 0, k: 0.62, expr: 'medo' }); g.restore(); rot('DAVI + PRINCESA (escala)', 1100, 1700); g.save(); g.translate(1290, 2120); g.scale(0.42, 0.42); princesa(g, { t, tremor: 1 }); g.restore();
 }
-function render(t = 0.6) { if (FOLHA === 'monstros') return folhaMonstros(t); if (FOLHA === 'natal') return folhaNatal(t); if (FOLHA === 'silbon') return folhaSilbon(t);
+function folhaVolume(t) {   // ?folha=volume: antes × depois do acabamento com volume (teste 21/12/2026)
+  const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
+  const K = MONSTROS.find(m => m.id === 'krampus'), TO = MONSTROS.find(m => m.id === 'tomte'), KV = MON_V.find(m => m.id === 'krampus'), TOV = MON_V.find(m => m.id === 'tomte');
+  const rot = (s, x, y, c = '#ffd21f', px = 40) => { g.textAlign = 'center'; g.font = `900 ${px}px "Inter Display", sans-serif`; g.fillStyle = c; g.fillText(s, x, y); g.textAlign = 'left'; };
+  const par = (cx, y0, nome, f, cx0) => { rot(nome, cx + 480, y0 + 60); rot('ANTES', cx + 240, y0 + 110, '#c9cde0', 28); rot('DEPOIS', cx + 720, y0 + 110, '#7dff8a', 28);
+    g.save(); g.beginPath(); g.rect(cx, y0, 480, 1080); g.clip(); f(cx + 240, false); g.restore(); g.save(); g.beginPath(); g.rect(cx + 480, y0, 480, 1080); g.clip(); f(cx + 720, true); g.restore(); };
+  const local = (x, y, k, d, on, caixa, ex = {}) => { g.save(); g.translate(x, y); g.scale(k, k); if (on) volume(g, d, { caixa, ...ex }); else d(g); g.restore(); };
+  par(0, 0, 'KRAMPUS', (x, on) => local(x, 1010, 0.6, (c) => (on ? K : KV).desenha(c, { t }), on, [-320, -1450, 320, 0]));
+  par(0, 1080, 'TOMTE', (x, on) => local(x, 2030, 1.0, (c) => (on ? TO : TOV).desenha(c, { t }), on, [-180, -740, 220, 0]));
+  par(960, 0, 'A DONA', (x, on) => { const d = (c) => (on ? senhora : senhoraV)(c, { x: 0, y: 0, k: 1.0, T: t, expr: 'neutro' }); local(x, 1020, 0.95, d, on, [-200, -900, 200, 0]); });
+  par(960, 1080, 'DAVI', (x, on) => { const d = (c) => _boneco(c, _D, { x: 0, y: 0, k: 1.0, expr: 'medo' }); local(x, 2060, 1.0, d, on, [-200, -860, 200, 0]); });
+}
+function render(t = 0.6) { if (FOLHA === 'volume') return folhaVolume(t); if (FOLHA === 'monstros') return folhaMonstros(t); if (FOLHA === 'natal') return folhaNatal(t); if (FOLHA === 'silbon') return folhaSilbon(t);
   const bg = g.createLinearGradient(0, 0, 0, 2160); bg.addColorStop(0, '#20243a'); bg.addColorStop(1, '#121423'); g.fillStyle = bg; g.fillRect(0, 0, 1920, 2160);
   for (const [i, P] of [[0, LIA], [1, DAVI]]) {
     const y0 = i * 1080;
