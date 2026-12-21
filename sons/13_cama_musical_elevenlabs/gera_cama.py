@@ -13,6 +13,11 @@ PEDIDOS = {
    "A detuned celesta and a soft toy piano, low register, muted, warm, soft attack, repeat the same short 6-note lullaby motif endlessly, slightly behind the beat, drenched in reverb. "
    "A warm deep sub-bass 808 hits softly once per bar, giving a slow dark phonk feeling without becoming a beat; no percussion other than the soft sub-bass. "
    "Low dark pad and very low vinyl crackle underneath. Hypnotic, eerie, minimal." + FIM,
+ 'C_terror': "Haunting horror lullaby loop used as a quiet bed under a scary story narration. Instrumental only, no vocals. 60 BPM, C minor with unsettling dissonance. "
+   "A detuned, slightly broken celesta and an old music box, low register, muted, warm, soft attack, repeat the same short 6-note descending motif endlessly, "
+   "with a tritone and one note that always lands wrong, slowed down, drenched in dark reverb, the music box occasionally slowing down as if its spring is running out. "
+   "Underneath, a deep ominous drone that slowly breathes, faint bowed metal and distant creaking textures, very low reversed swells. "
+   "A soft deep sub-bass pulse like a slow heartbeat, twice per bar; no other percussion. Dread, fear and suspense, hypnotic and obsessive, minimal, like something is watching you." + FIM,
 }
 for nome, p in PEDIDOS.items():
     out = os.path.join(A, f'cama_{nome}.mp3')

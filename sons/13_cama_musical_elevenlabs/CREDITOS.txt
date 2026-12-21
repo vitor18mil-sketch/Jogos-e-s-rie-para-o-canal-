@@ -3,3 +3,5 @@ cama_B_ninar.mp3: ESCOLHIDA (pedido B em gera_cama.py); cama_loop.wav = loop sem
 cama_A_caixinha.mp3: descartada (saiu só um zumbido grave constante, sem a caixinha).
 Música gerada por IA: marcar "conteúdo com IA" quando a plataforma pedir.
 Uso: baixa sob a voz (ducking −18 a −20 dB), sobe na revelação, na entrada do salvador e no ritual; silêncio ~1 s antes do susto.
+cama_C_terror.mp3 (21/12/2026): versão mais terror pedida pelo criador; cama_loop_C.wav (36,01 s, loop_cama.py C), aprovada pelo diretor de áudio
+  (tem um pouco mais de 1–4 kHz: usar 3–4 dB mais baixa ou ducking sob a voz). Aguardando o criador escolher B ou C.
