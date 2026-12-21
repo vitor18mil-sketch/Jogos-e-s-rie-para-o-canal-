@@ -52,7 +52,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   Narração em um áudio por capítulo; montar um capítulo por sessão; cada capítulo vira um Short.
 - Estudo de mercado (07/12/2026): TikTok <1 min não paga; o dinheiro está no YouTube longo.
 
-## Formato 4: "Roleta de TVs" — DOIS VÍDEOS POR DIA (DECIDIDO em 18/12/2026, é o formato principal agora)
+## Formato 4: "Roleta de TVs" — formato principal (DECIDIDO em 18/12/2026). **Cadência: 5 vídeos POR SEMANA** (decidido pelo criador em 21/12/2026, para economizar tokens; antes era 2/dia)
 - Referência: canal alem.animacoes (só referência; NADA copiado: nem desenho, nem "Roleta do Pesadelo", nem vitrines/cartas VS).
 - **Meio-dia — "Sobrevivência":** roleta de TVs sorteia UM monstro; história em 2ª pessoa ("você"), frases curtas
   (1–3 s), regras/pistas espalhadas no cenário (riscos, bilhetes, placas); cenário escolhido para combinar com o monstro.

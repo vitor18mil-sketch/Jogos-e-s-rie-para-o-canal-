@@ -129,6 +129,6 @@ O que o Vitor percebeu é real: esses vídeos usam uma **cama musical em loop** 
   e o Solomon como personagem recorrente. A regra "calmo, nunca grita" desta skill NÃO vale para os nossos vídeos.
 - **Revelação:** a nossa é a parede de TVs com chiado + teletexto verde + bordão. Sem selos "AMEAÇA EXTREMA", sem cápsulas (são do canal de referência).
 - **Som:** efeitos só de gravações reais CC0/PD (regra do canal); a cama musical pode ser composição própria.
-- **Cadência:** a decisão atual do criador é 2 vídeos/dia (Meio-dia solo + Noite confronto); não mudar sem ele pedir.
+- **Cadência:** 5 vídeos por semana (decisão do criador em 21/12/2026, para economizar tokens).
 - **Comédia/sátira** junto com o terror é identidade nossa: manter.
 - Fluxo de produção e revisão continua o do CLAUDE.md (equipe de agentes, economia de créditos da ElevenLabs).
