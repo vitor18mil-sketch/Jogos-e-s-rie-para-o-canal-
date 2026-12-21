@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teste estilo PS2 — Curupira</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Teste do estilo "PS2": cena 3D low-poly em three.js, render interno 720x1280 ampliado (suavidade de console antigo),
+// neblina, luar, lanterna com sombra. Tudo é função do tempo t (render determinístico para o render_pw).
+import * as THREE from './vendor/three.module.js';
+
+const W = 1080, H = 1920, RW = 720, RH = 1280, DUR = 12.4;
+const out = document.getElementById('c'), g = out.getContext('2d');
+const glc = document.createElement('canvas'); glc.width = RW; glc.height = RH;
+const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(RW, RH, false);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+R.outputColorSpace = THREE.SRGBColorSpace;
+
+const hsh = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const C = (h) => new THREE.Color(h);
+const mat = (cor, o = {}) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.92, metalness: 0, flatShading: true, ...o });
+
+// ---------------- cena ----------------
+const S = new THREE.Scene();
+const NEVOA = 0x0a1c1e;
+S.background = C(NEVOA); S.fog = new THREE.FogExp2(NEVOA, 0.085);
+const cam = new THREE.PerspectiveCamera(42, RW / RH, 0.05, 80);
+
+const hemi = new THREE.HemisphereLight(0x4a7480, 0x101a10, 0.9); S.add(hemi);
+const lua = new THREE.DirectionalLight(0x9cc4e4, 0.75); lua.position.set(-6, 14, -4); S.add(lua);
+const contra = new THREE.DirectionalLight(0x8fb4ff, 0.9); contra.position.set(3, 4, 8); S.add(contra);   // contraluz azul: separa o Davi do fundo
+
+// chão: plano com relevo e cor por vértice (musgo x terra), trilha de barro no meio
+{
+  const geo = new THREE.PlaneGeometry(40, 60, 80, 120); geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position, cor = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), trilha = clamp(1 - Math.abs(x + Math.sin(z * 0.25) * 0.25) / 1.3);
+    const ruido = hsh(i * 0.37) * 0.12;
+    p.setY(i, (1 - trilha) * (hsh(i * 1.7) * 0.18 + Math.max(0, Math.abs(x) - 3) * 0.06) - trilha * 0.02);
+    const musgo = C(0x1f3a1c).lerp(C(0x2e4a22), ruido * 6), barro = C(0x3a2a1c).lerp(C(0x2a1d13), ruido * 5);
+    const c = musgo.lerp(barro, ease(trilha)); cor.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); geo.computeVertexNormals();
+  const chao = new THREE.Mesh(geo, mat(0xffffff, { vertexColors: true })); chao.position.z = -10; chao.receiveShadow = true; S.add(chao);
+}
+
+// floresta: troncos, copas, samambaias e cipós com InstancedMesh (poucas chamadas de desenho)
+function instancias(geo, m, lista, sombra = true) {
+  const im = new THREE.InstancedMesh(geo, m, lista.length), o = new THREE.Object3D();
+  lista.forEach((it, i) => { o.position.set(...it.p); o.rotation.set(...(it.r || [0, 0, 0])); o.scale.set(...it.s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (it.c) im.setColorAt(i, C(it.c)); });
+  im.castShadow = sombra; im.receiveShadow = true; S.add(im); return im;
+}
+const troncos = [], copas = [], samambaias = [], cipos = [], pedras = [];
+for (let i = 0; i < 170; i++) {
+  const lado = i % 2 ? 1 : -1, x = lado * (1.9 + hsh(i) * 9), z = 6 - hsh(i + 50) * 40, h = 4 + hsh(i + 9) * 6, r = 0.12 + hsh(i + 3) * 0.22;
+  troncos.push({ p: [x, h / 2, z], r: [(hsh(i + 7) - 0.5) * 0.1, hsh(i) * 3, (hsh(i + 8) - 0.5) * 0.1], s: [r, h, r], c: [0x2b2118, 0x3a2c1f, 0x24201a][i % 3] });
+  for (let k = 0; k < 3; k++) {
+    const s = 1.1 + hsh(i * 3 + k) * 1.6;
+    copas.push({ p: [x + (hsh(i + k * 11) - 0.5) * 2, h - 0.3 + k * 0.6, z + (hsh(i + k * 13) - 0.5) * 2], r: [hsh(i + k), hsh(i * 2 + k), 0], s: [s, s * 0.75, s], c: [0x16301a, 0x1c3a1f, 0x10261a][(i + k) % 3] });
+  }
+  if (i % 3 === 0) cipos.push({ p: [x + 0.3, h - 1.6, z], r: [0, 0, (hsh(i + 2) - 0.5) * 0.2], s: [0.025, 3.2, 0.025], c: 0x24381c });
+}
+for (let i = 0; i < 140; i++) {
+  const lado = i % 2 ? 1 : -1, x = lado * (1.35 + hsh(i + 300) * 6), z = 6 - hsh(i + 400) * 40, s = 0.35 + hsh(i + 500) * 0.6;
+  samambaias.push({ p: [x, s * 0.25, z], r: [0, hsh(i) * 6, 0], s: [s * 1.6, s * 0.5, s * 1.6], c: [0x27502a, 0x2f5f2c, 0x1e4222][i % 3] });
+}
+for (let i = 0; i < 40; i++) { const lado = i % 2 ? 1 : -1, s = 0.12 + hsh(i + 700) * 0.3; pedras.push({ p: [lado * (1.1 + hsh(i + 600) * 3), s * 0.3, 6 - hsh(i + 650) * 38], r: [hsh(i), hsh(i + 1), 0], s: [s * 1.4, s, s], c: 0x3c4540 }); }
+instancias(new THREE.CylinderGeometry(0.8, 1, 1, 7), mat(0xffffff), troncos);
+instancias(new THREE.IcosahedronGeometry(1, 0), mat(0xffffff), copas);
+instancias(new THREE.ConeGeometry(1, 1, 7, 1, true), mat(0xffffff, { side: THREE.DoubleSide }), samambaias, false);
+instancias(new THREE.CylinderGeometry(1, 1, 1, 4), mat(0xffffff), cipos, false);
+instancias(new THREE.DodecahedronGeometry(1, 0), mat(0xffffff), pedras);
+
+// pegadas AO CONTRÁRIO: o rastro vai para dentro da mata (-z), mas os dedos apontam para quem chega (+z)
+const pegadaMat = mat(0x0e0905, { roughness: 0.15, metalness: 0.2 }), bordaMat = mat(0x6a5038);
+for (let i = 0; i < 7; i++) {
+  const lado = i % 2 ? 0.17 : -0.17, z = -6.2 - i * 0.6, x = lado + Math.sin(z * 0.25) * -0.25;
+  const pe = new THREE.Group(); pe.position.set(x, 0.005, z); pe.rotation.y = (hsh(i) - 0.5) * 0.25;
+  // planta (mais larga na frente), calcanhar estreito atrás e 5 dedos bem separados, todos com borda clara de barro
+  const marca = (sx, sz, x0, z0) => {
+    const bo = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.012, 12), bordaMat); bo.scale.set(sx * 1.35, 1, sz * 1.25); bo.position.set(x0, 0.002, z0); pe.add(bo);
+    const fu = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.01, 12), pegadaMat); fu.scale.set(sx, 1, sz); fu.position.set(x0, 0.007, z0); pe.add(fu);
+  };
+  marca(0.06, 0.07, 0, 0.06); marca(0.045, 0.06, 0, -0.06);
+  for (let d = 0; d < 5; d++) marca(d === 0 ? 0.024 : 0.017, d === 0 ? 0.026 : 0.019, -0.06 + d * 0.03, 0.175 - Math.abs(d - 1) * 0.012 - (d === 0 ? 0.006 : 0));
+  S.add(pe);
+}
+
+// ---------------- DAVI (cores do kit: jaqueta vermelha, faixa azul-marinho, calça cinza, tênis escuro) ----------------
+const D = {
+  pele: 0xe2ae86, cab: 0x4a2c1a, roupa: 0xd8473a, roupaS: 0xa8332a, painel: 0x24324f, camisa: 0xefebe1, calca: 0x5b616b, tenis: 0x2c2c2e, sola: 0xefefea, detalhe: 0xe3a12e,
+};
+function caixa(w, h, d, cor, o = {}) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(cor, o)); m.castShadow = true; m.receiveShadow = true; return m; }
+function cil(rt, rb, h, cor, seg = 8) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(cor)); m.castShadow = true; m.receiveShadow = true; return m; }
+function esfera(r, cor, o = {}) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 11), mat(cor, o)); m.castShadow = true; m.receiveShadow = true; return m; }
+
+function fazDavi() {
+  const root = new THREE.Group(), quadril = new THREE.Group(); quadril.position.y = 0.7; root.add(quadril);
+  const perna = (lado) => {
+    const coxa = new THREE.Group(); coxa.position.set(lado * 0.09, 0, 0); quadril.add(coxa);
+    const c = cil(0.065, 0.055, 0.34, D.calca); c.position.y = -0.17; coxa.add(c);
+    const joelho = new THREE.Group(); joelho.position.y = -0.34; coxa.add(joelho);
+    const s = cil(0.055, 0.045, 0.32, D.calca); s.position.y = -0.16; joelho.add(s);
+    const tenis = caixa(0.11, 0.07, 0.22, D.tenis); tenis.position.set(0, -0.32, -0.04); joelho.add(tenis);
+    const sola = caixa(0.115, 0.025, 0.23, D.sola); sola.position.set(0, -0.355, -0.04); joelho.add(sola);
+    return { coxa, joelho };
+  };
+  const pe = { e: perna(-1), d: perna(1) };
+  const tronco = new THREE.Group(); quadril.add(tronco);
+  const jaqueta = cil(0.17, 0.15, 0.44, D.roupa, 8); jaqueta.scale.z = 0.72; jaqueta.position.y = 0.22; tronco.add(jaqueta);
+  const faixa = cil(0.172, 0.168, 0.05, D.painel, 8); faixa.scale.z = 0.74; faixa.position.y = 0.3; tronco.add(faixa);
+  const ziper = caixa(0.015, 0.4, 0.02, D.detalhe); ziper.position.set(0, 0.22, -0.125); tronco.add(ziper);
+  const gola = cil(0.1, 0.12, 0.06, D.camisa, 8); gola.position.y = 0.46; tronco.add(gola);
+  const mochila = caixa(0.26, 0.32, 0.12, D.painel); mochila.position.set(0, 0.24, 0.17); tronco.add(mochila);
+  const bolso = caixa(0.18, 0.12, 0.03, D.detalhe); bolso.position.set(0, 0.16, 0.24); tronco.add(bolso);
+  const braco = (lado) => {
+    const ombro = new THREE.Group(); ombro.position.set(lado * 0.2, 0.42, 0); tronco.add(ombro);
+    const b = cil(0.05, 0.045, 0.26, D.roupa); b.position.y = -0.13; ombro.add(b);
+    const cot = new THREE.Group(); cot.position.y = -0.26; ombro.add(cot);
+    const a = cil(0.045, 0.04, 0.22, D.roupaS); a.position.y = -0.11; cot.add(a);
+    const mao = esfera(0.045, D.pele); mao.position.y = -0.25; cot.add(mao);
+    return { ombro, cot, mao };
+  };
+  const br = { e: braco(-1), d: braco(1) };
+  // lanterna na mão direita
+  const lant = new THREE.Group(); lant.position.y = -0.27; lant.rotation.x = -Math.PI / 2 + 0.25; br.d.cot.add(lant);
+  const corpoL = cil(0.03, 0.025, 0.2, 0x2a2d33, 8); corpoL.rotation.x = Math.PI / 2; corpoL.position.z = -0.05; lant.add(corpoL);
+  const lente = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.02, 10), new THREE.MeshBasicMaterial({ color: 0xfff3d0 })); lente.rotation.x = Math.PI / 2; lente.position.z = -0.155; lant.add(lente);
+  // cabeça
+  const cabeca = new THREE.Group(); cabeca.position.y = 0.6; tronco.add(cabeca);
+  const pescoco = cil(0.045, 0.05, 0.08, D.pele); pescoco.position.y = -0.1; cabeca.add(pescoco);
+  const rosto = esfera(0.145, D.pele); rosto.scale.set(1, 1.08, 0.98); rosto.position.y = 0.06; cabeca.add(rosto);
+  const cabelo = esfera(0.155, D.cab); cabelo.scale.set(1.04, 0.62, 1.04); cabelo.position.set(0, 0.2, 0.03); cabeca.add(cabelo);
+  const franja = caixa(0.22, 0.06, 0.06, D.cab); franja.position.set(0.03, 0.185, -0.105); franja.rotation.z = -0.18; franja.rotation.x = -0.4; cabeca.add(franja);
+  const nuca = esfera(0.14, D.cab); nuca.position.set(0, 0.08, 0.06); nuca.scale.set(1, 1, 0.85); cabeca.add(nuca);
+  const orelhas = [-1, 1].map((l) => { const o = esfera(0.03, D.pele); o.position.set(l * 0.145, 0.05, 0.01); cabeca.add(o); return o; });
+  const olho = (l) => {
+    const g0 = new THREE.Group(); g0.position.set(l * 0.055, 0.07, -0.132); cabeca.add(g0);
+    const br0 = new THREE.Mesh(new THREE.CircleGeometry(0.03, 10), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.5 })); br0.rotation.y = Math.PI; g0.add(br0);
+    const ir = new THREE.Mesh(new THREE.CircleGeometry(0.018, 10), new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.3 })); ir.rotation.y = Math.PI; ir.position.z = -0.002; g0.add(ir);
+    const brilho = new THREE.Mesh(new THREE.CircleGeometry(0.006, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); brilho.rotation.y = Math.PI; brilho.position.set(l * -0.006, 0.007, -0.004); g0.add(brilho);
+    const sob = caixa(0.065, 0.014, 0.01, D.cab); sob.position.set(0, 0.048, -0.004); g0.add(sob);
+    return { g0, ir, sob };
+  };
+  const olhos = [olho(-1), olho(1)];
+  const nariz = esfera(0.02, 0xd49a72); nariz.position.set(0, 0.03, -0.145); cabeca.add(nariz);
+  const boca = caixa(0.05, 0.012, 0.01, 0x5a2620); boca.position.set(0, -0.025, -0.138); cabeca.add(boca);
+  return { root, quadril, tronco, cabeca, pe, br, lant, olhos, boca };
+}
+const davi = fazDavi(); S.add(davi.root);
+
+// lanterna: luz com sombra + cone visível (aditivo)
+const lanterna = new THREE.SpotLight(0xfff0cc, 70, 16, 0.36, 0.55, 1.6);
+lanterna.castShadow = true; lanterna.shadow.mapSize.set(1024, 1024); lanterna.shadow.camera.near = 0.1; lanterna.shadow.bias = -0.0008;
+S.add(lanterna, lanterna.target);
+const feixe = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+S.add(feixe);
+const preenchimento = new THREE.PointLight(0xc9dcff, 0.6, 3, 2); S.add(preenchimento);   // luz que volta do chão no rosto
+
+// ---------------- CURUPIRA (silhueta escura, cabelo de fogo, olhos acesos) ----------------
+function texturaFogo() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(0.25, 'rgba(255,200,90,0.9)'); gr.addColorStop(0.6, 'rgba(255,90,20,0.35)'); gr.addColorStop(1, 'rgba(255,40,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const TEX_FOGO = texturaFogo();
+const cur = new THREE.Group(); S.add(cur);
+{
+  const corpoM = mat(0x16241a, { roughness: 1 }), peleM = mat(0x23402a, { roughness: 1 });
+  const add = (m, x, y, z, s, r) => { m.position.set(x, y, z); if (s) m.scale.set(...s); if (r) m.rotation.set(...r); m.castShadow = true; cur.add(m); return m; };
+  // corpo curvado, braços compridos, joelhos dobrados, orelhas pontudas
+  const tor = add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.4, 7), corpoM), 0, 0.78, 0.03, [1, 1, 0.7], [0.35, 0, 0]);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), peleM), 0, 1.04, -0.07, [1, 1.05, 1]);
+  for (const l of [-1, 1]) {
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.34, 6), peleM), l * 0.08, 0.47, -0.04, null, [-0.35, 0, l * 0.05]);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.34, 6), peleM), l * 0.085, 0.16, 0.0, null, [0.3, 0, 0]);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.2), peleM), l * 0.085, 0.02, 0.09);   // pé virado para trás (+z)
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.022, 0.72, 6), peleM), l * 0.17, 0.62, -0.08, null, [0.25, 0, l * 0.22]);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.11, 5), peleM), l * 0.125, 1.08, -0.05, null, [0, 0, -l * 1.2]);
+  }
+  const olhoM = new THREE.MeshBasicMaterial({ color: 0xffd23a, fog: false });
+  cur.olhos = [-1, 1].map((l) => add(new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 5), olhoM), l * 0.042, 1.05, -0.185));
+  cur.chamas = [];
+  for (let i = 0; i < 46; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_FOGO, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+    cur.add(s); cur.chamas.push(s);
+  }
+  cur.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_FOGO, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, color: 0xff7a2a }));
+  cur.add(cur.halo);
+  cur.luz = new THREE.PointLight(0xff7a2a, 0, 9, 1.6); cur.luz.position.set(0, 1.25, -0.25); cur.add(cur.luz);
+}
+cur.rotation.y = Math.PI;   // de frente para a câmera do plano 3 (olhando para -z... ajustado em render)
+
+// vaga-lumes
+const vagas = [];
+for (let i = 0; i < 34; i++) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_FOGO, color: 0xb8ff6a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+  s.base = [(hsh(i + 900) - 0.5) * 9, 0.4 + hsh(i + 901) * 2.2, 3 - hsh(i + 902) * 16]; S.add(s); vagas.push(s);
+}
+
+// ---------------- animação por tempo ----------------
+const andarAte = 6.0;
+function daviZ(t) { const v = 1.0; if (t < 5.2) return -t * v; const k = lin(t, 5.2, 5.9); return -(5.2 + 0.35 * (1 - (1 - k) * (1 - k))); }
+function poseDavi(t) {
+  const z = daviZ(t), andando = t < 5.9 ? 1 - lin(t, 5.3, 5.9) : 0;
+  const fase = t * 2 * Math.PI * 0.95, a = Math.sin(fase) * 0.55 * andando;
+  davi.root.position.set(Math.sin(z * 0.25) * -0.25, 0, z);
+  davi.quadril.position.y = 0.7 + Math.abs(Math.cos(fase)) * 0.03 * andando;
+  davi.pe.e.coxa.rotation.x = a; davi.pe.d.coxa.rotation.x = -a;
+  davi.pe.e.joelho.rotation.x = Math.max(0, -Math.sin(fase)) * 0.8 * andando + 0.04;
+  davi.pe.d.joelho.rotation.x = Math.max(0, Math.sin(fase)) * 0.8 * andando + 0.04;
+  davi.br.e.ombro.rotation.x = -a * 0.8; davi.br.e.ombro.rotation.z = -0.12; davi.br.e.cot.rotation.x = -0.35;
+  // braço da lanterna para a frente; no plano 2 ele varre o chão; no plano 3 aponta para baixo, tremendo
+  const medo = lin(t, 10.3, 10.7);
+  const varre = t > 4.6 && t < 8 ? -0.6 * (1 - ease(lin(t, 4.8, 6.2))) - 0.08 : 0;
+  davi.br.d.ombro.rotation.set(1.05 - (t > 8 ? 0.45 : 0) - (t > 4.6 && t < 8 ? 0.4 : 0) + Math.sin(fase) * 0.04 * andando, varre * 0.6, 0.08);
+  davi.br.d.cot.rotation.x = 0.15 + Math.sin(t * 31) * 0.015 * medo;
+  davi.tronco.rotation.y = varre * 0.2; davi.tronco.rotation.x = 0.04 + Math.sin(fase * 2) * 0.015 * andando;
+  davi.cabeca.rotation.set(t > 8 ? 0.12 - medo * 0.1 : 0.1, varre * 0.35 + (t > 8 ? Math.sin(lin(t, 9.4, 10.2) * Math.PI) * 0.12 : 0), 0);
+  // expressão: olhos arregalados, sobrancelha sobe, boca abre
+  const pis = t > 8 && Math.abs(t - 9.1) < 0.07 ? 0.1 : 1;
+  for (const o of davi.olhos) { o.g0.scale.set(1 + medo * 0.15, (1 + medo * 0.35) * pis, 1); o.ir.scale.setScalar(1 - medo * 0.3); o.sob.position.y = 0.048 + medo * 0.02; o.sob.rotation.z = 0; }
+  davi.boca.scale.set(1 - medo * 0.3, 1 + medo * 3.2, 1);
+}
+function poseLanterna(t) {
+  davi.root.updateMatrixWorld(true);
+  const p = new THREE.Vector3(), d = new THREE.Vector3(0, 0, -1);
+  davi.lant.getWorldPosition(p); d.applyQuaternion(davi.lant.getWorldQuaternion(new THREE.Quaternion()));
+  lanterna.position.copy(p); lanterna.target.position.copy(p).addScaledVector(d, 6);
+  if (t > 4.6 && t < 8) {   // plano 2: o facho varre o chão e para em cima das pegadas
+    const k = ease(lin(t, 4.7, 6.2)), x0 = davi.root.position.x;
+    lanterna.position.add(new THREE.Vector3(0.05, 0.25, -0.45));   // tira o corpo do Davi da frente do facho
+    lanterna.target.position.set(x0 + lerp(1.3, 0.05, k), 0, lerp(-6.2, -7.05, k));
+    d.copy(lanterna.target.position).sub(p).normalize();
+  }
+  // pisca e apaga no fim
+  let I = 70; if (t > 10.9) { const f = hsh(Math.floor(t * 24)); I = t > 11.45 ? 0 : (f > 0.45 ? 70 : 6); }
+  lanterna.intensity = I * (t > 4.6 && t < 8 ? 0.45 : 1);
+  const L = 5.5; feixe.scale.set(Math.tan(0.36) * L, L, Math.tan(0.36) * L); feixe.position.copy(p).addScaledVector(d, L / 2);
+  feixe.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d); feixe.material.opacity = (t < 4.6 ? 0.022 : 0.05) * I / 70;
+  const cab = davi.cabeca.getWorldPosition(new THREE.Vector3()); preenchimento.position.set(cab.x - 0.2, cab.y + 0.15, cab.z - 0.9); preenchimento.intensity = (t > 8 ? 1.4 : 0.5) * Math.max(0.25, I / 70);
+}
+function poseCurupira(t) {
+  // fica escondido até o plano 3; surge atrás do Davi, na trilha por onde ele veio
+  const vis = t > 8;
+  cur.visible = vis; if (!vis) { cur.luz.intensity = 0; return; }
+  const z = -0.6, entra = ease(lin(t, 9.6, 10.6));
+  cur.position.set(lerp(3.0, 1.75, entra), 0, z - 1.2); cur.scale.setScalar(1.3); cur.rotation.y = 0;
+  const fogo = ease(lin(t, 8.6, 9.6)) * (0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3));
+  cur.luz.intensity = 9 * fogo;
+  cur.chamas.forEach((s, i) => {
+    // cabelo de fogo: nasce em toda a cabeça e é soprado para cima e para trás
+    const ph = (t * 1.5 + i * 0.1379) % 1, ang = hsh(i + 40) * Math.PI * 2, el = 0.15 + hsh(i + 41) * 1.2;
+    const bx = Math.cos(ang) * Math.cos(el) * 0.13, by = 1.04 + Math.sin(el) * 0.13, bz = -0.07 + Math.sin(ang) * Math.cos(el) * 0.12;
+    s.position.set(bx * (1 + ph * 0.6) + Math.sin(t * 6 + i) * 0.03 * ph, by + ph * 0.42, bz + ph * 0.2);
+    const sc = (0.2 - ph * 0.13) * (0.7 + hsh(i) * 0.6); s.scale.set(sc, sc * 1.5, 1);
+    s.material.opacity = fogo * (1 - ph) * 0.95; s.material.color.setRGB(1, 0.75 - ph * 0.5, 0.4 - ph * 0.4);
+  });
+  cur.halo.position.set(0, 1.2, 0); cur.halo.scale.set(1.5, 1.7, 1); cur.halo.material.opacity = 0.5 * fogo;
+  const olhos = lin(t, 10.8, 11.0);
+  cur.olhos.forEach((o) => { o.scale.setScalar(0.3 + olhos * 1.2); o.material.color.setRGB(1, 0.82 * olhos + 0.1, 0.2); });
+}
+function poseVagas(t) { vagas.forEach((s, i) => { const b = s.base; s.position.set(b[0] + Math.sin(t * 0.7 + i) * 0.4, b[1] + Math.sin(t * 1.1 + i * 2) * 0.2, b[2] + Math.cos(t * 0.5 + i) * 0.4); const pis = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7); s.scale.setScalar(0.05 + 0.04 * pis); s.material.opacity = 0.35 + 0.65 * pis; }); }
+
+// câmera por plano (cortes secos)
+function camera(t) {
+  const dz = daviZ(t), dx = davi.root.position.x;
+  let sh = 0;
+  if (t < 4.6) {   // plano 1: por cima do ombro, acompanhando
+    const k = t / 4.6;
+    cam.fov = 50; cam.position.set(dx + lerp(1.1, 0.8, k), lerp(2.3, 2.05, k), dz + lerp(4.2, 3.3, k)); cam.lookAt(dx - 0.15, 0.7, dz - 3.5);
+  } else if (t < 8) {   // plano 2: baixo, atrás dos tênis, olhando as pegadas
+    const k = lin(t, 4.6, 8);
+    cam.fov = 42; cam.position.set(dx + 0.22, lerp(1.25, 1.05, k), dz - 0.05 - k * 0.15); cam.lookAt(dx - 0.02, 0.0, dz - 1.45);
+  } else {   // plano 3: de frente para o Davi; o fogo surge atrás dele
+    const k = ease(lin(t, 8, 11.8));
+    cam.fov = lerp(40, 30, k);
+    cam.position.set(dx - 0.3 + k * 0.1, lerp(1.0, 1.08, k), dz - lerp(2.2, 1.6, k)); cam.lookAt(dx + 0.75 - k * 0.15, lerp(1.2, 1.28, k), dz + 2);
+    sh = lin(t, 11.1, 11.25) * (1 - lin(t, 11.6, 11.8));
+  }
+  if (sh) { cam.position.x += (hsh(t * 97) - 0.5) * 0.05 * sh; cam.position.y += (hsh(t * 61) - 0.5) * 0.05 * sh; }
+  cam.updateProjectionMatrix();
+}
+
+// ---------------- legenda (estilo do canal: 2–4 palavras, palavra forte colorida) ----------------
+const LEG = [
+  [0.4, 2.3, ['Nunca', '*ENTRE*']], [2.3, 4.5, ['na mata', 'à *NOITE.*']],
+  [5.0, 6.6, ['Se as pegadas', 'estiverem…']], [6.6, 7.9, ['*AO CONTRÁRIO…*']],
+  [9.0, 10.7, ['…não', 'olhe pra trás.']], [10.9, 11.8, ['*TARDE DEMAIS.*']],
+];
+function legenda(t) {
+  const L = LEG.find((l) => t >= l[0] && t < l[1]); if (!L) return;
+  const pop = 1 + 0.12 * (1 - ease(lin(t, L[0], L[0] + 0.15)));
+  g.save(); g.translate(W / 2, 1500); g.scale(pop, pop);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  L[2].forEach((linha, i) => {
+    const y = (i - (L[2].length - 1) / 2) * 104;
+    const partes = linha.split(/(\*[^*]+\*)/).filter(Boolean);
+    g.font = '900 88px "DejaVu Sans", Arial, sans-serif';
+    const larg = partes.map((p) => g.measureText(p.replace(/\*/g, '')).width), tot = larg.reduce((a, b) => a + b, 0);
+    let x = -tot / 2;
+    partes.forEach((p, j) => {
+      const forte = p.startsWith('*'), txt = p.replace(/\*/g, '');
+      g.textAlign = 'left'; g.lineWidth = 16; g.strokeStyle = '#000'; g.strokeText(txt, x, y);
+      g.fillStyle = forte ? '#ffcf2e' : '#ffffff'; g.fillText(txt, x, y); x += larg[j];
+    });
+  });
+  g.restore();
+}
+
+// ---------------- render ----------------
+window.DUR = DUR;
+window.render = (t) => {
+  poseDavi(t); poseCurupira(t); poseVagas(t); poseLanterna(t); camera(t);
+  R.render(S, cam);
+  g.imageSmoothingEnabled = true; g.drawImage(glc, 0, 0, W, H);
+  // acabamento de console: vinheta + linhas finas + leve tremor de cor
+  const v = g.createRadialGradient(W / 2, H * 0.48, H * 0.25, W / 2, H * 0.5, H * 0.75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(0,0,0,0.07)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
+  legenda(t);
+  // corte final para o preto, só os olhos acesos
+  if (t >= 11.8) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (t > 12.0) { g.fillStyle = '#ffd23a'; for (const x of [-46, 46]) { g.beginPath(); g.ellipse(W / 2 + x, 820, 14, 9, 0, 0, 7); g.fill(); } } }
+};
+window.render(0); window.READY = true;
+</script></body></html>
