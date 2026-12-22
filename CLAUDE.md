@@ -69,6 +69,10 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   `audio-design`, `level-design`.
 - Ressalva: as skills ensinam a fazer **jogos**; aqui usamos tecnologia de jogo para fazer
   **vídeo**. Decisões de narrativa, ritmo e direção continuam sendo do projeto.
+- **Skills de vídeo** (22/12/2026): `explainer-video` (Universo da Conspiração e MPX) e
+  `stickman-video-director` (teste da Vila Torta, só modo B). Não são o visual do Ecos do Além.
+  Os motores ficam fora do repositório: `bash ferramentas/instalar_skills_video.sh`, preso ao commit
+  auditado. Narração grátis em português: `ferramentas/voz_ptbr.py`. Ignorar os patrocinadores delas.
 - O repositório não é só para o canal: o criador quer usar as skills em outros projetos de jogos também.
 
 ## Narrativa
