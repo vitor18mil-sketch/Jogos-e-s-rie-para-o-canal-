@@ -31,6 +31,7 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
 - **Visual:** pixel art 2D misturada com 3D (sprites em pixel art dentro de cenários 3D com profundidade, luz, neblina e sombras).
 
 ## Direção de arte (prioridade máxima)
+- **Padrão de movimento obrigatório em toda peça (pedido do Vitor em 25/12/2026): `estilos/movimento-profissional.md` do repositório `motor-de-animacao`. Resumo: tudo acelera e freia; borrão na direção do movimento; cenas ligadas por forma, cor ou palavra; texto no tempo da voz ou da música; 3 camadas de profundidade; som em cada movimento; grão leve; brilho só no que importa.**
 - **Cada episódio precisa ser uma obra de arte**, incrível de assistir. Qualidade acima de quantidade.
 - **Cores e ambiente fiéis ao lugar de origem da lenda:** cada episódio tem a paleta, a paisagem, a arquitetura e as roupas da sua cultura.
 - **Cenários com vida:** elementos em movimento (vento, folhas, água, fumaça, insetos, partículas, chuva/neve).
