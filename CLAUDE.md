@@ -19,6 +19,11 @@ Leia isto no início de toda sessão. Responda sempre em português (Brasil).
   ofereça caminhos que não exijam confirmação, ou passos pelo navegador do computador.
 - Sempre explicar antes de executar ("Me fale antes de executar sempre").
 
+## Diretor antes de tudo (obrigatório, pedido do criador em 26/12/2026)
+Antes de produzir qualquer episódio, cena, teste ou jogo, seguir `.claude/skills/diretor/SKILL.md`: um tipo de medo só,
+2 a 4 skills com motivo, lista do que fica de fora e ficha fechada. Não misturar estilos, salvo se a história precisar.
+O Corpo-Seco já tem roteiro, quadros e som, mas ainda **não tem ficha**: fazer antes de montar.
+
 ## O canal
 - **Nome:** Ecos do Além
 - **Plataformas:** YouTube e TikTok (canal ainda em criação)
