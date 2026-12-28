@@ -93,3 +93,6 @@ O Corpo-Seco já tem roteiro, quadros e som, mas ainda **não tem ficha**: fazer
 - `ferramentas/recortar_folha.py` recorta a folha em quadros (mesma escala, pés alinhados);
   `ferramentas/respiracao.py` gera a respiração baixando o tronco 1–2 px.
 - Escala: coveiro ≈ 49 px de altura. Ajuste o fator de escala de cada folha para manter isso.
+
+## Referências do Vitor (regra permanente, 28/12/2026)
+Todo vídeo ou imagem que ele mandar é analisado, e sempre se guarda alguma coisa de cada um. Cor, letra, câmera e luz: skill `direcao-visual`, no repositório `Edi-o-de-v-deos-` (`.claude/skills/direcao-visual/`). O que ficar guardado vai para `moldes/biblioteca-de-templates.md`, no mesmo repositório.
