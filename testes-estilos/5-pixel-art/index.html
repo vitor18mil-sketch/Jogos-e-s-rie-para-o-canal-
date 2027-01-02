@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Cinzel;src:url(fontes/Cinzel.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Pixel art 2.5D (estilo "hd-2d" da Lemo-Opuscar) com a ARTE DO CANAL: cenário do cemitério e sprites do Corpo-Seco.
+// Pixels sempre inteiros (x5, x10 no close); luz, neblina, foco e câmera deslizam suaves por cima.
+import { W, H, cena, contrato, rng, noise, lin, ease, clamp } from './comum.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const img = s => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = 'arte/' + s; });
+const A = document.createElement('canvas'); A.width = 232; A.height = 400; const a = A.getContext('2d'); a.imageSmoothingEnabled = false;
+const TMP = document.createElement('canvas'); TMP.width = W; TMP.height = H; const tp = TMP.getContext('2d');
+let MEIO, FRENTE, LEV = [], ANDA, COV;
+const COVA = { x: 187, y: 214 };                 // cova fresca no cenário (pixels de arte)
+const COVEIRO = { x: 128, y: 262 };              // pés do coveiro
+
+async function carrega() {
+  [MEIO, FRENTE, ANDA, COV] = await Promise.all(['meio.png', 'frente.png', 'corpo-seco_andando_01.png', 'coveiro_andando_01.png'].map(img));
+  LEV = await Promise.all([1, 2, 3, 4, 5, 6].map(i => img(`corpo-seco_levantando_0${i}.png`)));
+}
+function render(t) {
+  if (!MEIO) return;
+  const c = cena(t);
+  const close = t >= 8.5, PX = close ? 10 : 5;
+  const vw = W / PX, vh = H / PX;                                    // janela em pixels de arte
+  let camx, camy;
+  if (!close) { camx = COVA.x - vw / 2 + 2; camy = 120 - 85 * ease(lin(t, 0, 8.4)); }
+  else { camx = COVA.x + 30 - vw / 2; camy = COVA.y - vh * 0.6; }
+  camx += c.sx / PX; camy += c.sy / PX;
+  const ix = Math.floor(camx), iy = Math.floor(camy), fx = camx - ix, fy = camy - iy;
+  a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, A.width, A.height);
+  a.drawImage(MEIO, -ix, -iy);
+  a.translate(-ix, -iy);
+  // vaga-lumes (2 px de arte)
+  if (c.vida > 0) { const r = rng(3); for (let i = 0; i < 24; i++) { const x = COVA.x - 90 + r() * 180, y = COVA.y - 60 + r() * 200, f = .4 + r() * .6, on = Math.sin(t * 3 * f + i) > 0.2; if (on && r() < c.vida + .2) { a.fillStyle = '#e8d070'; a.fillRect(Math.round(x + 6 * Math.sin(t * f + i)), Math.round(y + 4 * Math.cos(t * f + i)), 1, 1); } } }
+  // o coveiro com o lampião
+  a.drawImage(COV, COVEIRO.x - 17, COVEIRO.y - COV.height);
+  // o Corpo-Seco (em quadros travados)
+  if (c.emerge > 0.02) {
+    if (c.deg < 6) {
+      const f = LEV[Math.max(0, c.deg - 0)] || LEV[0], fr = c.deg === 0 ? LEV[0] : LEV[Math.min(5, c.deg)];
+      const afunda = Math.round((1 - c.emerge) * 10), bx = COVA.x - 42, by = COVA.y + 8 - fr.height + afunda;
+      a.save(); a.beginPath(); a.rect(bx - 5, by - 60, 100, COVA.y + 9 - (by - 60)); a.clip();
+      a.drawImage(fr, bx + Math.round(c.tremor * noise(t * 30) * 1.5), by); a.restore();
+    } else {
+      a.drawImage(ANDA, COVA.x + 16, COVA.y + 8 - ANDA.height);
+      if (c.olhos > 0) { a.fillStyle = `rgba(255,200,80,${c.olhos})`; a.fillRect(COVA.x + 16 + 23, COVA.y + 8 - ANDA.height + 5, 1, 1); a.fillRect(COVA.x + 16 + 27, COVA.y + 8 - ANDA.height + 5, 1, 1); }
+    }
+  }
+  // terra pulando no tremor
+  if (c.tremor > 0) { const r = rng(Math.floor(t * 10)); a.fillStyle = '#3a2618'; for (let i = 0; i < 10 * c.tremor; i++) a.fillRect(Math.round(COVA.x - 30 + r() * 60), Math.round(COVA.y - r() * 6 * c.tremor), 1, 1); }
+  a.setTransform(1, 0, 0, 1, 0, 0);
+  // ---- ampliação sem suavizar ----
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.drawImage(A, -fx * PX, -fy * PX, A.width * PX, A.height * PX);
+  // primeiro plano (cerca e galhos) com paralaxe, só no plano geral
+  if (!close) g.drawImage(FRENTE, -40 - (camx - 90) * 1.2, 120 - (camy - 80) * 1.6, FRENTE.width * PX * 0.95, FRENTE.height * PX * 0.95);
+  g.imageSmoothingEnabled = true;
+  // ---- noite: escurece e esfria; a luz quente do lampião é a única coisa viva ----
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#8d9bba'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  const lx = (COVEIRO.x + 12 - camx) * PX, ly = (COVEIRO.y - 9 - camy) * PX + c.lampQueda * 6 * PX, L = clamp(c.luz, 0, 1.2);
+  const glow = g.createRadialGradient(lx, ly, 4, lx, ly, 70 * PX * (close ? 0.5 : 1));
+  glow.addColorStop(0, `rgba(255,190,90,${0.55 * L})`); glow.addColorStop(0.25, `rgba(220,120,40,${0.22 * L})`); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  if (c.olhos > 0 && close) { const ex = (COVA.x + 41.5 - camx) * PX, ey = (COVA.y + 8 - ANDA.height + 5.5 - camy) * PX; const eg = g.createRadialGradient(ex, ey, 0, ex, ey, 60); eg.addColorStop(0, `rgba(255,180,60,${.5 * c.olhos})`); eg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = eg; g.fillRect(ex - 60, ey - 60, 120, 120); }
+  g.globalCompositeOperation = 'source-over';
+  // neblina que desliza
+  for (let i = 0; i < 3; i++) { const y = 700 + i * 380 + 40 * Math.sin(t * .3 + i), x = ((t * (14 + i * 6) + i * 300) % 1600) - 300;
+    const f = g.createRadialGradient(x, y, 20, x, y, 520); f.addColorStop(0, 'rgba(150,165,190,.10)'); f.addColorStop(1, 'rgba(150,165,190,0)'); g.fillStyle = f; g.fillRect(0, 0, W, H); }
+  // tilt-shift: borra o topo e a base (maquete)
+  tp.clearRect(0, 0, W, H); tp.drawImage(cv, 0, 0);
+  g.save(); g.filter = 'blur(7px)'; g.beginPath(); g.rect(0, 0, W, 380); g.rect(0, 1560, W, 360); g.clip(); g.drawImage(TMP, 0, 0); g.restore(); g.filter = 'none';
+  const vin = g.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1150); vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(5,4,8,.8)'); g.fillStyle = vin; g.fillRect(0, 0, W, H);
+  // caixa de diálogo (placa escura, moldura de metal, texto digitado)
+  if (c.texto > 0) {
+    const frase = 'NUNCA DEIXE ELE TE TOCAR', n = Math.round(frase.length * lin(t, 8.9, 9.35));
+    g.save(); g.globalAlpha = c.texto;
+    g.fillStyle = 'rgba(8,8,14,.86)'; g.fillRect(70, 1240, 940, 210); g.strokeStyle = '#c9a85a'; g.lineWidth = 4; g.strokeRect(84, 1254, 912, 182);
+    g.fillStyle = '#c9a85a'; for (const [x, y] of [[84, 1254], [996, 1254], [84, 1436], [996, 1436]]) { g.save(); g.translate(x, y); g.rotate(.785); g.fillRect(-9, -9, 18, 18); g.restore(); }
+    g.fillStyle = '#0c0c14'; g.fillRect(110, 1222, 230, 40); g.strokeRect(110, 1222, 230, 40);
+    g.fillStyle = '#c9a85a'; g.font = '700 26px Cinzel'; g.textAlign = 'center'; g.fillText('REGRA III', 225, 1252);
+    g.fillStyle = '#efe8d8'; g.font = '700 52px Cinzel'; g.textAlign = 'left'; g.fillText(frase.slice(0, n), 130, 1368);
+    if (n < frase.length || Math.floor(t * 3) % 2) { g.fillStyle = '#c9a85a'; g.fillRect(940, 1400, 18, 10); }
+    g.restore();
+  }
+  if (c.preto > 0) { g.fillStyle = '#000'; g.globalAlpha = c.preto; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+window.DUR = 10; window.render = render;
+window.TEXTS = t => { const c = cena(t); return c.texto > 0.5 ? [{ id: 'regra', text: 'REGRA III NUNCA DEIXE ELE TE TOCAR', x0: 70, y0: 1222, x1: 1010, y1: 1450 }] : []; };
+carrega().then(() => document.fonts.ready).then(() => { render(0); window.READY = true; });
+</script></body></html>

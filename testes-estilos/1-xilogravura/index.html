@@ -1,0 +1,132 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Fell;src:url(fontes/IMFellSC.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Xilogravura (estilo "woodcut" da Lemo-Opuscar): preto = madeira, branco = o que a faca tirou.
+// Uma cor só (cobre do lampião), impressa apenas onde há corte. Legenda tipográfica na margem.
+import { W, H, CHAO, COVA, LAMP, cena, esqueleto, silhueta, olhosPos, camera, vagalumes, contrato, rng, noise, lin, FRASE } from './comum.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const TINTA = '#15120f', PAPEL = '#ebe1c8', COBRE = '#c8642a';
+const M = { x: 56, y: 70, w: W - 112, h: 1430 };           // área da prancha; margem de baixo maior para a legenda
+
+// ---- cortes gerados uma vez (posição, largura, quando nascem) ----
+function corte(x0, y0, x1, y1, w) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  g.beginPath();
+  g.moveTo(x0 + nx * w / 2, y0 + ny * w / 2);                   // entrada romba
+  g.quadraticCurveTo(x0 + dx * .6 + nx * w * .45, y0 + dy * .6 + ny * w * .45, x1, y1);   // saída afinada
+  g.quadraticCurveTo(x0 + dx * .6 - nx * w * .45, y0 + dy * .6 - ny * w * .45, x0 - nx * w / 2, y0 - ny * w / 2);
+  g.fill();
+}
+const R = rng(42), CORTES = [], COR = [];
+const LUA = { x: 760, y: 610, r: 80 };
+// céu: varridas horizontais de goiva U, mais largas perto da lua
+for (let y = M.y + 20; y < 980; y += 15) for (let x = M.x - 40; x < M.x + M.w; x += 70 + R() * 90) {
+  const d = Math.hypot(x - LUA.x, y - LUA.y), k = Math.max(0, 1 - d / 620);
+  if (R() < 0.25 + k) CORTES.push({ x0: x, y0: y + R() * 4, x1: x + 40 + R() * 110 * (0.4 + k), y1: y + R() * 4 - 2, w: 1.5 + 9 * k * k + R() * 1.5, nasce: 0.15 + R() * 0.5 + d / 2200 });
+}
+// lua: anéis de corte largos
+for (let a = 0; a < 6.28; a += 0.05) for (let r = 0; r < LUA.r; r += 13) {
+  const x = LUA.x + Math.cos(a) * r, y = LUA.y + Math.sin(a) * r * 0.98;
+  CORTES.push({ x0: x, y0: y, x1: x + Math.cos(a + 1.57) * 18, y1: y + Math.sin(a + 1.57) * 18, w: 9, nasce: 0.05 + R() * 0.2 });
+}
+// morros ao fundo: hachura seguindo a encosta, fina e densa (longe)
+const morro = x => 1000 - 90 * Math.sin(x / 190) - 50 * Math.sin(x / 73 + 1);
+for (let x = M.x; x < M.x + M.w; x += 9) { const y = morro(x); CORTES.push({ x0: x, y0: y, x1: x + 26, y1: morro(x + 26) + 14, w: 2.2, nasce: 0.4 + R() * 0.4 }); }
+// chão: cortes curtos, largos perto do lampião (luz) e finos longe
+for (let y = CHAO + 10; y < M.y + M.h; y += 13) for (let x = M.x; x < M.x + M.w; x += 40 + R() * 60) {
+  const d = Math.hypot(x - LAMP.x, y - LAMP.y), k = Math.max(0, 1 - d / 520);
+  if (R() < 0.15 + k * 1.2) { const c = { x0: x, y0: y, x1: x + 30 + R() * 60, y1: y + (R() - .5) * 6, w: 1.6 + 8 * k + R(), nasce: 0.3 + R() * 0.7, cor: k > 0.35 }; CORTES.push(c); }
+}
+// chão sob o corpo: terra revirada (cortes curtos e largos)
+for (let i = 0; i < 160; i++) { const x = COVA - 120 + R() * 520, y = CHAO - 6 + R() * 70; CORTES.push({ x0: x, y0: y, x1: x + 10 + R() * 22, y1: y + (R() - .5) * 8, w: 2 + R() * 4, nasce: 0.5 + R() * 0.6 }); }
+// monte da cova: arcos envolvendo a forma
+for (let i = 0; i < 9; i++) for (let a = 3.3; a < 6.1; a += 0.09) {
+  const rx = 260 - i * 22, ry = 60 - i * 6;
+  CORTES.push({ x0: COVA + Math.cos(a) * rx, y0: CHAO + 4 + Math.sin(a) * ry, x1: COVA + Math.cos(a + .07) * rx, y1: CHAO + 4 + Math.sin(a + .07) * ry, w: 2 + (a > 4.7 ? 4 : 1), nasce: 0.6 + i * 0.05 });
+}
+// raios do lampião (cor)
+for (let a = 0; a < 6.28; a += 0.13) { const r0 = 40 + R() * 20, r1 = 140 + R() * 220; COR.push({ a, r0, r1, w: 5 + R() * 9 }); }
+// cruz sem nome
+const CRUZ = { x: COVA - 60, y: CHAO - 10 };
+// grão de impressão (tinta irregular), gerado uma vez
+const grao = document.createElement('canvas'); grao.width = 540; grao.height = 960;
+{ const q = grao.getContext('2d'), im = q.createImageData(540, 960), r = rng(3);
+  for (let i = 0; i < im.data.length; i += 4) { const y = (i / 4 / 540) | 0, v = 225 + 30 * r() - 18 * Math.max(0, Math.sin(y * 0.09 + r())) ; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  q.putImageData(im, 0, 0); }
+
+function render(t) {
+  const c = cena(t);
+  const tq = Math.floor(t * 12) / 12, cq = cena(tq);       // personagem em "dois" (12 qps)
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = PAPEL; g.fillRect(0, 0, W, H);
+  // nova impressão no corte de 8.5: dois quadros de registro desalinhado
+  const mis = (t >= 8.5 && t < 8.59) ? 6 : 0;
+  g.save();
+  // borda da prancha irregular
+  g.beginPath(); const rr = rng(9);
+  g.moveTo(M.x, M.y); for (let x = M.x; x <= M.x + M.w; x += 30) g.lineTo(x, M.y + rr() * 4);
+  for (let y = M.y; y <= M.y + M.h; y += 30) g.lineTo(M.x + M.w - rr() * 4, y);
+  for (let x = M.x + M.w; x >= M.x; x -= 30) g.lineTo(x, M.y + M.h - rr() * 4);
+  for (let y = M.y + M.h; y >= M.y; y -= 30) g.lineTo(M.x + rr() * 4, y);
+  g.closePath(); g.clip();
+  g.fillStyle = TINTA; g.fillRect(0, 0, W, H);
+  // câmera
+  g.translate(mis, -mis); camera(g, c, 785);
+  const brilho = Math.max(0, c.luz);
+  // cortes, revelados ao serem talhados
+  g.fillStyle = PAPEL;
+  for (const k of CORTES) {
+    const p = Math.min(1, Math.max(0, (t - k.nasce) / 0.25)); if (p <= 0) continue;
+    if (k.cor && brilho < 0.5) continue;                   // a luz do lampião some quando apaga
+    corte(k.x0, k.y0, k.x0 + (k.x1 - k.x0) * p, k.y0 + (k.y1 - k.y0) * p, k.w * (k.cor ? (0.7 + 0.3 * brilho) : 1));
+  }
+  // cruz: madeira preta com halo branco de faca
+  g.save(); g.translate(CRUZ.x, CRUZ.y); g.rotate(-0.06);
+  g.fillStyle = PAPEL; g.fillRect(-14, -230, 28, 236); g.fillRect(-74, -185, 148, 26);
+  g.fillStyle = TINTA; g.fillRect(-10, -226, 20, 228); g.fillRect(-70, -181, 140, 18);
+  g.fillStyle = PAPEL; for (let y = -220; y < 0; y += 14) corte(4, y, 7, y + 9, 2);     // veio iluminado
+  g.restore();
+  // lampião (cai e apaga)
+  g.save(); g.translate(LAMP.x, LAMP.y); g.rotate(c.lampQueda * 1.45); g.translate(0, -c.lampQueda * 10);
+  if (brilho > 0.05) {
+    g.fillStyle = COBRE; g.globalAlpha = 0.9;
+    for (const r of COR) { const s = 0.75 + 0.25 * brilho; corte(Math.cos(r.a) * r.r0, Math.sin(r.a) * r.r0 - 40, Math.cos(r.a) * r.r1 * s, Math.sin(r.a) * r.r1 * s - 40, r.w); }
+    g.globalAlpha = 1; g.beginPath(); g.ellipse(0, -40, 22, 30, 0, 0, 6.28); g.fill();
+    g.fillStyle = PAPEL; g.beginPath(); g.ellipse(0, -36, 8, 15, 0, 0, 6.28); g.fill();
+  }
+  g.strokeStyle = PAPEL; g.lineWidth = 4; g.strokeRect(-26, -78, 52, 74); g.fillStyle = TINTA; g.fillRect(-24, -76, 48, 70);
+  g.fillStyle = brilho > 0.05 ? COBRE : TINTA; g.beginPath(); g.ellipse(0, -40, 10, 16, 0, 0, 6.28); g.fill();
+  g.restore();
+  // vaga-lumes = furos de estilete
+  if (c.vida > 0) { g.fillStyle = PAPEL; for (const v of vagalumes(t)) { if (v.a * c.vida < 0.35) continue; g.beginPath(); g.arc(v.x, v.y, 3 + 3 * v.a, 0, 6.28); g.fill(); } }
+  // terra rachando
+  if (t > 3.6) { g.strokeStyle = PAPEL; g.lineWidth = 3; const rc = rng(5); for (let i = 0; i < 14 * lin(t, 3.6, 5.5); i++) { let x = COVA - 200 + rc() * 400, y = CHAO - 20 + rc() * 30; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (rc() - .5) * 50; y += rc() * 12; g.lineTo(x, y); } g.stroke(); } }
+  // o Corpo-Seco: silhueta preta, halo branco de faca, costelas talhadas do lado da luz
+  if (cq.emerge > 0.02) {
+    const S = esqueleto(cq);
+    g.save(); if (cq.levanta === 0) { g.beginPath(); g.rect(-2000, -4000, 6000, 4000 + CHAO + 2); g.clip(); }
+    g.fillStyle = PAPEL; silhueta(g, S, 4);
+    g.fillStyle = TINTA; silhueta(g, S, 0);
+    g.fillStyle = PAPEL;
+    const { P } = S, [qx, qy] = P.quad, [px, py] = P.peito, L = Math.hypot(px - qx, py - qy), ux = (px - qx) / L, uy = (py - qy) / L;
+    for (let i = 2; i < 8; i++) { const x = qx + ux * L * i / 8, y = qy + uy * L * i / 8; corte(x + uy * 26, y - ux * 26, x + uy * 4 - ux * 6, y - ux * 4 - uy * 6, 3.2); }
+    for (let i = 0; i < 5; i++) { const k = i / 5; corte(P.joe1[0] + (P.quad[0] - P.joe1[0]) * k - 6, P.joe1[1] + (P.quad[1] - P.joe1[1]) * k, P.joe1[0] + (P.quad[0] - P.joe1[0]) * (k + .12) - 7, P.joe1[1] + (P.quad[1] - P.joe1[1]) * (k + .12), 2.4); }
+    if (cq.olhos > 0) for (const [x, y] of olhosPos(S, cq.vira)) { g.beginPath(); g.arc(x, y, 5.5 * cq.olhos, 0, 6.28); g.fill(); }
+    g.restore();
+  }
+  g.restore();
+  // textura de impressão sobre tudo (multiplica)
+  g.globalCompositeOperation = 'multiply'; g.drawImage(grao, 0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  // legenda tipográfica na margem do papel
+  if (c.texto > 0) {
+    g.globalAlpha = c.texto; g.fillStyle = TINTA; g.textAlign = 'center';
+    g.font = '64px Fell'; g.fillText('NUNCA DEIXE', W / 2, 1610); g.fillText('ELE TE TOCAR', W / 2, 1690);
+    g.globalAlpha = 1;
+  }
+  g.font = '30px Fell'; g.fillStyle = '#6b5d48'; g.textAlign = 'center'; g.fillText('— O CORPO-SECO —', W / 2, 1820);
+  // fim: tinta cobre a prancha
+  if (c.preto > 0) { g.fillStyle = TINTA; g.globalAlpha = c.preto; g.fillRect(M.x, M.y, M.w, M.h); g.globalAlpha = 1; }
+}
+contrato(render, t => { const c = cena(t); return c.texto > 0.5 ? [{ id: 'regra', text: FRASE, x0: 120, y0: 1550, x1: 960, y1: 1710 }] : []; });
+</script></body></html>

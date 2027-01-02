@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Cinzel;src:url(fontes/Cinzel.ttf)}@font-face{font-family:VT;src:url(fontes/VT323.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// Foto de perfil do canal (1080×1080, lida também em círculo): uma porta entreaberta no escuro,
+// dois olhos na fresta e ondas de "eco" saindo dela. Tudo desenhado aqui; nenhuma figura de terceiros.
+import { rng } from './comum.js';
+const q = new URLSearchParams(location.search), BAN = q.get('v') === 'banner';
+const cv = document.getElementById('c'); cv.width = BAN ? 2560 : 1080; cv.height = BAN ? 1440 : 1080; const g = cv.getContext('2d'), S = 1080, C = S / 2;
+function render() {
+  if (BAN) return banner();
+  g.fillStyle = '#050403'; g.fillRect(0, 0, S, S);
+  // brilho quente atrás da porta
+  let gr = g.createRadialGradient(C, 470, 20, C, 470, 520); gr.addColorStop(0, 'rgba(200,60,30,.35)'); gr.addColorStop(0.5, 'rgba(90,20,12,.15)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  // ecos: anéis concêntricos
+  for (let i = 0; i < 7; i++) { const r = 210 + i * 52; g.strokeStyle = `rgba(232,200,120,${0.32 - i * 0.04})`; g.lineWidth = 4 - i * 0.35; g.setLineDash(i % 2 ? [14, 12] : []); g.beginPath(); g.ellipse(C, 470, r * 0.78, r, 0, 0, 6.28); g.stroke(); }
+  g.setLineDash([]);
+  // a porta: moldura, folha escura entreaberta, luz vermelha na fresta
+  const pw = 230, ph = 400, px = C - pw / 2, py = 270;
+  g.fillStyle = '#16110b'; g.fillRect(px - 26, py - 26, pw + 52, ph + 26);
+  g.fillStyle = '#e04a26'; g.fillRect(px, py, pw, ph);
+  gr = g.createLinearGradient(px, 0, px + pw, 0); gr.addColorStop(0, '#ff8a4a'); gr.addColorStop(1, '#8e1c12'); g.fillStyle = gr; g.fillRect(px, py, pw, ph);
+  // folha da porta (cobre quase tudo; fica a fresta à direita)
+  g.fillStyle = '#0a0806'; g.beginPath(); g.moveTo(px, py); g.lineTo(px + pw - 62, py + 14); g.lineTo(px + pw - 62, py + ph - 14); g.lineTo(px, py + ph); g.closePath(); g.fill();
+  g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(px + pw - 86, py + ph * 0.55, 8, 0, 6.28); g.fill();     // maçaneta
+  // dois olhos na fresta
+  g.save(); g.shadowColor = 'rgba(255,250,235,.95)'; g.shadowBlur = 22; g.fillStyle = '#fffaf0';
+  for (const dy of [0, 0]) { /* */ }
+  for (const [ex, ey] of [[px + pw - 38, py + 150], [px + pw - 18, py + 150]]) { g.beginPath(); g.ellipse(ex, ey, 7, 11, 0, 0, 6.28); g.fill(); }
+  g.restore();
+  // luz que vaza no chão
+  g.fillStyle = 'rgba(224,74,38,.35)'; g.beginPath(); g.moveTo(px + pw - 62, py + ph); g.lineTo(px + pw, py + ph); g.lineTo(px + pw + 140, py + ph + 120); g.lineTo(px + pw - 20, py + ph + 120); g.closePath(); g.fill();
+  // nome
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = '700 108px Cinzel'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('ECOS', C, 840); g.fillStyle = '#f2e6c6'; g.fillText('ECOS', C, 840);
+  g.font = '700 62px Cinzel'; g.strokeText('DO ALÉM', C, 920); g.fillStyle = '#e04a26'; g.fillText('DO ALÉM', C, 920);
+  // grão de fita
+  const R = rng(4), d = g.getImageData(0, 0, S, S); for (let i = 0; i < d.data.length; i += 4) { const n = (R() - 0.5) * 18; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0);
+  g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < S; y += 5) g.fillRect(0, y, S, 2);
+  // vinheta
+  gr = g.createRadialGradient(C, C, 380, C, C, 780); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+}
+// banner do YouTube (2560×1440; área segura no centro: 1546×423)
+function banner() {
+  const BW = 2560, BH = 1440, cx = BW / 2, cy = BH / 2;
+  g.fillStyle = '#050403'; g.fillRect(0, 0, BW, BH);
+  // corredor amarelo da Fita 01 sumindo nas laterais (perspectiva simples)
+  for (const s2 of [-1, 1]) { const gr = g.createLinearGradient(cx + s2 * 1280, 0, cx + s2 * 700, 0); gr.addColorStop(0, 'rgba(150,120,45,.55)'); gr.addColorStop(1, 'rgba(60,45,15,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(cx + s2 * 1280, 0); g.lineTo(cx + s2 * 760, cy - 260); g.lineTo(cx + s2 * 760, cy + 260); g.lineTo(cx + s2 * 1280, BH); g.closePath(); g.fill();
+    for (let k = 0; k < 6; k++) { const x = cx + s2 * (1280 - k * 90); g.fillStyle = `rgba(255,240,190,${0.22 - k * 0.03})`; const t = k / 6, y0 = (cy - 260) * t; g.fillRect(Math.min(x, x - s2 * 60), y0 + 10, 60, 8); } }
+  let gr = g.createRadialGradient(cx - 600, cy, 20, cx - 600, cy, 480); gr.addColorStop(0, 'rgba(200,60,30,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, BW, BH);
+  // a porta (à esquerda da área segura)
+  g.save(); g.translate(cx - 600 - C, cy - 470); for (let i = 0; i < 5; i++) { const r = 160 + i * 45; g.strokeStyle = `rgba(232,200,120,${0.3 - i * 0.05})`; g.lineWidth = 3; g.setLineDash(i % 2 ? [12, 10] : []); g.beginPath(); g.ellipse(C, 470, r * 0.78, r, 0, 0, 6.28); g.stroke(); } g.setLineDash([]);
+  const pw = 170, ph = 300, px = C - pw / 2, py = 320; g.fillStyle = '#16110b'; g.fillRect(px - 20, py - 20, pw + 40, ph + 20);
+  const gp = g.createLinearGradient(px, 0, px + pw, 0); gp.addColorStop(0, '#ff8a4a'); gp.addColorStop(1, '#8e1c12'); g.fillStyle = gp; g.fillRect(px, py, pw, ph);
+  g.fillStyle = '#0a0806'; g.beginPath(); g.moveTo(px, py); g.lineTo(px + pw - 46, py + 10); g.lineTo(px + pw - 46, py + ph - 10); g.lineTo(px, py + ph); g.closePath(); g.fill();
+  g.shadowColor = 'rgba(255,250,235,.95)'; g.shadowBlur = 18; g.fillStyle = '#fffaf0'; for (const ex of [px + pw - 28, px + pw - 13]) { g.beginPath(); g.ellipse(ex, py + 112, 5, 8, 0, 0, 6.28); g.fill(); } g.restore();
+  // nome e frase (dentro da área segura)
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+  g.font = '700 128px Cinzel'; g.lineWidth = 14; g.strokeStyle = '#000'; g.strokeText('ECOS', cx - 380, cy - 10); g.fillStyle = '#f2e6c6'; g.fillText('ECOS', cx - 380, cy - 10);
+  const we = g.measureText('ECOS ').width; g.fillStyle = '#e04a26'; g.strokeText('DO ALÉM', cx - 380 + we, cy - 10); g.fillText('DO ALÉM', cx - 380 + we, cy - 10);
+  const fit = (t, tam, max) => { g.font = `${tam}px VT`; while (g.measureText(t).width > max) { tam -= 2; g.font = `${tam}px VT`; } };
+  fit('▶ LENDAS E MONSTROS DO MUNDO INTEIRO, CONTADOS NO ESCURO', 58, 1120); g.fillStyle = '#e3c75a'; g.fillText('▶ LENDAS E MONSTROS DO MUNDO INTEIRO, CONTADOS NO ESCURO', cx - 380, cy + 80);
+  fit('HISTÓRIAS DE TERROR  •  FITAS ACHADAS  •  NÃO ASSISTA SOZINHO', 46, 1120); g.fillStyle = 'rgba(242,230,198,.75)'; g.fillText('HISTÓRIAS DE TERROR  •  FITAS ACHADAS  •  NÃO ASSISTA SOZINHO', cx - 380, cy + 150);
+  g.fillStyle = '#ff2a1f'; g.beginPath(); g.arc(cx + 600, cy - 160, 14, 0, 6.28); g.fill(); g.font = '56px VT'; g.fillStyle = '#f2f2f2'; g.fillText('REC', cx + 624, cy - 142);
+  const R = rng(4), d = g.getImageData(0, 0, BW, BH); for (let i = 0; i < d.data.length; i += 4) { const n = (R() - 0.5) * 16; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0);
+  g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < BH; y += 5) g.fillRect(0, y, BW, 2);
+}
+window.DUR = 1; window.render = render; window.TEXTS = () => [];
+document.fonts.load('108px Cinzel').then(() => document.fonts.ready).then(() => { render(); window.READY = true; });
+</script></body></html>

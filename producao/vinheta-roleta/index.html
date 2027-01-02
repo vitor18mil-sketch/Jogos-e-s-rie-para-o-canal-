@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Demonstração da vinheta da roleta. ?pais=BRA&criatura=CUCA&arquivo=03
+import { roleta, ROLETA_DUR } from './roleta.js';
+const g = document.getElementById('c').getContext('2d'), q = new URLSearchParams(location.search);
+const cfg = { pais: q.get('pais') || 'BRA', arquivo: q.get('arquivo') || '03', escolhida: q.get('criatura') || 'CUCA',
+  criaturas: ['SACI', 'IARA', 'BOITATÁ', 'MULA-SEM-CABEÇA', 'LOBISOMEM', 'CORPO-SECO', 'CURUPIRA', 'CUCA', 'BOTO', 'MAPINGUARI'] };
+const INI = +(q.get('ini') || 0), DUR = +(q.get('dur') || ROLETA_DUR + 0.5 - INI);
+function render(t) { const T = t + INI; roleta(g, T, cfg);
+  if (T > ROLETA_DUR) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(0,0,0,${Math.min(1, (T - ROLETA_DUR) / 0.3)})`; g.fillRect(0, 0, 1080, 1920); } }
+window.DUR = DUR; window.render = render; window.TEXTS = () => [];
+document.fonts.ready.then(() => { render(0); window.READY = true; });
+</script></body></html>

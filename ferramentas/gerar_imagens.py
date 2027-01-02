@@ -78,7 +78,8 @@ def main():
                 continue
             for tentativa in range(3):
                 try:
-                    open(dest, 'wb').write(gerar(modelo, texto, q.get('anexos', []), cfg.get('proporcao', '9:16')))
+                    img = gerar(modelo, texto, q.get('anexos', []), cfg.get('proporcao', '9:16'))
+                    open(dest, 'wb').write(img)  # só cria o arquivo se a geração deu certo
                     print('ok', dest, flush=True); break
                 except Exception as e:
                     print('erro', dest, str(e)[:300], flush=True); time.sleep(5 * (tentativa + 1))
